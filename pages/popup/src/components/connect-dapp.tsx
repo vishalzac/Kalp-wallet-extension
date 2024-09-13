@@ -1,0 +1,143 @@
+import React, { useState, useEffect, useRef } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { connect } from 'react-redux';
+import { addDapp, setIsLoggedIn } from '@src/Action/passwordAction';
+import CheckCircleOutlineOutlinedIcon from '@mui/icons-material/CheckCircleOutlineOutlined';
+import { Alert } from '@mui/material';
+import { Warning } from '@mui/icons-material';
+import moment from 'moment';
+
+interface Props {
+  addDapp: (name: string, icon: string, url: string, connectedTime: string) => void;
+}
+
+const ConnectDapp: React.FC<Props> = props => {
+  const passwordRef = useRef();
+  const navigate = useNavigate();
+  const [walletData, setWalletData] = useState(null);
+  const [dappIcon, setDappIcon] = useState('');
+  const [dappName, setDappName] = useState('');
+  const [dappToken, setDappToken] = useState('');
+  const [dappURL, setDappURL] = useState('');
+
+  console.log('hello props', props);
+  const gotoConnectingDapp = () => {
+    // if (isAlreadyConnected) {
+    //   return 'Already connected';
+    // } else {
+    props.addDapp(dappName, dappIcon, dappURL, moment().format('D MMMM YYYY, h:mm A'));
+    navigate('/connecting-dapp', { state: walletData });
+    // }
+  };
+
+  const permissions = [
+    'Request transactions',
+    'View account balance',
+    // 'View activity',
+    // 'View all accounts',
+    // 'Change active account',
+  ];
+  useEffect(() => {
+    const handleMessage = (request: any, sender: any, sendResponse: any) => {
+      if (request.msg === 'connect_wallet') {
+        // Store the request data in the state variable
+        setWalletData(request.data);
+        console.log('request.data', request.data);
+        setDappIcon(request.data.dappIcon);
+        setDappName(request.data.dappName);
+        setDappToken(request.data.dappToken);
+        setDappURL(request.data.dappURL);
+      }
+    };
+
+    chrome.runtime.onMessage.addListener(handleMessage);
+
+    // Cleanup the listener on component unmount
+    return () => {
+      chrome.runtime.onMessage.removeListener(handleMessage);
+    };
+  }, []);
+
+  return (
+    <div className="py-5">
+      <div className="w-full bg-white flex justify-center">
+        <p className="text-lg font-bold">Approve Request</p>
+      </div>
+
+      <div className="w-full bg-white flex justify-center flex-col items-center">
+        <div className="w-1/5 text-white p-4 flex items-center">
+          <img src={dappIcon} alt="Logo" style={{ width: '90%', height: 'auto' }} />
+        </div>
+        <div className="w-4/5 flex flex-col items-center">
+          <p>{dappName}</p>
+          <p>{dappURL}</p>
+        </div>
+      </div>
+      <div className="p-4">
+        <p className="text-[#8e8f93] mb-2 font-semibold">This app would like to:</p>
+        <ul>
+          {permissions.map((permission, index) => (
+            <li key={index} className="flex items-center mb-2">
+              <CheckCircleOutlineOutlinedIcon sx={{ fontSize: 18 }} className="text-[#048f38] text-sm" />
+
+              <p className="text-gray-800 text-sm font-mono ml-2">{permission}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div className="w-full p-4 font-mono">
+        <Alert
+          variant="outlined"
+          severity="error"
+          icon={<Warning fontSize="inherit" />}
+          sx={{
+            bgcolor: 'rgba(250,229,228,0.2)',
+            fontFamily:
+              'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace',
+          }}>
+          Only Approve applications you trust.
+        </Alert>
+      </div>
+
+      <div className="bg-white w-full mt-6 flex flex-col items-center absolute bottom-2">
+        <div className="p-4 w-full">
+          <div className="flex mt-4 w-full">
+            <button
+              // onClick={gotoImportWallet}
+              type="submit"
+              className="flex w-full items-center h-14 mr-2 justify-center rounded-full px-3 py-1.5 text-sm font-semibold leading-6 text-black shadow-sm ring-1 ring-gray-900/10">
+              Reject
+            </button>
+            <button
+              onClick={gotoConnectingDapp}
+              type="submit"
+              style={{
+                background: 'linear-gradient(to right, #EF5F14, #E88947)',
+              }}
+              className="flex w-full items-center h-14 justify-center rounded-full px-3 py-1.5 text-sm font-semibold leading-6 text-white shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">
+              Connect
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+const mapStateToProps = (state: any) => {
+  return {
+    password: state.passwordReducer.password,
+    page: state.passwordReducer.page,
+    isLoggedIn: state.passwordReducer.isLoggedIn,
+    isSignedUp: state.passwordReducer.isSignedUp,
+    enrollmentId: state.passwordReducer.enrollmentId,
+    connectedDapps: state.passwordReducer.connectedDapps,
+  };
+};
+
+const mapDispatchToProps = {
+  setIsLoggedIn,
+  addDapp,
+};
+
+export default connect(mapStateToProps, mapDispatchToProps)(ConnectDapp);

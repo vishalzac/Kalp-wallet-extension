@@ -2,6 +2,35 @@ import '@src/Popup.css';
 import { useStorage, withErrorBoundary, withSuspense } from '@extension/shared';
 import { exampleThemeStorage } from '@extension/storage';
 import type { ComponentPropsWithoutRef } from 'react';
+import { HashRouter as Router, Route, Routes } from 'react-router-dom';
+import Login from './components/login';
+import ConfirmSeedphrase from './components/dashboard/confirm-seedphrase';
+import Congratulations from './components/dashboard/congratulations';
+import HomeDash from './components/dashboard/home';
+import CompleteKyc from './components/complete-kyc';
+import KycVerified from './components/kyc-verified';
+import ConnectDapp from './components/connect-dapp';
+import KycForm from './components/kyc-form';
+import ConnectingDapp from './components/connecting-dapp';
+import WalletSetup from './components/dashboard/signup';
+import CreateWallet from './components/dashboard/create-wallet';
+import SecureWallet from './components/dashboard/secure-wallet';
+import ImportWallet from './components/dashboard/import-wallet';
+import SendToken from './components/send_token';
+import TransactionsList from './components/transactions-list';
+import ConfirmationScreen from './components/confirmation-screen';
+import CreateTransaction from './components/transaction';
+import ProfileSidebar from './components/profile';
+import Settings from './components/settings';
+import AddNetworkForm from './components/dashboard/networks';
+import ViewSeedphrase from './components/view-seedphrase';
+import ConfirmSendToken from './components/confirm-send-token';
+import SendTokenStatus from './components/send-token-status';
+import AccountLoggedin from './components/dashboard/account-loggedin';
+import PinWallet from './components/dashboard/pin-wallet';
+import Home from './components/home';
+import ConnectedDapps from './components/connected-dapps';
+import ConnectedDappScreen from './components/connected-dapp-screen';
 
 const Popup = () => {
   const theme = useStorage(exampleThemeStorage);
@@ -22,41 +51,53 @@ const Popup = () => {
         }
       });
   };
+  const dummyTransactionData = {
+    status: 'confirmed',
+    contractName: 'ExampleContract',
+    payloadHash: '0x1234567890abcdef',
+    transactionId: '0xabcdef1234567890',
+    dappToken: 'token123',
+  };
 
   return (
-    <div className={`App ${isLight ? 'bg-slate-50' : 'bg-gray-800'}`}>
-      <header className={`App-header ${isLight ? 'text-gray-900' : 'text-gray-100'}`}>
-        <img src={chrome.runtime.getURL(logo)} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>pages/popup/src/Popup.tsx</code>
-        </p>
-        <button
-          className={
-            'font-bold mt-4 py-1 px-4 rounded shadow hover:scale-105 ' +
-            (isLight ? 'bg-blue-200 text-black' : 'bg-gray-700 text-white')
-          }
-          onClick={injectContentScript}>
-          Click to inject Content Script
-        </button>
-        <ToggleButton>Toggle theme</ToggleButton>
-      </header>
+    <div className={`App font-mono`}>
+      <Router>
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/home" element={<Home />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/dash/wallet-setup" element={<WalletSetup />} />
+          <Route path="/dash/create-wallet" element={<CreateWallet />} />
+          <Route path="/dash/secure-wallet" element={<SecureWallet />} />
+          <Route path="/dash/confirm-seed-phrase" element={<ConfirmSeedphrase />} />
+          <Route path="/dash/congratulations" element={<Congratulations />} />
+          <Route path="/dash/import-wallet" element={<ImportWallet />} />
+          <Route path="/dash/home" element={<HomeDash />} />
+          <Route path="/dash/Settings" element={<AddNetworkForm />} />
+          <Route path="/import-wallet" element={<Login />} />
+          <Route path="/secure-wallet" element={<SecureWallet />} />
+          <Route path="/confirm-seed-phrase" element={<ConfirmSeedphrase />} />
+          <Route path="/complete-kyc" element={<CompleteKyc />} />
+          <Route path="/kyc-verification" element={<KycVerified />} />
+          <Route path="/connect-dapp" element={<ConnectDapp />} />
+          <Route path="/connecting-dapp" element={<ConnectingDapp />} />
+          <Route path="/create-transaction" element={<CreateTransaction {...dummyTransactionData} />} />
+          <Route path="/kyc-form" element={<KycForm />} />
+          <Route path="/send-token" element={<SendToken />} />
+          <Route path="/confirm-send-token" element={<ConfirmSendToken />} />
+          <Route path="/transactions" element={<TransactionsList />} />
+          <Route path="/transaction-result" element={<ConfirmationScreen />} />
+          <Route path="/ProfileSidebar" element={<ProfileSidebar />} />
+          <Route path="/Settings" element={<Settings />} />
+          <Route path="/view-seedphrase" element={<ViewSeedphrase />} />
+          <Route path="/dash/account-ready" element={<AccountLoggedin />} />
+          <Route path="/send-tokens" element={<SendTokenStatus />} />
+          <Route path="dash/pin-wallet" element={<PinWallet />} />
+          <Route path="/connected-dapps" element={<ConnectedDapps />} />
+          <Route path="/connection-details" element={<ConnectedDappScreen />} />
+        </Routes>
+      </Router>
     </div>
-  );
-};
-
-const ToggleButton = (props: ComponentPropsWithoutRef<'button'>) => {
-  const theme = useStorage(exampleThemeStorage);
-  return (
-    <button
-      className={
-        props.className +
-        ' ' +
-        'font-bold mt-4 py-1 px-4 rounded shadow hover:scale-105 ' +
-        (theme === 'light' ? 'bg-white text-black shadow-black' : 'bg-black text-white')
-      }
-      onClick={exampleThemeStorage.toggle}>
-      {props.children}
-    </button>
   );
 };
 

@@ -1,0 +1,518 @@
+import React, { useState, useEffect, useRef } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { connect } from 'react-redux';
+import { addDapp, addSmartContractTransaction, setIsLoggedIn } from '@src/Action/passwordAction';
+import { Alert, Avatar, Card, CardContent, CircularProgress, IconButton } from '@mui/material';
+import profileImage from './../assets/profile.png';
+// import { Tabs } from '@mui/base/Tabs';
+// import { TabsList } from '@mui/base/TabsList';
+// import { TabPanel } from '@mui/base/TabPanel';
+// import { Tab } from '@mui/base/Tab';
+import { Buffer } from 'buffer';
+import { ContentCopy } from '@mui/icons-material';
+import { message } from 'antd';
+import { Network, submitTransaction, evaluateTransaction } from 'kalp-wallet-ts';
+import moment from 'moment';
+interface TabRootSlotProps {
+  selected?: boolean;
+  disabled?: boolean;
+}
+// Define the types
+interface ErrorMessage {
+  message: {
+    error: string;
+  };
+  status: number;
+  success: boolean;
+}
+
+interface TransactionResult {
+  status: string;
+  contractName: string;
+  payloadHash: string;
+  transactionId: string;
+}
+
+interface Network {
+  networkName: string;
+  nglURL: string;
+  channelName: string;
+  isTestNet: boolean;
+  rpcURL: string;
+}
+
+interface CreateTransactionProps {
+  status: string;
+  contractName: string;
+  payloadHash: string;
+  transactionId: string;
+  enrollmentId: string;
+  pemPrivateKey: string;
+  network: string;
+  networks: Network[];
+  certsAndKeys: Record<string, { certificate: string }>;
+  addSmartContractTransaction: (
+    date: string,
+    contractName: string,
+    status: string,
+    payloadHash: string,
+    transactionId: string,
+  ) => void;
+  dappToken: string;
+}
+
+const CreateTransaction: React.FC<CreateTransactionProps> = props => {
+  const passwordRef = useRef<HTMLInputElement>(null);
+  const navigate = useNavigate();
+  const [walletData, setWalletData] = useState<any>(null);
+  const [dappIcon, setDappIcon] = useState<string>('');
+  const [dappName, setDappName] = useState<string>('');
+  const [dappToken, setDappToken] = useState<string>('');
+  const [dappURL, setDappURL] = useState<string>('');
+  const [gasFees, setGasFees] = useState<string>('');
+  const [channelName, setChannelName] = useState<string>('');
+  const [chainCodeName, setChainCodeName] = useState<string>('');
+  const [transactionName, setTransactionName] = useState<string>('');
+  const [transactionParams, setTransactionParams] = useState<string>('');
+  const [messageApi, contextHolder] = message.useMessage();
+  const [loading, setLoading] = useState<boolean>(false);
+  const [error, setError] = useState<string>('');
+  const [cert, setCert] = useState<string>('');
+
+  const fetchGasFees = async (methodArgs: string[]) => {
+    try {
+      const response = await fetch('http://localhost:4000/gas-fees/estimate', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          enrollmentID: props.enrollmentId,
+          cert,
+          channelName: methodArgs[0],
+          chainCodeName: methodArgs[1],
+          transactionName: methodArgs[2],
+          transactionParams: methodArgs[3],
+        }),
+      });
+
+      const data = await response.json();
+      setGasFees(data.estimatedGasFees); // Assuming the API response has a field called 'estimatedGasFees'
+    } catch (error) {
+      console.error('Error fetching gas fees:', error);
+    }
+  };
+
+  async function performActionsAndClose() {
+    try {
+      chrome.runtime.sendMessage({ action: 'closePopup' }, response => {
+        if (response.success) {
+          console.log('Popup closed successfully.');
+        } else {
+          console.error('Failed to close the popup.');
+        }
+      });
+    } catch (error) {
+      console.error('Error performing actions:', error);
+    }
+  }
+
+  const rejectTransaction = () => {
+    performActionsAndClose();
+  };
+
+  const extractErrorMessage = (errorString: string): ErrorMessage | null => {
+    const regex = /({\"message\":\{\"error\":.*?\"success\":false\})/;
+    const match = errorString.match(regex);
+
+    if (match && match[1]) {
+      try {
+        const errorMessage = JSON.parse(match[1]) as ErrorMessage;
+        return errorMessage;
+      } catch (error) {
+        console.error('Failed to parse JSON:', error);
+        return null;
+      }
+    } else {
+      console.error('No matching JSON message found');
+      return null;
+    }
+  };
+
+  const submit = async () => {
+    setLoading(true);
+    setError(''); // Clear any previous errors
+    let transactionRes: TransactionResult;
+    try {
+      const privateKeyString = props.pemPrivateKey;
+
+      const network = props.networks.find((network: Network) => network.networkName === props.network);
+
+      if (!network) {
+        throw new Error('Network not found');
+      }
+
+      const makeTransaction = await submitTransaction(
+        network.networkName,
+        network.rpcURL, // Assuming rpcURL is equivalent to nglURL
+        props.enrollmentId,
+        privateKeyString,
+        cert,
+        channelName,
+        chainCodeName,
+        transactionName,
+        transactionParams,
+      );
+
+      transactionRes = {
+        status: 'confirmed',
+        contractName: chainCodeName,
+        payloadHash: Buffer.from(JSON.stringify(makeTransaction), 'utf8').toString('hex'),
+        transactionId: makeTransaction,
+      };
+
+      chrome.runtime.sendMessage({
+        type: `TRANSACTION_ID:${props.dappToken}`,
+        message: {
+          transactionId: makeTransaction,
+          error: '',
+        },
+      });
+
+      props.addSmartContractTransaction(
+        moment().format(),
+        chainCodeName,
+        'confirmed',
+        transactionRes.payloadHash,
+        makeTransaction,
+      );
+    } catch (error: any) {
+      const pattern = /The Token with Id '[^']+' is already minted\./;
+
+      const match = error.message.match(pattern);
+
+      if (match) {
+        const errorMessage = match[0] || 'Transaction failed. Please try again.';
+        setError(errorMessage);
+        chrome.runtime.sendMessage({
+          type: `TRANSACTION_ID:${props.dappToken}`,
+          message: {
+            transactionId: '',
+            error: `${error}`,
+          },
+        });
+        console.error('Transaction error catch', error.message);
+      } else {
+        console.error('Transaction error catch', error.message);
+      }
+
+      transactionRes = {
+        status: 'failed',
+        contractName: chainCodeName,
+        payloadHash: Buffer.from(JSON.stringify(extractErrorMessage(error.message)), 'utf8').toString('hex'),
+        transactionId: 'Not Generated',
+      };
+
+      chrome.runtime.sendMessage({
+        type: `TRANSACTION_ID:${props.dappToken}`,
+        message: {
+          transactionId: '',
+          error: `${JSON.stringify(extractErrorMessage(error.message))}`,
+        },
+      });
+
+      props.addSmartContractTransaction(
+        moment().format(),
+        chainCodeName,
+        'failed',
+        transactionRes.payloadHash,
+        'Not Generated',
+      );
+    } finally {
+      setTimeout(() => {
+        setLoading(false);
+        navigate('/transaction-result', { state: transactionRes });
+      }, 2000);
+    }
+  };
+
+  const payloadToHex = (transactionParams: any) => {
+    // Convert payload to a JSON string if it's an object
+    const payload = {
+      channelName,
+      transactionName,
+      transactionParams,
+    };
+
+    const jsonString = JSON.stringify(payload);
+
+    // Convert the string to a Buffer and then to a hex string
+    const hexString = Buffer.from(jsonString, 'utf8').toString('hex');
+
+    return hexString;
+  };
+
+  const trimValue = (value: string, startLength = 15, endLength = 10) => {
+    if (value.length > startLength + endLength) {
+      return value.substring(0, startLength) + '......' + value.substring(value.length - endLength);
+    }
+    return value;
+  };
+
+  const setringData = async (
+    channelName1: string,
+    chainCodeName1: string,
+    transactionNameBalance: string,
+    transactionParams: any,
+  ) => {
+    try {
+      const certificate = props.certsAndKeys[props.network]?.certificate;
+      setCert(certificate || '');
+
+      const enrollmentID = props.enrollmentId;
+      const privateKeyString = props.pemPrivateKey;
+      const network = props.networks.find((network: Network) => network.networkName === props.network);
+
+      if (!network) {
+        throw new Error('Network not found');
+      }
+
+      const balance1 = await evaluateTransaction(
+        network.networkName,
+        network.rpcURL, // Assuming rpcURL is equivalent to nglURL
+        enrollmentID,
+        privateKeyString,
+        certificate,
+        channelName1,
+        chainCodeName1,
+        transactionNameBalance,
+        transactionParams,
+      );
+      console.log(`evaluateTransactionBalance is:${balance1}`, balance1);
+      return balance1;
+    } catch (error: any) {
+      console.log(error.message);
+    }
+  };
+  const [selectedTab, setSelectedTab] = useState(1);
+  const [disabled, setDisabled] = useState(false);
+
+  useEffect(() => {
+    console.log('props transaction', props);
+    const certificate = props.certsAndKeys[props.network]?.certificate;
+    setCert(certificate);
+    console.log('certificate', certificate);
+    const handleMessage = (request: any, sender: any, sendResponse: any) => {
+      if (request.msg === 'write_transaction') {
+        setWalletData(request.data);
+        setDappIcon(request.data.dappIcon);
+        setDappName(request.data.dappName);
+        setDappToken(request.data.dappToken);
+        setDappURL(request.data.dappURL);
+        setChainCodeName(request.data.methodArgs[1]);
+        setChannelName(request.data.methodArgs[0]);
+        setTransactionName(request.data.methodArgs[2]);
+        setTransactionParams(request.data.methodArgs[3]);
+        fetchGasFees(request.data.methodArgs);
+      } else if (request.msg === `read_transaction`) {
+        console.log(`Listening to READ_TRANSACTION_BACKGROUND`);
+        let transactionType = request.data;
+        console.log(`TransactionType: ${JSON.stringify(transactionType)}`, transactionType.methodArgs[0]);
+
+        // Extract the first element from methodArgs array
+        const channelName1 = transactionType.methodArgs[0];
+        const chainCodeName1 = transactionType.methodArgs[1];
+        const transactionNameBalance = transactionType.methodArgs[2];
+        const transactionParams = transactionType.methodArgs[3];
+
+        const run = async () => {
+          const balance = await setringData(channelName1, chainCodeName1, transactionNameBalance, transactionParams);
+          console.log(`setringData :${balance}`);
+          sendResponse?.(balance);
+          performActionsAndClose();
+        };
+        run();
+        return true;
+      }
+    };
+
+    chrome.runtime.onMessage.addListener(handleMessage);
+
+    return () => {
+      chrome.runtime.onMessage.removeListener(handleMessage);
+    };
+  }, []);
+
+  const handleCopy = (text: any) => {
+    navigator.clipboard.writeText(text).then(() => {
+      messageApi.open({
+        type: 'success',
+        content: 'Details copied',
+      });
+    });
+  };
+
+  console.log('props network', props);
+
+  return (
+    <div className="py-5">
+      {contextHolder}
+      <div className="w-full bg-white flex justify-center">
+        <p className="text-lg font-bold">Transaction Request</p>
+      </div>
+
+      <div className="w-full bg-white flex items-center">
+        <div className="w-1/5 text-white p-4 flex items-center">
+          <img src={dappIcon} alt="Logo" style={{ width: '90%', height: 'auto' }} />
+        </div>
+        <div className="w-4/5 flex flex-col items-center">
+          <p>{dappName}</p>
+          <p>{dappURL}</p>
+        </div>
+      </div>
+      <div className="p-4">
+        <p className="mb-2 font-semibold">Account</p>
+
+        <Card variant="outlined" className="mt-4 w-full p-2">
+          <div className="flex items-center">
+            <Avatar alt="Remy Sharp" src={profileImage} sx={{ width: 56, height: 56 }} />
+
+            <div className="flex-1 w-full ml-2">
+              <p className="text-gray-900 font-bold truncate">Account 1</p>
+              <p className="text-gray-900 font-bold truncate">({trimValue(props.enrollmentId)})</p>
+            </div>
+          </div>
+        </Card>
+      </div>
+
+      <div className="px-8">
+        <div>
+          <div className="mb-4 rounded-xl flex font-sans items-center justify-center content-between min-w-full shadow-lg bg-gradient-to-r from-[#EF5F14] to-[#E88947]">
+            <button
+              className={`font-sans ${
+                selectedTab === 1
+                  ? 'bg-white'
+                  : 'text-white bg-transparent focus:text-white hover:bg-white hover:text-black'
+              } ${
+                disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'
+              } text-sm font-bold w-full p-2 m-1.5 border-0 rounded-lg flex justify-center focus:outline-0 focus:shadow-outline`}
+              onClick={() => setSelectedTab(1)}>
+              Details
+            </button>
+            <button
+              className={`font-sans ${
+                selectedTab === 2
+                  ? 'bg-white'
+                  : 'text-white bg-transparent focus:text-white hover:bg-white hover:text-black'
+              } ${
+                disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'
+              } text-sm font-bold w-full p-2 m-1.5 border-0 rounded-lg flex justify-center focus:outline-0 focus:shadow-outline`}
+              onClick={() => setSelectedTab(2)}>
+              Hex
+            </button>
+          </div>
+
+          {selectedTab === 1 && (
+            <div className="w-full font-sans text-sm">
+              <div className="mt-4 w-full p-2 rounded-lg">
+                <div className="flex justify-between">
+                  <p className="text-gray-900 font-bold truncate">Estimated Fee</p>
+                  <p className="text-gray-900 font-bold truncate">{gasFees} Gini</p>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {selectedTab === 2 && (
+            <div className="w-full font-sans text-sm">
+              <div className="w-full px-4 py-1 text-xs text-gray-500 font-mono flex justify-between">
+                <p>Origin:</p>
+                <p>{dappURL}</p>
+              </div>
+              <div className="w-full px-4 py-1 text-xs text-gray-500 font-mono flex justify-between">
+                <p>Network:</p>
+                <p>{props.network.toUpperCase()}</p>
+              </div>
+              <div className="w-full mt-3 px-4 py-1 text-xs text-gray-500 font-mono flex justify-between">
+                <p>You are signing:</p>
+              </div>
+
+              <Card variant="outlined" className="p-2 rounded-lg">
+                <div className="w-full p-2 rounded-lg">
+                  <div className="flex items-center">
+                    <p
+                      className="text-gray-900 font-bold overflow-hidden"
+                      style={{
+                        display: '-webkit-box',
+                        WebkitBoxOrient: 'vertical',
+                        WebkitLineClamp: 3,
+                        lineClamp: 3,
+                        maxHeight: '4.5em', // Approx 3 lines height
+                        lineHeight: '1.5em', // Approx line height
+                        whiteSpace: 'normal',
+                      }}>
+                      Message: {payloadToHex(transactionParams)}
+                    </p>
+                    <IconButton
+                      onClick={() => handleCopy(payloadToHex(transactionParams))}
+                      className="ml-2"
+                      size="small"
+                      style={{ color: 'gray' }}>
+                      <ContentCopy fontSize="small" />
+                    </IconButton>
+                  </div>
+                </div>
+              </Card>
+            </div>
+          )}
+        </div>
+      </div>
+
+      <div className="bg-white w-full mt-6 flex flex-col items-center absolute bottom-2">
+        <div className="p-4 w-full">
+          <div className="flex mt-4 w-full">
+            <button
+              onClick={rejectTransaction}
+              type="submit"
+              className="flex w-full items-center h-14 mr-2 justify-center rounded-full px-3 py-1.5 text-sm font-semibold leading-6 text-black shadow-sm ring-1 ring-gray-900/10">
+              Cancel
+            </button>
+            <button
+              onClick={submit}
+              type="submit"
+              style={{
+                background: 'linear-gradient(to right, #EF5F14, #E88947)',
+              }}
+              className="flex w-full items-center h-14 justify-center rounded-full px-3 py-1.5 text-sm font-semibold leading-6 text-white shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">
+              {loading ? <CircularProgress size={24} color="inherit" /> : 'Sign'}
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+const mapStateToProps = (state: any) => {
+  return {
+    password: state.passwordReducer.password,
+    page: state.passwordReducer.page,
+    isLoggedIn: state.passwordReducer.isLoggedIn,
+    isSignedUp: state.passwordReducer.isSignedUp,
+    enrollmentId: state.passwordReducer.enrollmentId,
+    connectedDapps: state.passwordReducer.connectedDapps,
+    network: state.passwordReducer.network,
+    networks: state.passwordReducer.networks,
+    certsAndKeys: state.passwordReducer.certsAndKeys,
+    pemPrivateKey: state.passwordReducer.pemPrivateKey,
+    pemPublicKey: state.passwordReducer.pemPublicKey,
+  };
+};
+
+const mapDispatchToProps = {
+  setIsLoggedIn,
+  addDapp,
+  addSmartContractTransaction,
+};
+
+export default connect(mapStateToProps, mapDispatchToProps)(CreateTransaction);

@@ -1,0 +1,466 @@
+import React, { useState } from 'react';
+import {
+  TextField,
+  IconButton,
+  Button,
+  List,
+  ListItem,
+  Box,
+  FormControl,
+  InputLabel,
+  OutlinedInput,
+  InputAdornment,
+  Popper,
+  Typography,
+} from '@mui/material';
+import { Visibility, VisibilityOff } from '@mui/icons-material';
+import CheckIcon from '@mui/icons-material/Check';
+import { useNavigate } from 'react-router-dom';
+import { connect } from 'react-redux';
+import { setConfirmSeedPhrase, setCertsAndAddress, setPassword, setSeedPhrase } from '@src/Action/passwordAction';
+import { createCsr, getEnrollmentId, getKeyPairFromSeedPhrase, getSecret, enrollCsr } from 'kalp-wallet-ts';
+
+interface ImportWalletProps {
+  setPassword: (password: string, enrollmentID: string, a: number, b: boolean, c: boolean) => void;
+  setSeedPhrase: (seedPhrase: string, page: number) => void;
+  setCertsAndAddress: (
+    enrollmentID: string,
+    privateKey: string,
+    publicKey: string,
+    csrKey: string,
+    certificates: any[],
+  ) => void;
+  networks: Array<{
+    networkName: string;
+    nglURL: string;
+    channelName: string;
+  }>;
+  network: string;
+}
+
+const ImportWallet: React.FC<ImportWalletProps> = props => {
+  const [showPassword, setShowPassword] = useState(false);
+  const [showSeedphrase, setShowSeedphrase] = useState(false);
+
+  const toggleSeedphraseVisibility = () => {
+    setShowSeedphrase(prevShowSeedphrase => !prevShowSeedphrase);
+  };
+  const togglePasswordVisibility = () => {
+    setShowPassword(!showPassword);
+  };
+
+  const navigate = useNavigate();
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [anchorEl, setAnchorEl] = useState(null);
+
+  const handleClickShowPassword = () => setShowPassword(!showPassword);
+  const handleClickShowConfirmPassword = () => setShowConfirmPassword(!showConfirmPassword);
+  const [strength, setStrength] = useState(0);
+  const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const getStrengthLabel = (strength: any) => {
+    switch (strength) {
+      case 0:
+        return 'Very Weak';
+      case 1:
+        return 'Weak';
+      case 2:
+        return 'Fair';
+      case 3:
+        return 'Good';
+      case 4:
+        return 'Strong';
+      case 5:
+        return 'Very Strong';
+      default:
+        return '';
+    }
+  };
+
+  const getStrengthColor = (strength: any) => {
+    switch (strength) {
+      case 0:
+        return '#ff1744'; // red
+      case 1:
+        return '#ff1744'; // red
+      case 2:
+        return '#ff9100'; // orange
+      case 3:
+        return '#2979ff'; // blueSignup
+      case 4:
+        return '#25ae6b'; // green
+      case 5:
+        return '#25ae6b'; // green
+      default:
+        return '#000000'; // black
+    }
+  };
+
+  const handlePaste = (event: React.ClipboardEvent<HTMLInputElement>) => {
+    const pasteData = event.clipboardData.getData('Text').trim();
+    const words = pasteData.split(/\s+/); // Split pasted text by spaces
+    if (words.length === 12) {
+      setSeedphrase(words);
+      event.preventDefault(); // Prevent default paste action in the input field
+    }
+  };
+
+  const [errorMessage, setErrorMessage] = useState('');
+
+  const handleSubmit = (event: any) => {
+    event.preventDefault();
+
+    const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*()_+])[A-Za-z\d!@#$%^&*()_+]{8,}$/;
+
+    if (!password.trim()) {
+      setErrorMessage('Please enter a password.');
+      return;
+    }
+
+    if (password.length < 8) {
+      setErrorMessage('Password must be at least 8 characters long.');
+      return;
+    }
+
+    if (!password.match(passwordRegex)) {
+      setErrorMessage(
+        'Password must contain at least 1 lowercase letter, 1 uppercase letter, 1 digit, and 1 special character.',
+      );
+      return;
+    }
+    if (password !== confirmPassword) {
+      setErrorMessage('Passwords do not match');
+      return;
+    } else {
+      if (localStorage.getItem('publicCertificate')) {
+        // async function createPassword() {
+        //   localStorage.setItem('Password', password);
+        //   //   navigate('/Login');
+        // }
+        // createPassword();
+      } else {
+        console.log('example usage call');
+        handleSubmitSeedPhrase();
+        console.log('call api');
+      }
+    }
+  };
+
+  const calculateStrength = (password: any) => {
+    let strength = 0;
+    if (password.length >= 8) strength += 1;
+    if (/[A-Z]/.test(password)) strength += 1;
+    if (/[a-z]/.test(password)) strength += 1;
+    if (/[0-9]/.test(password)) strength += 1;
+    if (/[^A-Za-z0-9]/.test(password)) strength += 1;
+    return strength;
+  };
+
+  const handlePasswordChange = (event: any) => {
+    const newPassword = event.target.value;
+    setPassword(newPassword);
+    setStrength(calculateStrength(newPassword));
+  };
+
+  const handleConfirmPasswordChange = (event: any) => {
+    const newPassword = event.target.value;
+    setConfirmPassword(newPassword);
+  };
+
+  //   const handlePasswordChange = (e: any) => {
+  //     setPassword(e.target.value);
+  //   };
+
+  const handleFocus = (event: any) => {
+    setAnchorEl(event.currentTarget);
+  };
+
+  const handleBlur = () => {
+    setAnchorEl(null);
+  };
+
+  const passwordCriteria = {
+    length: password.length >= 8 && password.length <= 20,
+    digit: /\d/.test(password),
+    upperCase: /[A-Z]/.test(password),
+    lowerCase: /[a-z]/.test(password),
+    specialChar: /[@#$%^&*(),.?":{}|<>]/.test(password),
+  };
+
+  const open = Boolean(anchorEl);
+  const [seedphrase, setSeedphrase] = React.useState(Array(12).fill(''));
+
+  const handleInputChange = (index: any, event: any) => {
+    const newValues = [...seedphrase];
+    newValues[index] = event.target.value;
+    setSeedphrase(newValues);
+  };
+
+  //   const [seedphrase, setSeedphrase] = useState(''); // State for seedphrase input
+  const [message, setMessage] = useState(''); // State for error message
+  const handleSubmitSeedPhrase = async () => {
+    const words = seedphrase.join(' ');
+    console.log('words', words);
+    if (seedphrase.length !== 12) {
+      setErrorMessage('Seedphrase must contain exactly 12 words.');
+    } else {
+      console.log(`seedphrase is :${seedphrase}`);
+      // Handle valid seedphrase (security note: DO NOT store seedphrase in browser storage)
+      console.log('Seedphrase:', words); // Log for debugging purposes (remove in production)
+      const { pemPublicKey, pemPrivateKey } = await getKeyPairFromSeedPhrase(words);
+      console.log(`public is ${pemPublicKey}`);
+      console.log(`private is ${pemPrivateKey}`);
+      const enrollmentID = await getEnrollmentId(pemPublicKey);
+      console.log(`enrollmentID is :${enrollmentID}`);
+      const createCSRKey = createCsr(enrollmentID, pemPrivateKey, pemPublicKey);
+      console.log(`createCSRKey is :${createCSRKey}`);
+      chrome.runtime.sendMessage({
+        type: `ENROLLMENT_ID`,
+        message: enrollmentID,
+      });
+      const userSecret = await getSecret(enrollmentID);
+      console.log(`secret is :${userSecret}`);
+
+      const certificates = await Promise.all(
+        props.networks.map(async (network: any) => {
+          const certificate = await enrollCsr(
+            network.networkName,
+            network.nglURL,
+            network.channelName,
+            enrollmentID,
+            userSecret,
+            createCSRKey,
+          );
+          console.log(`enrollCsr data for ${network.networkName}: ${certificate}`);
+          return { networkName: network.networkName, certificate };
+        }),
+      );
+
+      const network = props.networks.find((network: any) => network.networkName === props.network);
+
+      // console.log(`Certificate: ${certificate}`);
+      // localStorage.setItem('enrollmentId', enrollmentID);
+      // localStorage.setItem('csr', createCSRKey);
+      // localStorage.setItem('privateKey', pemPrivateKey);
+      // localStorage.setItem('publicKey', pemPublicKey);
+      // localStorage.setItem('cert', certificate);
+      props.setCertsAndAddress(enrollmentID, pemPrivateKey, pemPublicKey, createCSRKey, certificates);
+
+      props.setPassword(password, enrollmentID, 1, true, true);
+      props.setSeedPhrase(words, 1);
+      chrome.runtime.sendMessage({
+        type: 'SEEDPHRASE_CONFIRMED',
+        data: true,
+      });
+      navigate('/dash/home'); // Navigate to the /about route
+    }
+  };
+
+  return (
+    <Box className="flex flex-col font-mono items-center p-6 h-full max-w-md mx-auto">
+      <p className="text-xl font-semibold mb-4">Import Wallet</p>
+      <div className="flex justify-between w-full items-center">
+        <p className="text-lg">Enter Seed Phrase</p>
+
+        <IconButton onClick={toggleSeedphraseVisibility}>
+          {showSeedphrase ? <VisibilityOff /> : <Visibility />}
+        </IconButton>
+      </div>
+
+      <form onSubmit={handleSubmit}>
+        <div className="flex basis-1/2 flex-col items-center justify-start">
+          <div className="w-full max-w-md bg-white">
+            <Box className="grid grid-cols-3 gap-x-8 gap-y-4 w-full mt-7 mb-7">
+              {Array.from({ length: 12 }).map((_, index) => (
+                <FormControl key={index} sx={{ m: 1, width: '95%' }} variant="outlined">
+                  <InputLabel htmlFor={`outlined-adornment-${index}`}>{`${index + 1}.`}</InputLabel>
+                  <OutlinedInput
+                    type={showSeedphrase ? 'text' : 'password'}
+                    label={`${index + 1}.`}
+                    fullWidth
+                    value={seedphrase[index]}
+                    onChange={event => handleInputChange(index, event)}
+                    id={`outlined-adornment-${index}`}
+                    onPaste={handlePaste}
+                    endAdornment={
+                      // <IconButton
+                      //   onClick={toggleSeedphraseVisibility}
+                      //   edge="end"
+                      // >
+                      //   {showSeedphrase ? <VisibilityOff /> : <Visibility />}
+                      // </IconButton>
+                      <></>
+                    }
+                  />
+                </FormControl>
+              ))}
+            </Box>
+            <FormControl sx={{ m: 1, width: '95%' }} variant="outlined">
+              <InputLabel htmlFor="outlined-adornment-password">New Password</InputLabel>
+              <OutlinedInput
+                label="New Password"
+                fullWidth
+                value={password}
+                onFocus={handleFocus}
+                onBlur={handleBlur}
+                onChange={handlePasswordChange}
+                id="outlined-adornment-password"
+                type={showPassword ? 'text' : 'password'}
+                endAdornment={
+                  <InputAdornment position="end">
+                    <IconButton
+                      aria-label="toggle password visibility"
+                      onClick={handleClickShowPassword}
+                      // onMouseDown={handleMouseDownPassword}
+                      edge="end">
+                      {showPassword ? <VisibilityOff /> : <Visibility />}
+                    </IconButton>
+                  </InputAdornment>
+                }
+              />
+              <Box ml={2}>
+                <Typography variant="body2" component="span" fontSize={11}>
+                  Password strength:{' '}
+                  <Typography
+                    variant="body2"
+                    component="span"
+                    fontWeight={600}
+                    fontSize={11}
+                    color={getStrengthColor(strength)}>
+                    {getStrengthLabel(strength)}
+                  </Typography>
+                </Typography>
+              </Box>
+            </FormControl>
+
+            <FormControl sx={{ m: 1, width: '95%' }} variant="outlined">
+              <InputLabel htmlFor="outlined-adornment-password">Confirm Password</InputLabel>
+              <OutlinedInput
+                label="Confirm Password"
+                fullWidth
+                value={confirmPassword}
+                onBlur={handleBlur}
+                onChange={handleConfirmPasswordChange}
+                id="outlined-adornment-password"
+                type={showConfirmPassword ? 'text' : 'password'}
+                endAdornment={
+                  <InputAdornment position="end">
+                    <IconButton
+                      aria-label="toggle password visibility"
+                      onClick={handleClickShowConfirmPassword}
+                      // onMouseDown={handleMouseDownPassword}
+                      edge="end">
+                      {showConfirmPassword ? <VisibilityOff /> : <Visibility />}
+                    </IconButton>
+                  </InputAdornment>
+                }
+              />
+            </FormControl>
+
+            <Popper open={open} anchorEl={anchorEl} placement="right-start" style={{ zIndex: 1, marginLeft: 10 }}>
+              <div
+                className="border rounded-lg shadow-lg"
+                style={{
+                  position: 'relative',
+                  width: '22.5rem',
+                  padding: '1rem',
+                  lineHeight: '2rem',
+                  backgroundColor: '#1E2029',
+                  bottom: '6rem',
+                  right: '2rem',
+                  fontFamily:
+                    "Poppins, Helvetica, ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji'",
+                }}>
+                <p className="text-white">Password should contain:</p>
+                <List dense>
+                  <ListItem className={passwordCriteria.length ? 'text-green-600' : 'text-red-600'}>
+                    <p className="flex w-full justify-between">
+                      8 - 20 characters
+                      {passwordCriteria.length && <CheckIcon />}
+                    </p>
+                  </ListItem>
+                  <ListItem className={passwordCriteria.digit ? 'text-green-600' : 'text-red-600'}>
+                    <p className="flex w-full justify-between">
+                      1 digit
+                      {passwordCriteria.digit && <CheckIcon />}
+                    </p>
+                  </ListItem>
+                  <ListItem className={passwordCriteria.upperCase ? 'text-green-600' : 'text-red-600'}>
+                    <p className="flex w-full justify-between">
+                      1 upper case alphabet
+                      {passwordCriteria.upperCase && <CheckIcon />}
+                    </p>
+                  </ListItem>
+                  <ListItem className={passwordCriteria.lowerCase ? 'text-green-600' : 'text-red-600'}>
+                    <p className="flex w-full justify-between">
+                      1 lower case alphabet
+                      {passwordCriteria.lowerCase && <CheckIcon />}
+                    </p>
+                  </ListItem>
+                  <ListItem className={passwordCriteria.specialChar ? 'text-green-600' : 'text-red-600'}>
+                    <p className="flex w-full justify-between">
+                      1 special character (@#$%^&*(),.?":{}|)
+                      {passwordCriteria.specialChar && <CheckIcon />}
+                    </p>
+                  </ListItem>
+                </List>
+                <div
+                  style={{
+                    position: 'absolute',
+                    width: 0,
+                    height: 0,
+                    borderTop: '10px solid transparent',
+                    borderBottom: '10px solid transparent',
+                    borderLeft: '10px solid #1E2029',
+                    top: '50%',
+                    right: '-10px',
+                    transform: 'translateY(-50%)',
+                  }}></div>
+              </div>
+            </Popper>
+
+            <p className="text-xs text-gray-500">This password will unlock your Kalp Wallet only on this device.</p>
+          </div>
+        </div>
+        <p className="my-5 text-xs text-gray-500">
+          By proceeding, you agree to Kalp Wallet's{' '}
+          <a
+            href="https://www.kalp.digital/KalpWalletTerms"
+            target="_blank"
+            style={{ color: '#EF5F14' }}
+            className="font-semibold leading-6">
+            Terms and Conditions
+          </a>
+        </p>
+
+        <button
+          type="submit"
+          disabled={!Object.values(passwordCriteria).every(Boolean)}
+          style={{
+            background: 'linear-gradient(to right, #EF5F14, #E88947)',
+          }}
+          className="flex h-12 items-center w-full justify-center rounded-full px-3 py-1.5 text-sm font-semibold leading-6 text-white shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">
+          Continue
+        </button>
+      </form>
+    </Box>
+  );
+};
+const mapStateToProps = (state: any) => {
+  return {
+    password: state.passwordReducer.password,
+    page: state.passwordReducer.page,
+    seedPhrase: state.passwordReducer.seedPhrase,
+    network: state.passwordReducer.network,
+    networks: state.passwordReducer.networks,
+  };
+};
+
+const mapDispatchToProps = {
+  setPassword,
+  setConfirmSeedPhrase,
+  setCertsAndAddress,
+  setSeedPhrase,
+};
+
+export default connect(mapStateToProps, mapDispatchToProps)(ImportWallet);

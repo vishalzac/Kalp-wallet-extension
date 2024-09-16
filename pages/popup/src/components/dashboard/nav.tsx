@@ -16,7 +16,7 @@ const NavBar: React.FC<Props> = props => {
 
   return (
     <div>
-      <nav className="bg-white">
+      <nav className="bg-white drop-shadow-xl">
         <div className="">
           <div className="flex h-16 items-center justify-between px-8">
             <Box className="flex items-center">

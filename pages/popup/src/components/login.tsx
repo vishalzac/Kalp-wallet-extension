@@ -88,7 +88,7 @@ const Login: React.FC<Props> = props => {
             />
           </FormControl>
           {error && (
-            <p className="flex justify-center" style={{ color: 'red' }}>
+            <p className="flex justify-center font-bold" style={{ color: 'red' }}>
               {error}
             </p>
           )}

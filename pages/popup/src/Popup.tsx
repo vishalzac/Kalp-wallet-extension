@@ -28,6 +28,7 @@ import ConfirmSendToken from './components/confirm-send-token';
 import SendTokenStatus from './components/send-token-status';
 import AccountLoggedin from './components/dashboard/account-loggedin';
 import PinWallet from './components/dashboard/pin-wallet';
+import DashLogin from './components/dashboard/login';
 import Home from './components/home';
 import ConnectedDapps from './components/connected-dapps';
 import ConnectedDappScreen from './components/connected-dapp-screen';
@@ -93,6 +94,7 @@ const Popup = () => {
           <Route path="/dash/account-ready" element={<AccountLoggedin />} />
           <Route path="/send-tokens" element={<SendTokenStatus />} />
           <Route path="dash/pin-wallet" element={<PinWallet />} />
+          <Route path="dash/login" element={<DashLogin />} />
           <Route path="/connected-dapps" element={<ConnectedDapps />} />
           <Route path="/connection-details" element={<ConnectedDappScreen />} />
         </Routes>

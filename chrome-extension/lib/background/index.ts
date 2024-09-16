@@ -19,7 +19,7 @@ chrome.action.onClicked.addListener(tab => {
     } else if (result.SCREEN_STATE === 'PASSWORD_DONE') {
       chrome.tabs.create({ url: 'popup/index.html#/dash/secure-wallet' });
     } else if (result.SCREEN_STATE === 'SEEDPHRASE_REVEALED') {
-      chrome.tabs.create({ url: 'popup/index.html#/confirm-seed-phrase' });
+      chrome.tabs.create({ url: 'popup/index.html#/secure-wallet' });
     } else if (result.SCREEN_STATE === 'SEEDPHRASE_CONFIRMED') {
       chrome.action.setPopup({ popup: 'popup/index.html#/home' });
     } else if (result.SCREEN_STATE === 'ACCOUNT_UP') {
@@ -65,15 +65,13 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
       if (chrome.runtime.lastError) {
         sendResponse({ success: false });
       } else {
+        chrome.runtime.reload();
         sendResponse({ success: true });
       }
     });
     return true; // Keep the messaging channel open for async response
   }
 });
-
-console.log('background loaded for kalp wallet');
-console.log("Edit 'chrome-extension/lib/background/index.ts' and save to reload.");
 
 interface KalpWalletOptions {
   Popup: (message: any) => void;
@@ -159,8 +157,15 @@ function connectToWalletBackgroundListener(kalpWallet: KalpWallet): void {
           });
         });
       } else {
-        const transactionId = kalpWallet.WriteTransaction(request.message);
-        sendResponse(transactionId);
+        if (walletExtensionWindow && !walletExtensionWindow.closed) {
+          chrome.windows.remove(walletExtensionWindow.id, () => {
+            // sendResponse({ success: true });
+          });
+        }
+        setTimeout(() => {
+          const transactionId = kalpWallet.WriteTransaction(request.message);
+          sendResponse(transactionId);
+        }, 1000);
       }
     } else if (request.type === EVENT_LISTNER_TOPIC.SEND_TO_BACKGROUND_JS_READ_TRANSACTION) {
       const result = connectedDapps.length > 0 && connectedDapps.some(item => item.dappURL === request.message.dappURL);
@@ -358,11 +363,6 @@ function WriteTransaction(message: any) {
       if (request.type === `TRANSACTION_ID:${dappToken}`) {
         console.log('Received message in html script:', request);
         var response = request;
-        // if (request.message.permission === "YES") {
-        //   response.message.output = true;
-        // }else {
-        //   response.message.output = false;
-        // }
         chrome.tabs.query({}, tabs => {
           tabs.forEach(tab => {
             chrome.tabs.sendMessage(tab.id ?? -1, {
@@ -373,7 +373,6 @@ function WriteTransaction(message: any) {
         });
       }
     });
-    // sendResponse("pass");
   }
 }
 

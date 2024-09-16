@@ -47,11 +47,19 @@ interface HomeProps {
 
 const HomeDash: React.FC<HomeProps> = props => {
   console.log('seephrase props', props);
+  chrome.runtime.onMessage.addListener(function (message, sender, sendResponse) {
+    console.log('hello home');
+    if (message.msg === 'LOGOUT_WEB') {
+      console.log('hello LOGOUT_WEB', props.isLoggedIn);
+
+      navigate('/dash/login');
+    }
+  });
 
   const navigate = useNavigate();
   useEffect(() => {
     if (!props.isLoggedIn) {
-      navigate('/login');
+      navigate('/dash/login');
     }
   });
   const [anchorEl, setAnchorEl] = useState(null);

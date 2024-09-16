@@ -45,7 +45,7 @@ const DashNavBar: React.FC<Props> = props => {
   const navigate = useNavigate();
   useEffect(() => {
     if (!props.isLoggedIn) {
-      navigate('/login');
+      navigate('/dash/login');
     }
   });
   const [anchorEl, setAnchorEl] = useState(null);
@@ -185,7 +185,7 @@ const DashNavBar: React.FC<Props> = props => {
   };
   return (
     <div>
-      <nav className="bg-white">
+      <nav className="bg-white drop-shadow-xl">
         <div className="flex justify-center">
           <div className="h-16 flex justify-around items-center px-8 w-3/4">
             <Box className="flex items-center">
@@ -317,7 +317,7 @@ const DashNavBar: React.FC<Props> = props => {
                   </Menu>
                 </div>
               </div>
-              <Avatar onClick={() => navigate('/ProfileSidebar')} alt="Remy Sharp" src={profileImage} />
+              <Avatar alt="Remy Sharp" src={profileImage} />
             </div>
           </div>
         </div>

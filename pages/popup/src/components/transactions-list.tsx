@@ -195,7 +195,7 @@ const Transactions: React.FC<TransactionsProps> = ({ transactionList }) => {
             <p className="text-center mt-4">No Transactions Available</p>
           </Box>
         ) : (
-          renderTransactions(transactionList)
+          renderTransactions(transactionList.reverse())
         )}
       </Box>
     </Box>

@@ -356,7 +356,11 @@ const ImportWallet: React.FC<ImportWalletProps> = props => {
                 }
               />
             </FormControl>
-
+            {errorMessage && (
+              <p className="flex justify-center font-bold" style={{ color: 'red' }}>
+                {errorMessage}
+              </p>
+            )}
             <Popper open={open} anchorEl={anchorEl} placement="right-start" style={{ zIndex: 1, marginLeft: 10 }}>
               <div
                 className="border rounded-lg shadow-lg"

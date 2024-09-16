@@ -39,6 +39,9 @@ const ProfileSidebar: React.FC<Props> = props => {
 
   const logout = () => {
     props.setIsLoggedIn(false);
+    chrome.runtime.sendMessage({
+      msg: 'LOGOUT_WEB',
+    });
     navigate('/login');
   };
   const handleBackClick = () => {

@@ -3,9 +3,11 @@ import { connect } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import { Box, FormControl, IconButton, InputAdornment, InputLabel, OutlinedInput, styled } from '@mui/material';
 import unloclWallet from './../../assets/Logo-MaiLabs2.png';
+import login from './../../assets/login.png';
 import { setIsLoggedIn } from '@src/Action/passwordAction';
 import { Visibility, VisibilityOff } from '@mui/icons-material';
 import NavBar from './nav';
+import { Studio } from './../assets/pin-wallet';
 
 interface DashLoginProps {
   password: string;
@@ -26,6 +28,9 @@ const DashLogin: React.FC<DashLoginProps> = props => {
       setError('Passwords do not match');
       return;
     }
+    chrome.runtime.sendMessage({
+      msg: 'LOGIN_WEB',
+    });
     props.setIsLoggedIn(true);
     navigate('/dash/home');
   };
@@ -56,17 +61,20 @@ const DashLogin: React.FC<DashLoginProps> = props => {
         <Box className="flex flex-col items-center mb-4">
           <div className="sm:mx-auto sm:w-full sm:max-w-sm">
             <Box className="flex justify-center">
-              <img src={unloclWallet} alt="Logo" style={{ width: '20%', height: 'auto' }} />
+              <img src={login} alt="Logo" style={{ height: 'auto' }} />
             </Box>
-            <h2 className="text-center text-2xl leading-9 tracking-tight text-[#EF5F14]">KALP Wallet</h2>
+            <div className="flex items-center w-full justify-center">
+              <h2 className="text-end text-xs leading-9 tracking-tight text-black mr-2">Powered By</h2>
+              <Studio />
+            </div>
           </div>
           <h2
-            style={{ fontSize: '2rem' }}
+            style={{ fontSize: '1.5rem' }}
             className="mt-7 text-center font-bold leading-9 tracking-tight text-gray-900">
             Unlock Your Wallet
           </h2>
 
-          <form onSubmit={handleUnlock}>
+          <form onSubmit={handleUnlock} className="w-[25rem]">
             <FormControl sx={{ m: 1, width: '95%' }} variant="outlined">
               <InputLabel htmlFor="outlined-adornment-password">Password</InputLabel>
               <OutlinedInput

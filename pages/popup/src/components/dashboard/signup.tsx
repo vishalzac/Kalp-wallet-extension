@@ -21,7 +21,7 @@ const WalletSetup = () => {
     setCurrentComponent('importWallet');
   };
   return (
-    <div className="h-screen overflow-hidden flex flex-col">
+    <div className={`${currentComponent !== 'importWallet' ? 'h-screen' : ''} flex flex-col`}>
       <NavBar />
 
       <div className="flex items-center h-full justify-center bg-gray-100">

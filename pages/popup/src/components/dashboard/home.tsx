@@ -53,6 +53,8 @@ const HomeDash: React.FC<HomeProps> = props => {
       console.log('hello LOGOUT_WEB', props.isLoggedIn);
 
       navigate('/dash/login');
+    } else if (message.msg === 'LOGIN_WEB') {
+      navigate('/dash/home');
     }
   });
 
@@ -263,7 +265,7 @@ const HomeDash: React.FC<HomeProps> = props => {
                 deleteIcon={<ContentCopy style={{ color: '#FFFFFF' }} />}
               />
             </CardContent>
-            <CardContent className="flex w-1/2 justify-between items-center">
+            <CardContent className="flex w-4/6 justify-between items-center">
               <p className="font-bold text-lg">
                 {isBalanceHidden
                   ? '**********'

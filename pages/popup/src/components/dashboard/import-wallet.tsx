@@ -12,6 +12,7 @@ import {
   InputAdornment,
   Popper,
   Typography,
+  Alert,
 } from '@mui/material';
 import { Visibility, VisibilityOff } from '@mui/icons-material';
 import CheckIcon from '@mui/icons-material/Check';
@@ -252,6 +253,10 @@ const ImportWallet: React.FC<ImportWalletProps> = props => {
         type: 'SEEDPHRASE_CONFIRMED',
         data: true,
       });
+      chrome.runtime.sendMessage({
+        type: 'ACCOUNT_UP',
+        data: true,
+      });
       navigate('/dash/home'); // Navigate to the /about route
     }
   };
@@ -261,40 +266,32 @@ const ImportWallet: React.FC<ImportWalletProps> = props => {
       <p className="text-xl font-semibold mb-4">Import Wallet</p>
       <div className="flex justify-between w-full items-center">
         <p className="text-lg">Enter Seed Phrase</p>
-
         <IconButton onClick={toggleSeedphraseVisibility}>
           {showSeedphrase ? <VisibilityOff /> : <Visibility />}
         </IconButton>
       </div>
+      <Alert severity="info">You can paste your entire secret recovery phrase into any field.</Alert>
 
       <form onSubmit={handleSubmit}>
         <div className="flex basis-1/2 flex-col items-center justify-start">
           <div className="w-full max-w-md bg-white">
-            <Box className="grid grid-cols-3 gap-x-8 gap-y-4 w-full mt-7 mb-7">
+            <Box className="grid grid-cols-3 gap-x-4 gap-y-2 w-full mt-5 mb-5">
               {Array.from({ length: 12 }).map((_, index) => (
-                <FormControl key={index} sx={{ m: 1, width: '95%' }} variant="outlined">
+                <FormControl key={index} sx={{ m: 0.5, width: '90%' }} variant="outlined">
                   <InputLabel htmlFor={`outlined-adornment-${index}`}>{`${index + 1}.`}</InputLabel>
                   <OutlinedInput
                     type={showSeedphrase ? 'text' : 'password'}
                     label={`${index + 1}.`}
-                    fullWidth
                     value={seedphrase[index]}
                     onChange={event => handleInputChange(index, event)}
                     id={`outlined-adornment-${index}`}
                     onPaste={handlePaste}
-                    endAdornment={
-                      // <IconButton
-                      //   onClick={toggleSeedphraseVisibility}
-                      //   edge="end"
-                      // >
-                      //   {showSeedphrase ? <VisibilityOff /> : <Visibility />}
-                      // </IconButton>
-                      <></>
-                    }
+                    endAdornment={null} // Removed empty endAdornment
                   />
                 </FormControl>
               ))}
             </Box>
+
             <FormControl sx={{ m: 1, width: '95%' }} variant="outlined">
               <InputLabel htmlFor="outlined-adornment-password">New Password</InputLabel>
               <OutlinedInput

@@ -77,7 +77,17 @@ const Settings = () => {
 
           <Divider /> */}
 
-          <ListItem onClick={gotoViewSeedPhrase} style={{ margin: '1rem', cursor: 'pointer' }}>
+          <ListItem
+            onClick={gotoViewSeedPhrase}
+            style={{
+              margin: '1rem',
+              cursor: 'pointer',
+              transition: '#d2d1d1 0.3s ease',
+              borderRadius: '8px', // Add rounded corners
+              width: '90%',
+            }}
+            onMouseEnter={e => (e.currentTarget.style.backgroundColor = '#d2d1d1')}
+            onMouseLeave={e => (e.currentTarget.style.backgroundColor = 'transparent')}>
             <ListItemText
               primary="View Seed Phrase"
               primaryTypographyProps={{
@@ -95,7 +105,17 @@ const Settings = () => {
 
           <Divider />
 
-          <ListItem onClick={gotoConnectedDapps} style={{ margin: '1rem', cursor: 'pointer' }}>
+          <ListItem
+            onClick={gotoConnectedDapps}
+            style={{
+              margin: '1rem',
+              cursor: 'pointer',
+              transition: '#d2d1d1 0.3s ease',
+              borderRadius: '8px', // Add rounded corners
+              width: '90%',
+            }}
+            onMouseEnter={e => (e.currentTarget.style.backgroundColor = '#d2d1d1')}
+            onMouseLeave={e => (e.currentTarget.style.backgroundColor = 'transparent')}>
             <ListItemText
               primary="Connected DApps"
               primaryTypographyProps={{
@@ -112,7 +132,17 @@ const Settings = () => {
           </ListItem>
 
           <Divider />
-          <ListItem onClick={openNetworksTab} style={{ margin: '1rem', cursor: 'pointer' }}>
+          <ListItem
+            onClick={openNetworksTab}
+            style={{
+              margin: '1rem',
+              cursor: 'pointer',
+              transition: '#d2d1d1 0.3s ease',
+              borderRadius: '8px', // Add rounded corners
+              width: '90%',
+            }}
+            onMouseEnter={e => (e.currentTarget.style.backgroundColor = '#d2d1d1')}
+            onMouseLeave={e => (e.currentTarget.style.backgroundColor = 'transparent')}>
             <ListItemText
               primary="Networks"
               primaryTypographyProps={{

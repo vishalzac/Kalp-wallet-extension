@@ -320,7 +320,11 @@ const CreatePassword: React.FC<CreatePasswordProps> = props => {
 
             <p className="my-5 text-xs text-gray-500">
               I understand that Kalp Wallet cannot recover this password for me.{'  '}
-              <a href="#" style={{ color: '#EF5F14' }} className="font-semibold leading-6">
+              <a
+                href="https://example.com/Learn-more"
+                target="_blank"
+                style={{ color: '#EF5F14' }}
+                className="font-semibold leading-6">
                 Learn more.
               </a>
             </p>

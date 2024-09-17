@@ -100,7 +100,7 @@ const SecureWallet: React.FC<Props> = (props: Props) => {
   };
 
   return (
-    <div className="h-screen overflow-hidden flex flex-col">
+    <div className="flex flex-col">
       <NavBar />
       <div className="pt-24 p-8 w-full font-mono">
         <SignupStepper activeStep={2} />

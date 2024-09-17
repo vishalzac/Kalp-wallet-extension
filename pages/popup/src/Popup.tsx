@@ -32,6 +32,7 @@ import DashLogin from './components/dashboard/login';
 import Home from './components/home';
 import ConnectedDapps from './components/connected-dapps';
 import ConnectedDappScreen from './components/connected-dapp-screen';
+import DashProfile from './components/dashboard/dash-profile';
 
 const Popup = () => {
   const theme = useStorage(exampleThemeStorage);
@@ -97,6 +98,7 @@ const Popup = () => {
           <Route path="dash/login" element={<DashLogin />} />
           <Route path="/connected-dapps" element={<ConnectedDapps />} />
           <Route path="/connection-details" element={<ConnectedDappScreen />} />
+          <Route path="/dash/profile" element={<DashProfile />} />
         </Routes>
       </Router>
     </div>

@@ -1,6 +1,8 @@
 import { Box, FormControl, IconButton, InputAdornment, InputLabel, OutlinedInput, styled } from '@mui/material';
 import React, { useRef, useState } from 'react';
 import unloclWallet from './../assets/Logo-MaiLabs2.png';
+import login from './../assets/login.png';
+import { Studio } from './assets/pin-wallet';
 import { useNavigate } from 'react-router-dom';
 import { connect } from 'react-redux';
 import { setIsLoggedIn } from '@src/Action/passwordAction';
@@ -24,6 +26,9 @@ const Login: React.FC<Props> = props => {
       setError('Passwords do not match');
       return;
     }
+    chrome.runtime.sendMessage({
+      msg: 'LOGIN_WEB',
+    });
     props.setIsLoggedIn(true);
     navigate('/home');
   };
@@ -51,11 +56,16 @@ const Login: React.FC<Props> = props => {
       <div className="flex flex-col justify-center p-4" style={{ width: '22.5rem', height: '37rem' }}>
         <div className="sm:mx-auto sm:w-full sm:max-w-sm">
           <Box className="flex justify-center">
-            <img src={unloclWallet} alt="Logo" style={{ width: '20%', height: 'auto' }} />
+            <img src={login} alt="Logo" style={{ height: 'auto' }} />
           </Box>
-          <h2 className="text-center text-2xl leading-9 tracking-tight text-[#EF5F14]">KALP Wallet</h2>
+          <div className="flex items-center w-full justify-center">
+            <h2 className="text-end text-xs leading-9 tracking-tight text-black mr-2">Powered By</h2>
+            <Studio />
+          </div>
         </div>
-        <h2 style={{ fontSize: '2rem' }} className="mt-7 text-center font-bold leading-9 tracking-tight text-gray-900">
+        <h2
+          style={{ fontSize: '1.5rem' }}
+          className="mt-7 text-center font-bold leading-9 tracking-tight text-gray-900">
           Unlock Your Wallet
         </h2>
 
@@ -98,7 +108,7 @@ const Login: React.FC<Props> = props => {
               style={{
                 background: isUnlockDisabled ? '#D3D3D3' : 'linear-gradient(to right, #EF5F14, #E88947)',
               }}
-              className="flex h-14 items-center mt-16 w-full justify-center rounded-full px-3 py-1.5 text-sm font-semibold leading-6 text-white shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+              className="flex h-14 items-center mt-12 w-full justify-center rounded-full px-3 py-1.5 text-sm font-semibold leading-6 text-white shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
               disabled={isUnlockDisabled}>
               Unlock
             </button>

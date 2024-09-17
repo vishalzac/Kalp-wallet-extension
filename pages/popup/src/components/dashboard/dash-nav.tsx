@@ -317,7 +317,12 @@ const DashNavBar: React.FC<Props> = props => {
                   </Menu>
                 </div>
               </div>
-              <Avatar alt="Remy Sharp" src={profileImage} />
+              <Avatar
+                alt="Remy Sharp"
+                src={profileImage}
+                onClick={() => navigate('/dash/Profile')}
+                className="cursor-pointer hover:outline hover:outline-2 hover:outline-gray-500"
+              />
             </div>
           </div>
         </div>

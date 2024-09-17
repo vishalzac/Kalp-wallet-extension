@@ -79,7 +79,16 @@ const ProfileSidebar: React.FC<Props> = props => {
 
       {/* Menu */}
       <List component="nav" className="w-full">
-        <ListItem style={{ margin: '1rem', cursor: 'pointer' }}>
+        <ListItem
+          style={{
+            margin: '1rem',
+            cursor: 'pointer',
+            transition: '#d2d1d1 0.3s ease',
+            borderRadius: '8px', // Add rounded corners
+            width: '90%',
+          }}
+          onMouseEnter={e => (e.currentTarget.style.backgroundColor = '#d2d1d1')}
+          onMouseLeave={e => (e.currentTarget.style.backgroundColor = 'transparent')}>
           <ListItemIcon>
             <AccountCircleOutlined style={{ color: 'black' }} />
           </ListItemIcon>
@@ -94,7 +103,17 @@ const ProfileSidebar: React.FC<Props> = props => {
           />
         </ListItem>
 
-        <ListItem onClick={gotoSettings} style={{ margin: '1rem', cursor: 'pointer' }}>
+        <ListItem
+          onClick={gotoSettings}
+          style={{
+            margin: '1rem',
+            cursor: 'pointer',
+            transition: '#d2d1d1 0.3s ease',
+            borderRadius: '8px', // Add rounded corners
+            width: '90%',
+          }}
+          onMouseEnter={e => (e.currentTarget.style.backgroundColor = '#d2d1d1')}
+          onMouseLeave={e => (e.currentTarget.style.backgroundColor = 'transparent')}>
           <ListItemIcon>
             <SettingsOutlined style={{ color: 'black' }} />
           </ListItemIcon>
@@ -109,7 +128,16 @@ const ProfileSidebar: React.FC<Props> = props => {
           />
         </ListItem>
 
-        <ListItem style={{ margin: '1rem', cursor: 'pointer' }}>
+        <ListItem
+          style={{
+            margin: '1rem',
+            cursor: 'pointer',
+            transition: '#d2d1d1 0.3s ease',
+            borderRadius: '8px', // Add rounded corners
+            width: '90%',
+          }}
+          onMouseEnter={e => (e.currentTarget.style.backgroundColor = '#d2d1d1')}
+          onMouseLeave={e => (e.currentTarget.style.backgroundColor = 'transparent')}>
           <ListItemIcon>
             <HelpOutlineOutlined style={{ color: 'black' }} />
           </ListItemIcon>
@@ -128,7 +156,17 @@ const ProfileSidebar: React.FC<Props> = props => {
       {/* Another Divider */}
       <Divider variant="middle" className="w-full my-4" />
       <List component="nav" className="w-full">
-        <ListItem onClick={logout} style={{ margin: '1rem', cursor: 'pointer' }}>
+        <ListItem
+          onClick={logout}
+          style={{
+            margin: '1rem',
+            cursor: 'pointer',
+            transition: '#d2d1d1 0.3s ease',
+            borderRadius: '8px', // Add rounded corners
+            width: '90%',
+          }}
+          onMouseEnter={e => (e.currentTarget.style.backgroundColor = '#d2d1d1')}
+          onMouseLeave={e => (e.currentTarget.style.backgroundColor = 'transparent')}>
           <ListItemIcon>
             <LogoutOutlined style={{ color: 'black' }} />
           </ListItemIcon>

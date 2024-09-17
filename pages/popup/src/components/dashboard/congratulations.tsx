@@ -54,7 +54,11 @@ const Congratulations: React.FC = () => {
                   </Box>
                 </div>
                 <p className="mt-5 text-xs text-gray-500 w-2/3">
-                  <a href="#" style={{ color: '#EF5F14' }} className="font-semibold leading-6">
+                  <a
+                    href="https://example.com/Learn-more"
+                    target="_blank"
+                    style={{ color: '#EF5F14' }}
+                    className="font-semibold leading-6">
                     Learn More.
                   </a>
                 </p>

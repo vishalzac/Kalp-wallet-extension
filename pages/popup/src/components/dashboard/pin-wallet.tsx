@@ -23,12 +23,16 @@ const PinWallet: React.FC<Props> = props => {
       setCurrentImage(currentImage + 1); // Show next image
       if (currentImage === images.length - 2) setButtonLabel('Done'); // Change button to "Done"
     } else {
+      chrome.runtime.sendMessage({
+        type: 'ACCOUNT_UP',
+        data: true,
+      });
       navigate('/dash/home'); // Navigate to dashboard when "Done" is clicked
     }
   };
 
   return (
-    <div className="h-screen overflow-hidden flex flex-col">
+    <div className="h-screen flex flex-col">
       <NavBar />
       <div className="flex items-center justify-center bg-white h-screen">
         <Card

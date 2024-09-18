@@ -15,6 +15,8 @@ const SendToken: React.FC<SendTokenProps> = props => {
   const [amount, setAmount] = useState('');
   const [currentBalance, setCurrentBalance] = useState('');
   const [error, setError] = useState(false);
+  const [recipientAddresserror, setRecipientAddresserror] = useState('');
+  const [isRecipientSameAsEnrollment, setIsRecipientSameAsEnrollment] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -28,7 +30,17 @@ const SendToken: React.FC<SendTokenProps> = props => {
   };
 
   const handleAddressChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    setRecipientAddress(event.target.value);
+    const value = event.target.value;
+    setRecipientAddress(value);
+
+    // Check if recipient address matches enrollmentId
+    if (value === props.enrollmentId) {
+      setRecipientAddresserror('Recipient address cannot be the same as the enrollment ID.');
+      setIsRecipientSameAsEnrollment(true);
+    } else {
+      setRecipientAddresserror('');
+      setIsRecipientSameAsEnrollment(false);
+    }
   };
 
   const handleAmountChange = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -55,7 +67,7 @@ const SendToken: React.FC<SendTokenProps> = props => {
   };
 
   const gotoConfirmationScreen = () => {
-    if (!error) {
+    if (!error && !isRecipientSameAsEnrollment) {
       navigate('/confirm-send-token', {
         state: {
           amount,
@@ -120,6 +132,8 @@ const SendToken: React.FC<SendTokenProps> = props => {
           }}
           value={recipientAddress}
           onChange={handleAddressChange}
+          error={Boolean(recipientAddresserror)}
+          helperText={recipientAddresserror}
         />
 
         <p className="text-sm font-bold mb-1">Token Selected</p>
@@ -173,16 +187,17 @@ const SendToken: React.FC<SendTokenProps> = props => {
           helperText={error ? 'You cannot transfer more than your balance' : `Balance: ${currentBalance} Gini`}
         />
       </Box>
+
       <div className="bg-white w-full mt-6 flex flex-col items-center absolute bottom-2">
         <div className="p-4 w-full">
           <div className="flex mt-4 w-full">
             <button
               type="submit"
               onClick={gotoConfirmationScreen}
-              disabled={!recipientAddress || !amount || error}
+              disabled={!recipientAddress || !amount || error || isRecipientSameAsEnrollment}
               style={{
                 background:
-                  recipientAddress && amount && !error
+                  recipientAddress && amount && !error && !isRecipientSameAsEnrollment
                     ? 'linear-gradient(to right, #EF5F14, #E88947)'
                     : 'linear-gradient(to right, #ccc, #ddd)',
               }}

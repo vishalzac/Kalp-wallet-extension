@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Box, Button, Divider, List, ListItem, ListItemButton, ListItemText } from '@mui/material';
+import { Box, Button, Divider, List, ListItem, ListItemButton, ListItemText, Modal } from '@mui/material';
 import { connect } from 'react-redux';
 import logoImage from './../../assets/Logo-MaiLabs2.png';
 import { addNetwork, setCertsAndAddress, updateNetworkField } from '@src/Action/passwordAction';
@@ -18,21 +18,26 @@ const AddNetworkForm = (props: any) => {
     nglURL: '',
     channelName: '',
   };
+  const [openModal, setOpenModal] = useState(false);
+  const [success, setSuccess] = useState(false);
+  const handleCloseModal = () => {
+    setOpenModal(false);
+    setSuccess(false);
+    setError(null);
+  };
 
-  console.log('props in network', props);
   const [selectedNetwork, setSelectedNetwork] = useState(defaultNetwork);
   const [isAddingNewNetwork, setIsAddingNewNetwork] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const handleFieldChange = (fieldName: string, value: string) => {
     setSelectedNetwork({ ...selectedNetwork, [fieldName]: value });
-    setError(null); // Clear error when the user starts modifying the form
+    setError(null);
   };
 
   const handleSubmit = async (event: any) => {
     event.preventDefault();
 
-    // Check if the network with the same name already exists
     const networkExists = props.networks.some((network: any) => network.networkName === selectedNetwork.networkName);
 
     if (isAddingNewNetwork && networkExists) {
@@ -40,48 +45,58 @@ const AddNetworkForm = (props: any) => {
       return;
     }
 
-    if (isAddingNewNetwork) {
-      const certificate = await registerAndEnrollUser(
-        selectedNetwork.networkName,
-        selectedNetwork.nglURL,
-        selectedNetwork.channelName,
-        props.enrollmentId,
-        props.createCSRKey,
-      );
-      console.log(`registerAndEnrollUser data for ${selectedNetwork.networkName}: ${certificate}`);
-      props.setCertsAndAddress(props.enrollmentId, props.pemPrivateKey, props.pemPublicKey, props.createCSRKey, [
-        { networkName: selectedNetwork.networkName, certificate },
-      ]);
+    try {
+      if (isAddingNewNetwork) {
+        const certificate = await registerAndEnrollUser(
+          selectedNetwork.networkName,
+          selectedNetwork.nglURL,
+          selectedNetwork.channelName,
+          props.enrollmentId,
+          props.createCSRKey,
+        );
+        props.setCertsAndAddress(props.enrollmentId, props.pemPrivateKey, props.pemPublicKey, props.createCSRKey, [
+          { networkName: selectedNetwork.networkName, certificate },
+        ]);
 
-      props.addNetwork(
-        selectedNetwork.networkName,
-        selectedNetwork.rpcURL,
-        selectedNetwork.nglURL,
-        selectedNetwork.channelName,
-        false,
-      );
-    } else {
-      for (const [key, value] of Object.entries(selectedNetwork)) {
-        props.updateNetworkField(selectedNetwork.networkName, key, value);
+        props.addNetwork(
+          selectedNetwork.networkName,
+          selectedNetwork.rpcURL,
+          selectedNetwork.nglURL,
+          selectedNetwork.channelName,
+          false,
+        );
+      } else {
+        for (const [key, value] of Object.entries(selectedNetwork)) {
+          props.updateNetworkField(selectedNetwork.networkName, key, value);
+        }
       }
-    }
-    setIsAddingNewNetwork(false);
-    console.log('Submitted Network:', selectedNetwork, props.networks);
-  };
 
-  console.log('Submitted Network:', selectedNetwork, props);
+      setSuccess(true);
+    } catch (err) {
+      setSuccess(false);
+      setError('Failed to add the network. Please try again.');
+    } finally {
+      setOpenModal(true);
+    }
+
+    setIsAddingNewNetwork(false);
+  };
 
   const handleNetworkClick = (network: any) => {
     setSelectedNetwork(network);
     setIsAddingNewNetwork(false);
-    setError(null); // Clear error when switching between networks
-    console.log(`Clicked on: ${network.networkName}`);
+    setError(null);
   };
 
   const handleAddNetworkClick = () => {
     setSelectedNetwork({ networkName: '', rpcURL: '', nglURL: '', channelName: '' });
     setIsAddingNewNetwork(true);
-    setError(null); // Clear error when adding a new network
+    setError(null);
+  };
+
+  const handleBackButtonClick = () => {
+    setSelectedNetwork(defaultNetwork);
+    setIsAddingNewNetwork(false);
   };
 
   const mainNets = props.networks?.filter((network: any) => !network.isTestNet) || [];
@@ -244,12 +259,14 @@ const AddNetworkForm = (props: any) => {
 
               <div className="mt-6 flex items-center justify-end gap-x-6">
                 {error && <div className="text-red-600">{error}</div>}
-                <button
-                  type="button"
-                  className="text-sm font-semibold leading-6 text-black"
-                  onClick={() => setIsAddingNewNetwork(false)}>
-                  Back
-                </button>
+                {isAddingNewNetwork && (
+                  <button
+                    type="button"
+                    className="text-sm font-semibold leading-6 text-black"
+                    onClick={handleBackButtonClick}>
+                    Back
+                  </button>
+                )}
                 <Button
                   type="submit"
                   style={{
@@ -263,6 +280,44 @@ const AddNetworkForm = (props: any) => {
           </Box>
         </Box>
       </div>
+      <Modal
+        open={openModal}
+        onClose={handleCloseModal}
+        aria-labelledby="modal-title"
+        aria-describedby="modal-description">
+        <Box
+          sx={{
+            position: 'absolute',
+            top: '50%',
+            left: '50%',
+            transform: 'translate(-50%, -50%)',
+            width: 400,
+            bgcolor: 'background.paper',
+            boxShadow: 24,
+            p: 4,
+            borderRadius: 2,
+            textAlign: 'center',
+          }}>
+          {success ? (
+            <>
+              <p className="font-mono">Network Added Successfully!</p>
+              <p className="font-mono">The new network has been added to your wallet.</p>
+            </>
+          ) : (
+            <>
+              <p className="font-mono">Failed to Add Network</p>
+              <p className="font-mono">There was an error adding the network. Please try again.</p>
+            </>
+          )}
+
+          <Button
+            onClick={handleCloseModal}
+            variant="contained"
+            sx={{ mt: 2, background: 'linear-gradient(to right, #EF5F14, #E88947)' }}>
+            Close
+          </Button>
+        </Box>
+      </Modal>
     </div>
   );
 };

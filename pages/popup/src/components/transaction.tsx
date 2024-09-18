@@ -172,7 +172,7 @@ const CreateTransaction: React.FC<CreateTransactionProps> = props => {
       };
 
       chrome.runtime.sendMessage({
-        type: `TRANSACTION_ID:${props.dappToken}`,
+        type: `TRANSACTION_ID:${dappToken}`,
         message: {
           transactionId: makeTransaction,
           error: '',
@@ -195,7 +195,7 @@ const CreateTransaction: React.FC<CreateTransactionProps> = props => {
         const errorMessage = match[0] || 'Transaction failed. Please try again.';
         setError(errorMessage);
         chrome.runtime.sendMessage({
-          type: `TRANSACTION_ID:${props.dappToken}`,
+          type: `TRANSACTION_ID:${dappToken}`,
           message: {
             transactionId: '',
             error: `${error}`,
@@ -214,7 +214,7 @@ const CreateTransaction: React.FC<CreateTransactionProps> = props => {
       };
 
       chrome.runtime.sendMessage({
-        type: `TRANSACTION_ID:${props.dappToken}`,
+        type: `TRANSACTION_ID:${dappToken}`,
         message: {
           transactionId: '',
           error: `${JSON.stringify(extractErrorMessage(error.message))}`,

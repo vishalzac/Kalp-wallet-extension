@@ -1,4 +1,37 @@
-const initialState = {
+// Define the Dapp interface
+interface Dapp {
+  dappName: string;
+  dappIcon: string;
+  dappURL: string;
+  connectedTime: string;
+}
+
+// Initial state object
+const initialState: {
+  password: string;
+  page: number;
+  enrollmentId: string;
+  seedPhrase: string;
+  pemPrivateKey: string;
+  pemPublicKey: string;
+  createCSRKey: string;
+  certificate: string;
+  certsAndKeys: Record<string, unknown>;
+  network: string;
+  isLoggedIn: boolean;
+  isSignedUp: boolean;
+  isKYCed: boolean;
+  connectedDapps: Dapp[]; // Explicitly type the connectedDapps array as Dapp[]
+  transactionList: any[]; // Adjust the type for transactionList as needed
+  smartContractTransactions: any[]; // Adjust the type for smartContractTransactions as needed
+  networks: {
+    networkName: string;
+    rpcURL: string;
+    nglURL: string;
+    channelName: string;
+    isTestNet: boolean;
+  }[];
+} = {
   password: '',
   page: 0,
   enrollmentId: '',
@@ -12,10 +45,11 @@ const initialState = {
   isLoggedIn: false,
   isSignedUp: false,
   isKYCed: false,
-  connectedDapps: [],
-  transactionList: [],
-  smartContractTransactions: [],
+  connectedDapps: [], // Properly initialized as an empty array of Dapp
+  transactionList: [], // Initialized as an empty array
+  smartContractTransactions: [], // Initialized as an empty array
   networks: [
+    // Uncomment these lines if needed for additional networks
     // {
     //   networkName: 'Kalp Mainnet',
     //   rpcURL: 'https://stg-kalp-gateway.p2eppl.com/transaction/v1',
@@ -108,6 +142,13 @@ const passwordReducer = (state = initialState, action: any) => {
         ...state,
         isKYCed: action.payload.isKYCed,
         page: action.payload.page,
+      };
+    }
+    case 'REMOVE_DAPP': {
+      console.log('removing dapp', action.payload);
+      return {
+        ...state,
+        connectedDapps: state.connectedDapps.filter(dapp => dapp.dappName !== action.payload.dappName),
       };
     }
     case 'DAPP_DETAILS': {

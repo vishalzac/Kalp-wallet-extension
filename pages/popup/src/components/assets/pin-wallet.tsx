@@ -1,7 +1,7 @@
 export const Studio = () => {
   return (
     <svg width="100" height="12" viewBox="0 0 100 12" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <g clip-path="url(#clip0_5689_15821)">
+      <g clipPath="url(#clip0_5689_15821)">
         <path
           d="M3.10407 6.57069H1.96938C2.04666 6.92764 2.08592 7.3066 2.08592 7.70745V11.7705H0V0.23291H2.08592V3.62706C2.08592 4.11802 2.04666 4.56393 1.96938 4.96488H3.10407L6.25881 0.23291H8.52914L5.42516 4.88164C5.236 5.18317 4.98001 5.47317 4.6572 5.75155V5.80126C5.04693 6.12469 5.34674 6.45279 5.5589 6.78783L8.7471 11.7716H6.40985L3.10521 6.57069H3.10407Z"
           fill="#2C2C2C"
@@ -52,9 +52,9 @@ export const ConnectedDappsImg = () => {
       <path
         d="M53.6045 23.9638C53.6045 23.9638 68.341 40.8576 100.067 21.555C128.244 4.41256 140.315 43.1746 137 59.8517C132.705 81.4554 105.344 93.783 113.951 110.341C122.557 126.898 83.2769 143.155 68.9151 119.064C51.0496 89.0968 40.5552 108.263 27.3968 105.535C17.9531 103.578 3.42716 76.0943 20.1384 61.3502C34.2007 48.9434 29.2022 42.8225 27.3475 37.1265C24.6725 28.9115 38.7728 11.0406 53.6045 23.9638Z"
         fill="#EF5F14"
-        fill-opacity="0.05"
+        fillOpacity="0.05"
       />
-      <g clip-path="url(#clip0_3587_36151)">
+      <g clipPath="url(#clip0_3587_36151)">
         <path
           d="M79.3532 65.4992C76.5525 66.2497 73.6737 64.5876 72.9233 61.7869C72.1728 58.9862 73.8349 56.1075 76.6356 55.357C79.4363 54.6066 82.315 56.2686 83.0655 59.0693C83.8125 61.8696 82.1518 64.7461 79.3532 65.4992Z"
           fill="white"
@@ -70,7 +70,7 @@ export const ConnectedDappsImg = () => {
         <path
           d="M114.303 80.9862L97.6758 71.3863C92.6519 68.5054 86.2444 70.2222 83.3341 75.2292L81.1376 79.0336L116.175 99.3889C117.505 97.0223 117.855 94.2286 117.149 91.6071L114.303 80.9862Z"
           fill="#EF5F14"
-          fill-opacity="0.15"
+          fillOpacity="0.15"
         />
       </g>
       <path
@@ -93,8 +93,8 @@ export const ConnectedDappsImg = () => {
           x2="111.199"
           y2="80.7587"
           gradientUnits="userSpaceOnUse">
-          <stop stop-color="#EF5F14" />
-          <stop offset="1" stop-color="#E88947" />
+          <stop stopColor="#EF5F14" />
+          <stop offset="1" stopColor="#E88947" />
         </linearGradient>
         <clipPath id="clip0_3587_36151">
           <rect width="84" height="84" fill="white" transform="translate(25.5605 47.3018) rotate(-15)" />
@@ -168,6 +168,33 @@ export const DefaultDappIcon = () => {
           opacity="1"
           data-original="#ffffff"></path>
       </g>
+    </svg>
+  );
+};
+
+export const Tick = () => {
+  return (
+    <svg width="44" height="44" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="22" cy="22" r="22" fill="url(#paint0_linear_6444_15627)" />
+      <path
+        fill-rule="evenodd"
+        clip-rule="evenodd"
+        d="M30.4543 14.9326C30.9172 15.2678 31.0182 15.9115 30.68 16.3702L21.1913 28.2301C20.6127 29.0148 19.4552 29.0804 18.7901 28.3663L12.9901 22.1389C12.6013 21.7214 12.6276 21.0705 13.0488 20.6851C13.47 20.2998 14.1267 20.3258 14.5156 20.7433L19.8875 26.5111L29.0038 15.1562C29.3421 14.6975 29.9915 14.5974 30.4543 14.9326Z"
+        fill="white"
+      />
+      <defs>
+        <linearGradient
+          id="paint0_linear_6444_15627"
+          x1="1.3113e-06"
+          y1="44"
+          x2="32.7628"
+          y2="-7.19183"
+          gradientUnits="userSpaceOnUse">
+          <stop stop-color="#1BA14A" />
+          <stop offset="0.64" stop-color="#53B650" />
+          <stop offset="1" stop-color="#A6D55A" />
+        </linearGradient>
+      </defs>
     </svg>
   );
 };

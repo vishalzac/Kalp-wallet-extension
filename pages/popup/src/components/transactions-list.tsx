@@ -109,7 +109,12 @@ const Transactions: React.FC<TransactionsProps> = ({ transactionList }) => {
   console.log('transactiollist', transactionList);
 
   const renderTransactions = (transactions: any[]) => {
-    return transactions.map((transaction, index) => {
+    const sortedTransactions = transactions.sort((a, b) => {
+      const dateA = new Date(a.createdTime);
+      const dateB = new Date(b.createdTime);
+      return dateB.getTime() - dateA.getTime(); // Sort in reverse chronological order
+    });
+    return sortedTransactions.map((transaction, index) => {
       let statusColor = '';
       let background = '';
       let icon: React.FC<React.SVGProps<SVGSVGElement>> | null = null;

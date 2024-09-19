@@ -1,12 +1,11 @@
 import React, { useEffect, useState } from 'react';
-import { Box, Button, IconButton } from '@mui/material';
+import { Box, Button, IconButton, Snackbar, Alert } from '@mui/material';
 import ArrowBackIosIcon from '@mui/icons-material/ArrowBackIos';
 import { connect } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
-import { ContentCopy, VisibilityOff } from '@mui/icons-material';
-import { Card, CardContent, Typography, Avatar } from '@mui/material';
+import { Card, CardContent, Avatar } from '@mui/material';
 import { ArrowForwardIos } from '@mui/icons-material';
-
+import { ConnectedDappsImg, Tick } from './assets/pin-wallet';
 // Define a type for each Dapp
 interface Dapp {
   dappName: string;
@@ -21,19 +20,22 @@ interface ConnectedDappsProps {
 
 const ConnectedDapps: React.FC<ConnectedDappsProps> = props => {
   const navigate = useNavigate(); // Initialize useNavigate for navigation
+  const [showSuccessMessage, setShowSuccessMessage] = useState(false); // Success message state
+
+  // Handle redirect with success message
+  const gotoConnectionDetails = (dapp: Dapp) => {
+    setShowSuccessMessage(true); // Show success message
+    setTimeout(() => {
+      setShowSuccessMessage(false); // Hide message after 3 seconds
+      navigate('/connection-details', {
+        state: dapp,
+      });
+    }, 3000); // 3 seconds delay
+  };
 
   const handleBackClick = () => {
     navigate(-1); // Navigate back to the previous page
   };
-
-  const gotoConnectionDetails = (dapp: Dapp) => {
-    console.log('dappn ', dapp);
-    navigate('/connection-details', {
-      state: dapp,
-    }); // Navigate back to the previous page
-  };
-
-  console.log('props', props);
 
   return (
     <Box
@@ -46,6 +48,24 @@ const ConnectedDapps: React.FC<ConnectedDappsProps> = props => {
         display: 'flex',
         flexDirection: 'column',
       }}>
+      {/* Success message shown at the top */}
+      {showSuccessMessage && (
+        <Alert
+          severity="success"
+          sx={{
+            position: 'absolute',
+            top: 10,
+            left: '50%',
+            transform: 'translateX(-50%)',
+            width: '80%',
+            display: 'flex',
+            alignItems: 'center',
+          }}>
+          <Tick />
+          DApp Disconnected Successfully.
+        </Alert>
+      )}
+
       <Box className="flex items-center mb-4">
         <Button onClick={handleBackClick} sx={{ minWidth: 'auto', padding: 0, marginRight: '1rem' }}>
           <ArrowBackIosIcon sx={{ fontSize: '1rem', color: '#1A202C' }} />
@@ -55,28 +75,39 @@ const ConnectedDapps: React.FC<ConnectedDappsProps> = props => {
         </p>
       </Box>
       <p className="text-sm font-semibold">Connected Dapps</p>
-      <div className="space-y-4 mt-4">
-        {props.connectedDapps.map((site, index) => (
-          <Card
-            onClick={() => gotoConnectionDetails(site)}
-            variant="outlined"
-            key={index}
-            className="flex items-center justify-between pl-4"
-            sx={{ borderRadius: '12px', height: '4.25rem' }}>
-            <div className="flex items-center">
-              <Avatar src={site.dappIcon} alt={site.dappName} sx={{ width: 40, height: 40 }} />
-              <CardContent className="p-0 flex justify-center flex-col">
-                <p className="font-bold">{site.dappName}</p>
 
-                <p>{site.dappURL}</p>
-              </CardContent>
-            </div>
-            <IconButton>
-              <ArrowForwardIos sx={{ fontSize: '1rem', color: '#1A202C' }} />
-            </IconButton>
-          </Card>
-        ))}
-      </div>
+      {props.connectedDapps.length === 0 ? (
+        // Show this if no dapps are connected
+        <div className="flex flex-col h-3/4 justify-center items-center mt-4">
+          <ConnectedDappsImg />
+          <p className="text-base mt-2 font-bold" style={{ color: '#1A202C' }}>
+            No dapps connected
+          </p>
+        </div>
+      ) : (
+        // Show the list of connected dapps if they exist
+        <div className="space-y-4 mt-4">
+          {props.connectedDapps.map((site, index) => (
+            <Card
+              onClick={() => gotoConnectionDetails(site)}
+              variant="outlined"
+              key={index}
+              className="flex items-center justify-between pl-4 cursor-pointer"
+              sx={{ borderRadius: '12px', height: '4.25rem' }}>
+              <div className="flex items-center">
+                <Avatar src={site.dappIcon} alt={site.dappName} sx={{ width: 40, height: 40 }} />
+                <CardContent className="p-0 flex justify-center flex-col">
+                  <p className="font-bold">{site.dappName}</p>
+                  <p>{site.dappURL}</p>
+                </CardContent>
+              </div>
+              <IconButton>
+                <ArrowForwardIos sx={{ fontSize: '1rem', color: '#1A202C' }} />
+              </IconButton>
+            </Card>
+          ))}
+        </div>
+      )}
     </Box>
   );
 };

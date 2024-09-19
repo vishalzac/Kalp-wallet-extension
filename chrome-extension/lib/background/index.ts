@@ -56,6 +56,7 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
         console.log('connectedDapps updated', currentDapps);
       });
     });
+  } else if (request.type === '') {
   } else if (request.type === 'ENROLLMENT_ID') {
     chrome.storage.local.set({ ENROLLMENT_ID: request.message }, function () {
       console.log('Value is set to ' + request.message);
@@ -112,6 +113,7 @@ function connectToWalletBackgroundListener(kalpWallet: KalpWallet): void {
     });
     if (request.type === EVENT_LISTNER_TOPIC.SEND_TO_BACKGROUND_JS) {
       kalpWallet.ConnectToWallet(request.message);
+      kalpWallet.DisconnectWallet(request.message.dappName);
     } else if (request.type === EVENT_LISTNER_TOPIC.SEND_TO_BACKGROUND_JS_GET_ENROLLMENT_ID) {
       const result = connectedDapps.length > 0 && connectedDapps.some(item => item.dappURL === request.message.dappURL);
       console.log('result for enrolllment', result);
@@ -418,6 +420,29 @@ function ReadTransaction(message: any) {
 }
 
 function DisconnectWallet(dappName: any) {
+  console.log('Disconnect inot');
+  chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
+    console.log('Disconnect init 123');
+
+    if (request.type === `DISCONNECT_DAPP:${dappName}`) {
+      console.log('Disconnect init 12asas3', dappName);
+      const currentDapps = connectedDapps.filter(dapp => dapp.dappName !== dappName);
+      chrome.storage.local.set({ connectedDapps: currentDapps }, function () {
+        console.log('connectedDapps updated', currentDapps);
+      });
+      chrome.runtime.sendMessage({
+        msg: `DAPP_DISCONNECTED:${dappName}`,
+        data: true,
+      });
+      chrome.tabs.query({}, tabs => {
+        tabs.forEach(tab => {
+          chrome.tabs.sendMessage(tab.id ?? -1, {
+            type: `DISCONNECT_DAPP_FROM_BACKGROUND_JS:${dappName}`,
+          });
+        });
+      });
+    }
+  });
   return true;
 }
 

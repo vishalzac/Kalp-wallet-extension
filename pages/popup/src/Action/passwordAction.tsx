@@ -140,6 +140,16 @@ export const addDapp = (dappName: any, dappIcon: any, dappURL: any, connectedTim
   };
 };
 
+export const removeDapp = (dappName: any) => {
+  console.log('remove dapp ac', dappName);
+  return {
+    type: 'REMOVE_DAPP',
+    payload: {
+      dappName: dappName,
+    },
+  };
+};
+
 export const resetState = () => ({
   type: 'RESET_STATE',
 });

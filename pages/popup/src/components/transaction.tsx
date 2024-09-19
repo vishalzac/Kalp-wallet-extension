@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { connect } from 'react-redux';
 import { addDapp, addSmartContractTransaction, setIsLoggedIn } from '@src/Action/passwordAction';
-import { Alert, Avatar, Card, CardContent, CircularProgress, IconButton } from '@mui/material';
+import { Alert, Avatar, Card, CardContent, CircularProgress, IconButton, Skeleton } from '@mui/material';
 import profileImage from './../assets/profile.png';
 // import { Tabs } from '@mui/base/Tabs';
 // import { TabsList } from '@mui/base/TabsList';
@@ -353,6 +353,12 @@ const CreateTransaction: React.FC<CreateTransactionProps> = props => {
   };
 
   console.log('props network', props);
+  const [skeletonLoading, setskeletonLoading] = useState(true);
+
+  useEffect(() => {
+    // Simulate skeletonloading state
+    setTimeout(() => setskeletonLoading(false), 2000);
+  }, []);
 
   return (
     <div className="py-5">
@@ -361,15 +367,20 @@ const CreateTransaction: React.FC<CreateTransactionProps> = props => {
         <p className="text-lg font-bold">Transaction Request</p>
       </div>
 
-      <div className="w-full bg-white flex items-center">
-        <div className="w-1/5 text-white p-4 flex items-center">
-          <img src={dappIcon} alt="Logo" style={{ width: '90%', height: 'auto' }} />
+      {skeletonLoading ? (
+        <DappCardSkeleton />
+      ) : (
+        <div className="w-full bg-white flex items-center">
+          <div className="w-1/5 p-4 flex items-center">
+            <img src={dappIcon} alt="Logo" style={{ width: '90%', height: 'auto' }} />
+          </div>
+          <div className="w-4/5 flex flex-col items-center">
+            <p>{dappName}</p>
+            <p>{dappURL}</p>
+          </div>
         </div>
-        <div className="w-4/5 flex flex-col items-center">
-          <p>{dappName}</p>
-          <p>{dappURL}</p>
-        </div>
-      </div>
+      )}
+
       <div className="p-4">
         <p className="mb-2 font-semibold">Account</p>
 
@@ -488,6 +499,23 @@ const CreateTransaction: React.FC<CreateTransactionProps> = props => {
             </button>
           </div>
         </div>
+      </div>
+    </div>
+  );
+};
+
+const DappCardSkeleton = () => {
+  return (
+    <div className="w-full bg-white flex items-center">
+      {/* Skeleton for Image */}
+      <div className="p-4 flex items-center">
+        <Skeleton variant="circular" width={60} height={60} />
+      </div>
+
+      {/* Skeleton for Text */}
+      <div className="w-4/5 flex flex-col items-center">
+        <Skeleton variant="text" width="80%" height={25} />
+        <Skeleton variant="text" width="80%" height={20} />
       </div>
     </div>
   );

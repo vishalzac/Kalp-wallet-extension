@@ -78,8 +78,7 @@ const SignupStepper: React.FC<SignupStepperProps> = ({ activeStep }) => {
                 <p
                   className="text-base"
                   style={{
-                    fontFamily:
-                      "Poppins, Helvetica, ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji'",
+                    fontFamily: 'ClearSans',
                   }}>
                   {label}
                 </p>

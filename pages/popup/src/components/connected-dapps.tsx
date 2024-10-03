@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Box, Button, IconButton, Snackbar, Alert } from '@mui/material';
 import ArrowBackIosIcon from '@mui/icons-material/ArrowBackIos';
 import { connect } from 'react-redux';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { Card, CardContent, Avatar } from '@mui/material';
 import { ArrowForwardIos } from '@mui/icons-material';
 import { ConnectedDappsImg, Tick } from './assets/pin-wallet';
@@ -20,26 +20,26 @@ interface ConnectedDappsProps {
 
 const ConnectedDapps: React.FC<ConnectedDappsProps> = props => {
   const navigate = useNavigate(); // Initialize useNavigate for navigation
-  const [showSuccessMessage, setShowSuccessMessage] = useState(false); // Success message state
+  const location = useLocation(); // Access the location to get state
+
+  // Initialize the success message state based on the flag passed via navigate
+  const [showSuccessMessage, setShowSuccessMessage] = useState(location.state?.showSuccessMessage || false);
 
   // Handle redirect with success message
   const gotoConnectionDetails = (dapp: Dapp) => {
-    setShowSuccessMessage(true); // Show success message
-    setTimeout(() => {
-      setShowSuccessMessage(false); // Hide message after 3 seconds
-      navigate('/connection-details', {
-        state: dapp,
-      });
-    }, 3000); // 3 seconds delay
+    // setShowSuccessMessage(true); // Show success message
+    navigate('/connection-details', {
+      state: dapp,
+    });
   };
 
   const handleBackClick = () => {
-    navigate(-1); // Navigate back to the previous page
+    navigate('/Settings'); // Navigate back to the previous page
   };
 
   return (
     <Box
-      className="font-mono"
+      className="clearsans"
       sx={{
         padding: '1.5rem',
         width: '22.5rem',
@@ -50,20 +50,25 @@ const ConnectedDapps: React.FC<ConnectedDappsProps> = props => {
       }}>
       {/* Success message shown at the top */}
       {showSuccessMessage && (
-        <Alert
-          severity="success"
+        <Box
           sx={{
             position: 'absolute',
-            top: 10,
+            width: '90%',
+            top: '3rem',
             left: '50%',
             transform: 'translateX(-50%)',
-            width: '80%',
+            backgroundColor: '#E1F7E8', // light green background
+            borderRadius: '10px',
             display: 'flex',
             alignItems: 'center',
+            padding: '10px', // padding for space around the content
+            boxShadow: '0 4px 6px rgba(0, 0, 0, 0.1)', // slight shadow for depth
           }}>
           <Tick />
-          DApp Disconnected Successfully.
-        </Alert>
+          <p style={{ marginLeft: '10px', fontSize: '12px', width: '100%', fontWeight: 800, color: '#0cab7c' }}>
+            DApp Disconnected Successfully.
+          </p>
+        </Box>
       )}
 
       <Box className="flex items-center mb-4">

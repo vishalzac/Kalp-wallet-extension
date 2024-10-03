@@ -103,7 +103,7 @@ const AddNetworkForm = (props: any) => {
   const testNets = props.networks?.filter((network: any) => network.isTestNet) || [];
 
   return (
-    <div className="font-mono p-6">
+    <div className="clearsans p-6">
       <Box className="flex justify-center">
         <img src={logoImage} alt="Logo" style={{ width: '4rem', height: 'auto' }} />
         <p className="flex items-center ml-2 text-3xl">KALP WALLET</p>
@@ -300,13 +300,13 @@ const AddNetworkForm = (props: any) => {
           }}>
           {success ? (
             <>
-              <p className="font-mono">Network Added Successfully!</p>
-              <p className="font-mono">The new network has been added to your wallet.</p>
+              <p className="clearsans">Network Added Successfully!</p>
+              <p className="clearsans">The new network has been added to your wallet.</p>
             </>
           ) : (
             <>
-              <p className="font-mono">Failed to Add Network</p>
-              <p className="font-mono">There was an error adding the network. Please try again.</p>
+              <p className="clearsans">Failed to Add Network</p>
+              <p className="clearsans">There was an error adding the network. Please try again.</p>
             </>
           )}
 

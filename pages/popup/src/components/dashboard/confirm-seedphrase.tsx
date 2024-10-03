@@ -40,7 +40,7 @@ interface ConfirmSeedphraseProps {
 const ConfirmSeedphrase: React.FC<ConfirmSeedphraseProps> = props => {
   const navigate = useNavigate();
   console.log('props', props);
-
+  const [loading, setLoading] = useState<boolean>(false);
   const [seedPhrase, setSeedPhrase] = useState<string[]>(initialSeedPhrase);
   const [intialIndices, setIntialIndices] = useState<number[]>([]);
   const [selectedIndices, setSelectedIndices] = useState<number[]>([]);
@@ -51,6 +51,8 @@ const ConfirmSeedphrase: React.FC<ConfirmSeedphraseProps> = props => {
   const [errorMessage, setErrorMessage] = useState<string>('');
 
   const handleConfirmSeedPhrase = async () => {
+    setLoading(true);
+
     if (allSelected) {
       if (checkSeedPhrase()) {
         const { pemPublicKey, pemPrivateKey } = await getKeyPairFromSeedPhrase(props.seedPhrase);
@@ -86,8 +88,12 @@ const ConfirmSeedphrase: React.FC<ConfirmSeedphraseProps> = props => {
           type: 'SEEDPHRASE_CONFIRMED',
           data: true,
         });
+        setLoading(false);
+
         navigate('/dash/congratulations');
       } else {
+        setLoading(false);
+
         setErrorMessage('The seed phrase is incorrect. Please try again.');
         resetSelection(); // Reset selection if the seed phrase is incorrect
       }
@@ -95,11 +101,14 @@ const ConfirmSeedphrase: React.FC<ConfirmSeedphraseProps> = props => {
   };
 
   const resetSelection = () => {
+    setSelectionOrder([]);
+    setSelectedIndices([]);
     setSeedPhrase(initialSeedPhrase);
     setIsHidden(true); // Hide the continue button
   };
 
   const checkSeedPhrase = () => {
+    console.log('selected seed', selectionOrder);
     const correctSeedPhrase = props.seedPhrase.split(' ');
     for (let i = 0; i < 6; i++) {
       if (correctSeedPhrase[intialIndices[i]] !== selectionOrder[i]) {
@@ -137,6 +146,10 @@ const ConfirmSeedphrase: React.FC<ConfirmSeedphraseProps> = props => {
   };
 
   const handleOptionClick = (word: string, index: number) => {
+    if (selectedIndices.includes(index)) {
+      return;
+    }
+
     const emptyIndex = seedPhrase.findIndex(word => word === '');
     if (emptyIndex !== -1) {
       const newSeedPhrase = [...seedPhrase];
@@ -165,7 +178,7 @@ const ConfirmSeedphrase: React.FC<ConfirmSeedphraseProps> = props => {
   return (
     <div className="flex flex-col">
       <NavBar />
-      <div className="pt-24 p-8 w-full font-mono">
+      <div className="pt-24 p-8 w-full clearsans">
         <SignupStepper activeStep={2} />
         <div className="flex justify-center flex-col items-center">
           <p className="mt-12 font-bold text-xl">Confirm Seed Phrase</p>

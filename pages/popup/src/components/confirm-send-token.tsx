@@ -36,12 +36,12 @@ const ConfirmSendToken: React.FC<Props> = props => {
   });
 
   const handleBackClick = () => {
-    navigate(-1); // Navigate back to the previous page
+    navigate('/send-token'); // Navigate back to the previous page
   };
 
   const SendTokens = () => {
     props.addTransaction(
-      moment().format('MMMM D YYYY, HH:mm'),
+      moment().format(),
       'GINI',
       props.enrollmentId,
       recipientAddress,
@@ -58,7 +58,7 @@ const ConfirmSendToken: React.FC<Props> = props => {
         networkFee: '1',
         from: props.enrollmentId,
         to: recipientAddress,
-        date: moment().format('MMMM D YYYY, HH:mm'),
+        date: moment().format(),
         transactionId: 'xyz',
       },
     });
@@ -66,7 +66,7 @@ const ConfirmSendToken: React.FC<Props> = props => {
 
   return (
     <>
-      <Box className="font-mono" sx={{ padding: '1.5rem', margin: 'auto', width: '22.5rem', height: '37rem' }}>
+      <Box className="clearsans" sx={{ padding: '1.5rem', margin: 'auto', width: '22.5rem', height: '37rem' }}>
         <Box className="flex items-center mb-4">
           <Button onClick={handleBackClick} sx={{ minWidth: 'auto', padding: 0, marginRight: '1rem' }}>
             <ArrowBackIos sx={{ fontSize: '1rem', color: '#1A202C' }} />

@@ -26,7 +26,7 @@ const SendToken: React.FC<SendTokenProps> = props => {
   }, [location.state]);
 
   const handleBackClick = () => {
-    navigate(-1);
+    navigate('/home');
   };
 
   const handleAddressChange = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -79,7 +79,7 @@ const SendToken: React.FC<SendTokenProps> = props => {
 
   return (
     <>
-      <Box className="font-mono" sx={{ padding: '1.5rem', margin: 'auto', width: '22.5rem', height: '37rem' }}>
+      <Box className="clearsans" sx={{ padding: '1.5rem', margin: 'auto', width: '22.5rem', height: '37rem' }}>
         <Box className="flex items-center mb-4">
           <Button onClick={handleBackClick} sx={{ minWidth: 'auto', padding: 0, marginRight: '1rem' }}>
             <ArrowBackIosIcon sx={{ fontSize: '1rem', color: '#1A202C' }} />

@@ -21,7 +21,7 @@ const NavBar: React.FC<Props> = props => {
           <div className="flex h-16 items-center justify-between px-8">
             <Box className="flex items-center">
               <img src={logoImage} alt="Logo" style={{ width: '7%' }} />
-              <p className="ml-4 text-4xl font-semibold text-orange-500" style={{ letterSpacing: '-1px' }}>
+              <p className="ml-4 text-4xl font-normal text-orange-500" style={{ letterSpacing: '-1px' }}>
                 KALP Wallet
               </p>
             </Box>
@@ -29,7 +29,13 @@ const NavBar: React.FC<Props> = props => {
               <button type="button" className="">
                 <HelpOutlineIcon className="text-orange-500" />
               </button>
-              <span className="text-orange-500 text-sm ml-2 font-semibold">Help</span>
+              <a
+                href="https://www.example.com"
+                target="_blank"
+                style={{ color: '#EF5F14' }}
+                className="text-orange-500 text-sm ml-2 font-semibold">
+                Help
+              </a>
             </div>
           </div>
         </div>

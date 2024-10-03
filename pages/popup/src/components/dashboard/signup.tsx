@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Button, Link, Box } from '@mui/material';
-import logoImage from './../../assets/b73f6b385374afcce606a9af455e8eca.png';
+import logoImage from './../../assets/Logo-MaiLabs2.png';
 import { useNavigate } from 'react-router-dom';
 import WalletSetupButtons from './wallet-setup';
 import CreatePassword from './create-wallet';
@@ -29,13 +29,13 @@ const WalletSetup = () => {
           <div className="flex-1 basis-7/12 flex flex-col justify-center p-8" style={{ backgroundColor: '#FBF5F1' }}>
             <div className="w-3/4 mx-auto">
               <Box className="flex items-start mb-7">
-                <img src={logoImage} alt="Logo" style={{ width: '10%' }} />
-                <p className="basis-3/4 text-5xl text-gray-800">KALP DLT</p>
+                <img src={logoImage} alt="Logo" style={{ width: '50px' }} />
+                <p className="basis-3/4 text-5xl text-gray-800 ml-2">KALP DLT</p>
               </Box>
-              <p className="mb-2 text-xs text-gray-600">
+              <p className="mb-1 text-sm text-gray-600">
                 Regulated by Design: The Permissioned Multi-Chain Ecosystem Revolution
               </p>
-              <p className="text-5xl font-medium text-gray-800">
+              <p className="text-6xl font-normal text-gray-800">
                 HELPING <span className="font-bold">THE WORLD TRUST</span> WEB3
               </p>
             </div>

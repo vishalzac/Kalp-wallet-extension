@@ -6,6 +6,7 @@ import { IconButton, Snackbar } from '@mui/material';
 import { setSeedPhrase } from '@src/Action/passwordAction';
 import { ContentCopy, VisibilityOff, Visibility } from '@mui/icons-material';
 import NavBar from './nav';
+import { CopyIcon, VisibilityOffPassword, VisibilityPassword } from '../assets/transactions-list';
 
 interface Props {
   window?: () => Window;
@@ -102,20 +103,20 @@ const SecureWallet: React.FC<Props> = (props: Props) => {
   return (
     <div className="flex flex-col">
       <NavBar />
-      <div className="pt-24 p-8 w-full font-mono">
-        <SignupStepper activeStep={2} />
+      <div className="p-8 w-full ClearSans">
+        <SignupStepper activeStep={1} />
         <div className="flex justify-center items-center">
-          <div className="flex justify-center">
-            <div style={{ padding: '10rem 0 10rem 10rem' }} className="w-1/2">
-              <p className="mt-3 font-medium text-xl">🌱 What is a Seed Phrase?</p>
+          <div className="flex w-11/12 justify-center">
+            <div style={{ padding: '7rem 1rem 10rem 7rem' }} className="w-1/2">
+              <p className="mt-3 font-medium text-lg">🌱 What is a Seed Phrase?</p>
               <p className="mt-3 text-slate-400 text-base">
                 Your Secret Recovery Phrase is a 12-word sequence, the 'master key' to your wallet and funds.
               </p>
-              <p className="mt-7 font-medium text-xl">📌 How to Keep Your Seed Phrase Safe:</p>
+              <p className="mt-7 font-medium text-lg">📌 How to Keep Your Seed Phrase Safe:</p>
               <p className="mt-3 text-slate-400 text-base">1. Save it in a password manager.</p>
               <p className=" text-slate-400 text-base">2. Store it in a secure deposit box. </p>
               <p className=" text-slate-400 text-base">3. Write it down and hide copies in multiple secret spots.</p>
-              <p className="mt-7 font-medium text-xl">❌ Should You Share Your Seed Phrase?</p>
+              <p className="mt-7 font-medium text-lg">❌ Should You Share Your Seed Phrase?</p>
               <p className="mt-3 text-slate-400 text-base">
                 Never, ever share your Secret Recovery Phrase, not even with Kalp Wallet. It's for your eyes only!
               </p>
@@ -128,25 +129,27 @@ const SecureWallet: React.FC<Props> = (props: Props) => {
                   style={{
                     background: !firstClick ? '#E6E9EF' : 'linear-gradient(to right,  #EF5F14, #E88947)',
                   }}
-                  className={`flex w-1/2 h-12 justify-center items-center rounded-full px-3 py-1.5 text-sm font-semibold leading-6 ${!firstClick ? '' : 'text-white'} shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2`}>
+                  className={`flex w-1/2 h-16 justify-center items-center rounded-full px-3 py-1.5 text-sm font-semibold leading-6 ${!firstClick ? '' : 'text-white'} shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2`}>
                   Continue
                 </button>
               </div>
             </div>
 
-            <div style={{ padding: '7rem' }} className="w-1/2 flex items-center flex-col">
+            <div style={{ padding: '7rem 7rem 7rem 0' }} className="w-1/2 flex items-center flex-col">
               <div
-                className={`w-full h-full ${isHidden ? 'bg-[#23242487]' : ''} flex justify-center items-center rounded-[20px]`}>
+                className={`w-[25rem] h-full ${isHidden ? 'bg-[#00000099]' : ''} flex justify-center items-center rounded-[20px]`}>
                 <div className="w-full mt-5 relative flex items-center justify-center h-1/2">
                   {isHidden ? (
                     <div
                       onClick={toggleVisibility}
                       className="flex flex-col justify-center items-center absolute h-full p-4 rounded z-10">
                       <button className="flex items-center justify-center">
-                        <VisibilityOff sx={{ fontSize: '4rem' }} />
+                        <button className="flex items-center justify-center">
+                          <VisibilityPassword color="white" width="3rem" height="3rem" />
+                        </button>
                       </button>
-                      <p className="mt-7 font-bold text-base">Tap to reveal your seed phrase</p>
-                      <p className="mt-3 text-sm text-justify text-white">Make sure no one is watching your screen.</p>
+                      <p className="mt-7 font-bold text-2xl text-white">Tap to reveal your seed phrase</p>
+                      <p className="mt-3 text-lg text-justify text-white">Make sure no one is watching your screen.</p>
                     </div>
                   ) : null}
 
@@ -156,36 +159,42 @@ const SecureWallet: React.FC<Props> = (props: Props) => {
                         <div
                           key={index}
                           onClick={() => handleClick(index)}
-                          className="w-full h-10 flex items-center justify-center border border-gray-300 rounded cursor-pointer select-none mt-1">
-                          <span className="text-base">{word}</span>
+                          className="w-full h-10 flex items-center justify-center border border-gray-300 rounded-lg cursor-pointer select-none mt-1">
+                          <span className="text-base">
+                            {index + 1}. {word}
+                          </span>
                         </div>
                       ))}
                     </div>
-                  </div>
-                </div>
-              </div>
-
-              {!isHidden && (
-                <div className="flex w-full justify-end">
-                  <div
-                    onClick={copyToClipboard}
-                    className="flex items-center bg-gray-200 rounded-[5px] mb-4 cursor-pointer">
-                    <IconButton style={{ color: 'black' }}>
-                      <ContentCopy />
-                    </IconButton>
-                    <Snackbar open={open} autoHideDuration={6000} onClose={handleClose} message="Seedphrase copied" />
-                    <p className="text-sm mr-2">Copy</p>
-                  </div>
-                  <div
+                    {!isHidden && (
+                      <div className="flex w-full justify-end mt-6">
+                        <div
+                          onClick={copyToClipboard}
+                          className="flex items-center bg-gray-200 rounded-lg mb-4 cursor-pointer">
+                          <IconButton style={{ color: 'black' }}>
+                            <CopyIcon />
+                          </IconButton>
+                          <Snackbar
+                            open={open}
+                            autoHideDuration={6000}
+                            onClose={handleClose}
+                            message="Seedphrase copied"
+                          />
+                          <p className="text-sm mr-2">Copy</p>
+                        </div>
+                        {/* <div
                     onClick={toggleVisibility}
                     className="flex ml-2 items-center bg-gray-200 rounded-[5px] mb-4 cursor-pointer">
                     <IconButton style={{ color: 'black' }}>
                       <VisibilityOff />
                     </IconButton>
                     <p className="text-sm mr-2">Hide</p>
+                  </div> */}
+                      </div>
+                    )}
                   </div>
                 </div>
-              )}
+              </div>
             </div>
           </div>
         </div>

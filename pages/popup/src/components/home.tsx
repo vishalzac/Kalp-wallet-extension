@@ -1,4 +1,4 @@
-import { Avatar, Chip, Fab } from '@mui/material';
+import { Avatar, Box, Chip, Fab } from '@mui/material';
 import React, { useEffect, useState } from 'react';
 import { Select, Space, message } from 'antd';
 import { useNavigate } from 'react-router-dom';
@@ -12,11 +12,13 @@ import {
   Visibility,
   VisibilityOff,
 } from '@mui/icons-material';
+import giniLogo from './../assets/gini.png';
 import { connect } from 'react-redux';
 import profileImage from './../assets/profile.png';
 import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
 import { Button, Menu, MenuItem, ListItemIcon, ListItemText } from '@mui/material';
 import { setNetwork } from '@src/Action/passwordAction';
+import { CopyIcon, OrangeCopyIcon, VisibilityOffPassword, VisibilityPassword } from './assets/transactions-list';
 
 interface Network {
   networkName: string;
@@ -146,6 +148,13 @@ const Home: React.FC<HomeProps> = props => {
     });
   };
 
+  const trimValue = (value: string, startLength = 9, endLength = 6) => {
+    if (value.length > startLength + endLength) {
+      return value.substring(0, startLength) + '......' + value.substring(value.length - endLength);
+    }
+    return value;
+  };
+
   useEffect(() => {
     const fetchBalance = async () => {
       try {
@@ -199,11 +208,12 @@ const Home: React.FC<HomeProps> = props => {
               style={{ color: '#D7A638', backgroundColor: '#D7A63833', marginRight: '10px' }}
             />
           )}
-          <div className="flex items-center space-x-2">
+          <div className="flex items-center space-x-2 rounded-lg">
             <Button
               onClick={handleClick}
               endIcon={<KeyboardArrowDownIcon />}
               sx={{
+                borderRadius: '0.5rem',
                 bgcolor: selectedItem === 'Kalp Testnet' ? '#ffeee8' : '#e1f0e6',
                 padding: '6px 12px',
                 textTransform: 'none',
@@ -212,7 +222,7 @@ const Home: React.FC<HomeProps> = props => {
                   bgcolor: selectedItem === 'Kalp Testnet' ? '#ffeee8' : '#e1f0e6',
                 },
               }}>
-              {renderSelectedIcon()}&nbsp; {selectedItem}
+              {renderSelectedIcon()}
             </Button>
             <Menu
               anchorEl={anchorEl}
@@ -255,8 +265,7 @@ const Home: React.FC<HomeProps> = props => {
                   primary="Kalp Testnet"
                   primaryTypographyProps={{
                     style: {
-                      fontFamily:
-                        'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace',
+                      fontFamily: 'Clearsans',
                       fontSize: '0.875rem',
                     },
                   }}
@@ -298,8 +307,7 @@ const Home: React.FC<HomeProps> = props => {
                     <ListItemText
                       primaryTypographyProps={{
                         style: {
-                          fontFamily:
-                            'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace',
+                          fontFamily: 'Clearsans',
                           fontSize: '0.875rem',
                         },
                       }}>
@@ -313,30 +321,81 @@ const Home: React.FC<HomeProps> = props => {
       </div>
 
       <Card
-        sx={{ borderRadius: 3, marginTop: '2rem', color: '#FFFFFF' }}
-        className="bg-gradient-to-tr w-full from-black via-black to-[#EF5F14] p-2 rounded-lg">
+        sx={{ borderRadius: '16px', marginTop: '2rem', color: '#FFFFFF' }}
+        className="bg-gradient-to-tr w-full flex flex-col items-center justify-center from-black via-black to-[#EF5F14] p-2">
         <CardContent>
-          <Chip
-            style={{ color: '#FFFFFF' }}
-            label={enrollmentID}
-            variant="outlined"
-            sx={{ marginTop: '1rem' }}
-            onClick={handleCopy}
-            onDelete={handleDelete}
-            deleteIcon={<ContentCopy style={{ color: '#FFFFFF' }} />}
-          />
+          <Box
+            sx={{
+              width: '14rem',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between', // Ensures icon is on the extreme right
+              background: '#FFFFFF33',
+              borderRadius: '30px',
+              padding: '6px 12px',
+              color: '#FFFFFF',
+              position: 'relative', // Needed for positioning
+            }}
+            onClick={handleCopy}>
+            {/* Enrollment ID */}
+            <p className="text-sm">{trimValue(enrollmentID)}</p>
+
+            {/* Copy Icon aligned to the right */}
+            <IconButton
+              sx={{
+                color: 'black',
+                background: '#E7E7E7',
+                fontSize: '1.5rem',
+                width: '2rem', // Adjusting button size
+                height: '2rem', // Adjusting button size
+                borderRadius: '50%', // Round button
+                position: 'absolute',
+                right: '0', // No gap on the right side
+                top: '50%',
+                transform: 'translateY(-50%)', // Center vertically
+              }}
+              onClick={e => {
+                e.stopPropagation(); // Prevent triggering the parent click event
+                handleDelete();
+              }}>
+              <OrangeCopyIcon />
+            </IconButton>
+          </Box>
         </CardContent>
         <CardContent className="flex justify-between items-center">
+          <div className="h-11 justify-start items-center gap-1.5 inline-flex">
+            <img className="w-8 h-8 rounded-3xl backdrop-blur-[13px]" src={giniLogo} />
+            <div className="w-[159.79px] h-11">
+              <span className="text-white text-3xl font-bold font-['Clear Sans']">87,430</span>
+              <span className="text-[#afb4c0] text-[20.84px] font-normal font-['Clear Sans']">.12</span>
+            </div>
+            <div className="w-6 h-6 relative">
+              <div className="w-[18px] h-3.5 left-[3px] top-[5px] absolute"></div>
+            </div>
+          </div>
           <p className="font-bold text-base">
-            {isBalanceHidden
-              ? '**********'
-              : currentBalance !== null && currentBalance !== undefined
-                ? `${currentBalance === 0 ? '00.00000000' : currentBalance.toFixed(8)} GINI`
-                : 'Loading...'}
+            {isBalanceHidden ? (
+              <span className="tracking-widest text-lg">**********</span>
+            ) : currentBalance !== null && currentBalance !== undefined ? (
+              <div className="flex">
+                <img className="w-8 h-8 rounded-3xl backdrop-blur-[13px]" src={giniLogo} />
+                <div>
+                  <span className="text-white text-3xl font-bold font-['Clear Sans']">
+                    {currentBalance === 0 ? '00' : currentBalance.toLocaleString()} {/* Integer part */}
+                  </span>
+                  <span className="text-[#afb4c0] text-[20.84px] font-normal font-['Clear Sans']">
+                    {`.${currentBalance === 0 ? '00000000' : currentBalance.toFixed(8).split('.')[1]}`}{' '}
+                    {/* Decimal part */}
+                  </span>
+                </div>
+              </div>
+            ) : (
+              'Loading...'
+            )}
           </p>
 
           <IconButton onClick={toggleBalanceVisibility} style={{ color: '#FFFFFF' }}>
-            {isBalanceHidden ? <VisibilityOff /> : <Visibility />}
+            {isBalanceHidden ? <VisibilityOffPassword /> : <VisibilityPassword />}
           </IconButton>
         </CardContent>
       </Card>

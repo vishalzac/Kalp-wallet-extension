@@ -361,124 +361,129 @@ const CreateTransaction: React.FC<CreateTransactionProps> = props => {
   }, []);
 
   return (
-    <div className="py-5">
-      {contextHolder}
-      <div className="w-full bg-white flex justify-center">
-        <p className="text-lg font-bold">Transaction Request</p>
-      </div>
-
-      {skeletonLoading ? (
-        <DappCardSkeleton />
-      ) : (
-        <div className="w-full bg-white flex items-center">
-          <div className="w-1/5 p-4 flex items-center">
-            <img src={dappIcon} alt="Logo" style={{ width: '90%', height: 'auto' }} />
-          </div>
-          <div className="w-4/5 flex flex-col items-center">
-            <p>{dappName}</p>
-            <p>{dappURL}</p>
-          </div>
+    <>
+      <div
+        id="transaction-container"
+        className="h-full max-h-full w-full pt-5 bg-white overflow-y-auto"
+        style={{ maxHeight: 'calc(100vh - 100px)', overflowY: 'auto' }} // Ensure scroll when enlarged
+      >
+        {contextHolder}
+        <div className="w-full bg-white flex justify-center">
+          <p className="text-lg font-bold">Transaction Request</p>
         </div>
-      )}
 
-      <div className="p-4">
-        <p className="mb-2 font-semibold">Account</p>
-
-        <Card variant="outlined" className="mt-4 w-full p-2">
-          <div className="flex items-center">
-            <Avatar alt="Remy Sharp" src={profileImage} sx={{ width: 56, height: 56 }} />
-
-            <div className="flex-1 w-full ml-2">
-              <p className="text-gray-900 font-bold truncate">Account 1</p>
-              <p className="text-gray-900 font-bold truncate">({trimValue(props.enrollmentId)})</p>
+        {skeletonLoading ? (
+          <DappCardSkeleton />
+        ) : (
+          <div className="w-full bg-white flex items-center">
+            <div className="w-1/5 p-4 flex items-center">
+              <img src={dappIcon} alt="Logo" style={{ width: '90%', height: 'auto' }} />
+            </div>
+            <div className="w-4/5 flex flex-col items-center">
+              <p>{dappName}</p>
+              <p>{dappURL}</p>
             </div>
           </div>
-        </Card>
-      </div>
+        )}
 
-      <div className="px-8">
-        <div>
-          <div className="mb-4 rounded-xl flex font-sans items-center justify-center content-between min-w-full shadow-lg bg-gradient-to-r from-[#EF5F14] to-[#E88947]">
-            <button
-              className={`font-sans ${
-                selectedTab === 1
-                  ? 'bg-white'
-                  : 'text-white bg-transparent focus:text-white hover:bg-white hover:text-black'
-              } ${
-                disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'
-              } text-sm font-bold w-full p-2 m-1.5 border-0 rounded-lg flex justify-center focus:outline-0 focus:shadow-outline`}
-              onClick={() => setSelectedTab(1)}>
-              Details
-            </button>
-            <button
-              className={`font-sans ${
-                selectedTab === 2
-                  ? 'bg-white'
-                  : 'text-white bg-transparent focus:text-white hover:bg-white hover:text-black'
-              } ${
-                disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'
-              } text-sm font-bold w-full p-2 m-1.5 border-0 rounded-lg flex justify-center focus:outline-0 focus:shadow-outline`}
-              onClick={() => setSelectedTab(2)}>
-              Hex
-            </button>
-          </div>
+        <div className="p-4">
+          <p className="mb-2 font-semibold">Account</p>
 
-          {selectedTab === 1 && (
-            <div className="w-full font-sans text-sm">
-              <div className="mt-4 w-full p-2 rounded-lg">
-                <div className="flex justify-between">
-                  <p className="text-gray-900 font-bold truncate">Estimated Fee</p>
-                  <p className="text-gray-900 font-bold truncate">{gasFees} Gini</p>
-                </div>
+          <Card variant="outlined" className="mt-4 w-full p-2">
+            <div className="flex items-center">
+              <Avatar alt="Remy Sharp" src={profileImage} sx={{ width: 56, height: 56 }} />
+
+              <div className="flex-1 w-full ml-2">
+                <p className="text-gray-900 font-bold truncate">Account 1</p>
+                <p className="text-gray-900 font-bold truncate">({trimValue(props.enrollmentId)})</p>
               </div>
             </div>
-          )}
+          </Card>
+        </div>
 
-          {selectedTab === 2 && (
-            <div className="w-full font-sans text-sm">
-              <div className="w-full px-4 py-1 text-xs text-gray-500 font-mono flex justify-between">
-                <p>Origin:</p>
-                <p>{dappURL}</p>
-              </div>
-              <div className="w-full px-4 py-1 text-xs text-gray-500 font-mono flex justify-between">
-                <p>Network:</p>
-                <p>{props.network.toUpperCase()}</p>
-              </div>
-              <div className="w-full mt-3 px-4 py-1 text-xs text-gray-500 font-mono flex justify-between">
-                <p>You are signing:</p>
-              </div>
+        <div className="px-8">
+          <div>
+            <div className="mb-4 rounded-xl flex font-sans items-center justify-center content-between min-w-full shadow-lg bg-gradient-to-r from-[#EF5F14] to-[#E88947]">
+              <button
+                className={`font-sans ${
+                  selectedTab === 1
+                    ? 'bg-white'
+                    : 'text-white bg-transparent focus:text-white hover:bg-white hover:text-black'
+                } ${
+                  disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'
+                } text-sm font-bold w-full p-2 m-1.5 border-0 rounded-lg flex justify-center focus:outline-0 focus:shadow-outline`}
+                onClick={() => setSelectedTab(1)}>
+                Details
+              </button>
+              <button
+                className={`font-sans ${
+                  selectedTab === 2
+                    ? 'bg-white'
+                    : 'text-white bg-transparent focus:text-white hover:bg-white hover:text-black'
+                } ${
+                  disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'
+                } text-sm font-bold w-full p-2 m-1.5 border-0 rounded-lg flex justify-center focus:outline-0 focus:shadow-outline`}
+                onClick={() => setSelectedTab(2)}>
+                Hex
+              </button>
+            </div>
 
-              <Card variant="outlined" className="p-2 rounded-lg">
-                <div className="w-full p-2 rounded-lg">
-                  <div className="flex items-center">
-                    <p
-                      className="text-gray-900 font-bold overflow-hidden"
-                      style={{
-                        display: '-webkit-box',
-                        WebkitBoxOrient: 'vertical',
-                        WebkitLineClamp: 3,
-                        lineClamp: 3,
-                        maxHeight: '4.5em', // Approx 3 lines height
-                        lineHeight: '1.5em', // Approx line height
-                        whiteSpace: 'normal',
-                      }}>
-                      Message: {payloadToHex(transactionParams)}
-                    </p>
-                    <IconButton
-                      onClick={() => handleCopy(payloadToHex(transactionParams))}
-                      className="ml-2"
-                      size="small"
-                      style={{ color: 'gray' }}>
-                      <ContentCopy fontSize="small" />
-                    </IconButton>
+            {selectedTab === 1 && (
+              <div className="w-full font-sans text-sm">
+                <div className="mt-4 w-full p-2 rounded-lg">
+                  <div className="flex justify-between">
+                    <p className="text-gray-900 font-bold truncate">Estimated Fee</p>
+                    <p className="text-gray-900 font-bold truncate">{gasFees} Gini</p>
                   </div>
                 </div>
-              </Card>
-            </div>
-          )}
+              </div>
+            )}
+
+            {selectedTab === 2 && (
+              <div className="w-full font-sans text-sm">
+                <div className="w-full px-4 py-1 text-xs text-gray-500 clearsans flex justify-between">
+                  <p>Origin:</p>
+                  <p>{dappURL}</p>
+                </div>
+                <div className="w-full px-4 py-1 text-xs text-gray-500 clearsans flex justify-between">
+                  <p>Network:</p>
+                  <p>{props.network.toUpperCase()}</p>
+                </div>
+                <div className="w-full mt-3 px-4 py-1 text-xs text-gray-500 clearsans flex justify-between">
+                  <p>You are signing:</p>
+                </div>
+
+                <Card variant="outlined" className="p-2 rounded-lg">
+                  <div className="w-full p-2 rounded-lg">
+                    <div className="flex items-center">
+                      <p
+                        className="text-gray-900 font-bold overflow-hidden"
+                        style={{
+                          display: '-webkit-box',
+                          WebkitBoxOrient: 'vertical',
+                          WebkitLineClamp: 3,
+                          lineClamp: 3,
+                          maxHeight: '4.5em', // Approx 3 lines height
+                          lineHeight: '1.5em', // Approx line height
+                          whiteSpace: 'normal',
+                        }}>
+                        Message: {payloadToHex(transactionParams)}
+                      </p>
+                      <IconButton
+                        onClick={() => handleCopy(payloadToHex(transactionParams))}
+                        className="ml-2"
+                        size="small"
+                        style={{ color: 'gray' }}>
+                        <ContentCopy fontSize="small" />
+                      </IconButton>
+                    </div>
+                  </div>
+                </Card>
+              </div>
+            )}
+          </div>
         </div>
       </div>
-
       <div className="bg-white w-full mt-6 flex flex-col items-center absolute bottom-2">
         <div className="p-4 w-full">
           <div className="flex mt-4 w-full">
@@ -500,7 +505,7 @@ const CreateTransaction: React.FC<CreateTransactionProps> = props => {
           </div>
         </div>
       </div>
-    </div>
+    </>
   );
 };
 

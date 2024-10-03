@@ -13,6 +13,7 @@ import {
   Popper,
   Typography,
   Alert,
+  CircularProgress,
 } from '@mui/material';
 import { Visibility, VisibilityOff } from '@mui/icons-material';
 import CheckIcon from '@mui/icons-material/Check';
@@ -175,6 +176,7 @@ const ImportWallet: React.FC<ImportWalletProps> = props => {
   const handleFocus = (event: any) => {
     setAnchorEl(event.currentTarget);
   };
+  const [loading, setLoading] = useState<boolean>(false);
 
   const handleBlur = () => {
     setAnchorEl(null);
@@ -201,9 +203,12 @@ const ImportWallet: React.FC<ImportWalletProps> = props => {
   const [message, setMessage] = useState(''); // State for error message
   const handleSubmitSeedPhrase = async () => {
     const words = seedphrase.join(' ');
+    setLoading(true);
+
     console.log('words', words);
     if (seedphrase.length !== 12) {
       setErrorMessage('Seedphrase must contain exactly 12 words.');
+      setLoading(false);
     } else {
       console.log(`seedphrase is :${seedphrase}`);
       // Handle valid seedphrase (security note: DO NOT store seedphrase in browser storage)
@@ -257,12 +262,14 @@ const ImportWallet: React.FC<ImportWalletProps> = props => {
         type: 'ACCOUNT_UP',
         data: true,
       });
+      setLoading(false);
+
       navigate('/dash/home'); // Navigate to the /about route
     }
   };
 
   return (
-    <Box className="flex flex-col font-mono items-center p-6 h-full max-w-md mx-auto">
+    <Box className="flex flex-col clearsans items-center p-6 h-full max-w-md mx-auto">
       <p className="text-xl font-semibold mb-4">Import Wallet</p>
       <div className="flex justify-between w-full items-center">
         <p className="text-lg">Enter Seed Phrase</p>
@@ -441,7 +448,7 @@ const ImportWallet: React.FC<ImportWalletProps> = props => {
             background: 'linear-gradient(to right, #EF5F14, #E88947)',
           }}
           className="flex h-12 items-center w-full justify-center rounded-full px-3 py-1.5 text-sm font-semibold leading-6 text-white shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">
-          Continue
+          {loading ? <CircularProgress size={24} color="inherit" /> : 'Continue'}
         </button>
       </form>
     </Box>

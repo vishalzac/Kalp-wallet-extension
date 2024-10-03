@@ -3,10 +3,93 @@
 @tailwind utilities;
 
 body {
-   /* width: 10em;
-  height: 47em; */
+  
 }
 
-code {
+/* ClearSans Regular */
+@font-face {
+  font-family: 'ClearSans';
+  src: url('./assets/fonts/ClearSans-Regular.ttf') format('truetype');
+  font-weight: 400; /* Regular weight */
+  font-style: normal;
+}
+
+/* ClearSans Bold */
+@font-face {
+  font-family: 'ClearSans';
+  src: url('./assets/fonts/ClearSans-Bold.ttf') format('truetype');
+  font-weight: 700; /* Bold weight */
+  font-style: normal;
+}
+
+/* ClearSans Medium */
+@font-face {
+  font-family: 'ClearSans';
+  src: url('./assets/fonts/ClearSans-Medium.ttf') format('truetype');
+  font-weight: 500; /* Medium weight */
+  font-style: normal;
+}
+
+/* ClearSans Light */
+@font-face {
+  font-family: 'ClearSans';
+  src: url('./assets/fonts/ClearSans-Light.ttf') format('truetype');
+  font-weight: 300; /* Light weight */
+  font-style: normal;
+}
+
+/* ClearSans Thin */
+@font-face {
+  font-family: 'ClearSans';
+  src: url('./assets/fonts/ClearSans-Thin.ttf') format('truetype');
+  font-weight: 100; /* Thin weight */
+  font-style: normal;
+}
+
+/* General class for applying ClearSans */
+.clearsans {
+  font-family: 'ClearSans', sans-serif;
+  letter-spacing: 0.5px;
+}
+
+/* Optional: classes for different weights */
+.clearsans-regular {
+  font-weight: 400;
+}
+
+.clearsans-bold {
+  font-weight: 700;
+}
+
+.clearsans-medium {
+  font-weight: 500;
+}
+
+.clearsans-light {
+  font-weight: 300;
+}
+
+.clearsans-thin {
+  font-weight: 100;
+}
+
+/* code {
   font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New', monospace;
+} */
+
+body::-webkit-scrollbar {
+  width: 8px;
+}
+
+body::-webkit-scrollbar-track {
+  background: white;
+}
+
+body::-webkit-scrollbar-thumb {
+  background: rgb(117, 115, 115);
+  border-radius: 4px;
+}
+
+body::-webkit-scrollbar-thumb:hover {
+  background: grey;
 }

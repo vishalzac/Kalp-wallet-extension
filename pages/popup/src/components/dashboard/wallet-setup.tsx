@@ -11,33 +11,32 @@ const WalletSetupButtons: React.FC<WalletSetupButtonsProps> = ({ gotoCreateWalle
   return (
     <>
       <p className="font-medium text-5xl text-gray-800">Wallet Setup</p>
-      <div className="mt-10">
-        <div>
-          <button
-            onClick={gotoCreateWallet}
-            type="submit"
-            style={{
-              background: 'linear-gradient(to right, #EF5F14, #E88947)',
-            }}
-            className="flex h-12 items-center w-full justify-center rounded-full px-3 py-1.5 text-sm font-semibold leading-6 text-white shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">
-            Create a new wallet
-          </button>
-        </div>
-        <div className="mt-7">
-          <button
-            onClick={gotoImportWallet}
-            type="submit"
-            className="flex h-12 items-center w-full justify-center rounded-full px-3 py-1.5 text-sm font-semibold leading-6 text-black shadow-sm ring-1 ring-gray-900/10">
-            Import wallet
-          </button>
-        </div>
-        <p className="mt-10 text-xs text-gray-500">
+      <div className="mt-10 w-9/12 flex flex-col items-center justify-center">
+        <button
+          onClick={gotoCreateWallet}
+          type="submit"
+          style={{
+            background: 'linear-gradient(to right, #EF5F14, #E88947)',
+          }}
+          className="flex h-16 items-center w-5/6 justify-center rounded-full px-3 py-1.5 text-base font-bold leading-6 text-white shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">
+          Create a new wallet
+        </button>
+        <button
+          onClick={gotoImportWallet}
+          type="submit"
+          style={{
+            background: '#E6E9EF',
+          }}
+          className="flex mt-7 h-16 items-center w-5/6 justify-center rounded-full px-3 py-1.5 text-base font-bold leading-6 text-black shadow-sm">
+          Import wallet
+        </button>
+        <p className="mt-10 text-sm text-gray-500 text-center">
           By proceeding, you agree to Kalp Wallet’s{' '}
           <a
             href="https://www.kalp.digital/KalpWalletTerms"
             target="_blank"
-            style={{ color: '#EF5F14' }}
-            className="font-semibold leading-6">
+            style={{ color: '#EF5F14', textDecoration: 'underline' }}
+            className="leading-6">
             Terms and Conditions.
           </a>
         </p>

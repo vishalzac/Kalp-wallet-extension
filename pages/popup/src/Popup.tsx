@@ -62,7 +62,7 @@ const Popup = () => {
   };
 
   return (
-    <div className={`App font-mono`}>
+    <div className={`clearsans`}>
       <Router>
         <Routes>
           <Route path="/" element={<Home />} />

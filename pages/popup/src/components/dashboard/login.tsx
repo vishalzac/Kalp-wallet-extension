@@ -57,7 +57,7 @@ const DashLogin: React.FC<DashLoginProps> = props => {
     <>
       <NavBar />
 
-      <Box className="font-mono" sx={{ padding: '1.5rem', margin: 'auto' }}>
+      <Box className="clearsans" sx={{ padding: '1.5rem', margin: 'auto' }}>
         <Box className="flex flex-col items-center mb-4">
           <div className="sm:mx-auto sm:w-full sm:max-w-sm">
             <Box className="flex justify-center">

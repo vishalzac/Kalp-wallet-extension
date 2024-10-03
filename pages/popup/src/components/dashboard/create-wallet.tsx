@@ -12,13 +12,20 @@ import {
   InputLabel,
   OutlinedInput,
 } from '@mui/material';
-import { Visibility, VisibilityOff, ArrowBackIos } from '@mui/icons-material';
+import {
+  Visibility,
+  VisibilityOff,
+  ArrowBackIos,
+  VisibilityOffOutlined,
+  VisibilityOutlined,
+} from '@mui/icons-material';
 import CheckIcon from '@mui/icons-material/Check';
 
 import { connect } from 'react-redux';
 import { getSeedPhrase } from 'kalp-wallet-ts';
 import { setPassword, setSeedPhrase } from '@src/Action/passwordAction';
 import { useNavigate } from 'react-router-dom';
+import { VisibilityOffPassword, VisibilityPassword } from '../assets/transactions-list';
 // Define Props interface
 interface CreatePasswordProps {
   setPassword: (password: string, arg1: string, arg2: number, arg3: boolean, arg4: boolean) => void;
@@ -178,21 +185,36 @@ const CreatePassword: React.FC<CreatePasswordProps> = props => {
 
   return (
     <>
-      <div className="basis-1/4 flex mb-6 font-mono">
-        <div onClick={() => window.location.reload()} className="flex items-center justify-center cursor-pointer">
-          <ArrowBackIos className="mr-2 text-gray-600" />
-          <a href="#/dash/wallet-setup" className="text-gray-600 text-base hover:text-gray-800">
+      <div className="basis-1/6 flex mb-6 clearsans">
+        <div onClick={() => window.location.reload()} className="flex justify-center cursor-pointer">
+          <ArrowBackIos className="mr-2 text-black" />
+          <a href="#/dash/wallet-setup" className="text-black font-semibold text-base hover:text-gray-800">
             Go back
           </a>
         </div>
       </div>
       <form onSubmit={handleSubmit}>
-        <div className="flex basis-1/2 flex-col items-center justify-center p-4 font-mono">
+        <div className="flex basis-1/2 flex-col items-center justify-center p-4 clearsans">
           <div className="w-full max-w-md bg-white p-8">
             <p className="mb-4 font-semibold text-2xl text-gray-800">Create Password</p>
-            <p className="mb-4 text-gray-600">This password will unlock your Kalp Wallet wallet only on this device.</p>
+            <p className="mb-4 text-sm text-gray-600">
+              This password will unlock your Kalp Wallet wallet only on this device.
+            </p>
+
             <FormControl sx={{ m: 1, width: '95%' }} variant="outlined">
-              <InputLabel htmlFor="outlined-adornment-password">New Password</InputLabel>
+              <InputLabel
+                htmlFor="outlined-adornment-password"
+                sx={{
+                  fontSize: '14px',
+                  fontWeight: 'bold',
+                  fontFamily: 'ClearSans',
+                  color: '#AFB4C0',
+                  '&.Mui-focused': {
+                    color: '#AFB4C0', // Prevent the blue color on focus
+                  },
+                }}>
+                New Password
+              </InputLabel>
               <OutlinedInput
                 label="New Password"
                 fullWidth
@@ -202,35 +224,64 @@ const CreatePassword: React.FC<CreatePasswordProps> = props => {
                 onChange={handlePasswordChange}
                 id="outlined-adornment-password"
                 type={showPassword ? 'text' : 'password'}
+                sx={{
+                  fontSize: '14px',
+                  fontFamily: 'ClearSans',
+                  borderRadius: '8px',
+                  '&.MuiOutlinedInput-root': {
+                    '& fieldset': {
+                      borderColor: '#AFB4C0', // Default border color
+                    },
+                    '&:hover fieldset': {
+                      borderColor: '#AFB4C0', // Border color on hover
+                    },
+                    '&.Mui-focused fieldset': {
+                      borderColor: '#AFB4C0', // Custom focus border color (removes blue)
+                    },
+                  },
+                }}
                 endAdornment={
                   <InputAdornment position="end">
                     <IconButton
                       aria-label="toggle password visibility"
                       onClick={handleClickShowPassword}
-                      // onMouseDown={handleMouseDownPassword}
-                      edge="end">
-                      {showPassword ? <VisibilityOff /> : <Visibility />}
+                      edge="end"
+                      sx={{ color: 'black' }}>
+                      {showPassword ? <VisibilityOffPassword /> : <VisibilityPassword />}
                     </IconButton>
                   </InputAdornment>
                 }
               />
               <Box ml={2}>
-                <Typography variant="body2" component="span" fontSize={11}>
+                <p style={{ fontSize: '14px', color: '#767E93', fontFamily: 'ClearSans' }}>
                   Password strength:{' '}
-                  <Typography
-                    variant="body2"
-                    component="span"
-                    fontWeight={600}
-                    fontSize={11}
-                    color={getStrengthColor(strength)}>
+                  <p
+                    style={{
+                      display: 'inline',
+                      fontFamily: 'ClearSans',
+                      fontSize: '14px',
+                      color: getStrengthColor(strength),
+                    }}>
                     {getStrengthLabel(strength)}
-                  </Typography>
-                </Typography>
+                  </p>
+                </p>
               </Box>
             </FormControl>
 
             <FormControl sx={{ m: 1, width: '95%' }} variant="outlined">
-              <InputLabel htmlFor="outlined-adornment-password">Confirm Password</InputLabel>
+              <InputLabel
+                htmlFor="outlined-adornment-password"
+                sx={{
+                  fontSize: '14px',
+                  fontWeight: 'bold',
+                  fontFamily: 'ClearSans',
+                  color: '#AFB4C0',
+                  '&.Mui-focused': {
+                    color: '#AFB4C0', // Prevent the blue color on focus
+                  },
+                }}>
+                Confirm Password
+              </InputLabel>
               <OutlinedInput
                 label="Confirm Password"
                 fullWidth
@@ -239,14 +290,30 @@ const CreatePassword: React.FC<CreatePasswordProps> = props => {
                 onChange={handleConfirmPasswordChange}
                 id="outlined-adornment-password"
                 type={showConfirmPassword ? 'text' : 'password'}
+                sx={{
+                  fontSize: '14px',
+                  fontFamily: 'ClearSans',
+                  borderRadius: '8px',
+                  '&.MuiOutlinedInput-root': {
+                    '& fieldset': {
+                      borderColor: '#AFB4C0', // Default border color
+                    },
+                    '&:hover fieldset': {
+                      borderColor: '#AFB4C0', // Border color on hover
+                    },
+                    '&.Mui-focused fieldset': {
+                      borderColor: '#AFB4C0', // Custom focus border color (removes blue)
+                    },
+                  },
+                }}
                 endAdornment={
                   <InputAdornment position="end">
                     <IconButton
                       aria-label="toggle password visibility"
                       onClick={handleClickShowConfirmPassword}
-                      // onMouseDown={handleMouseDownPassword}
-                      edge="end">
-                      {showConfirmPassword ? <VisibilityOff /> : <Visibility />}
+                      edge="end"
+                      sx={{ color: 'black' }}>
+                      {showConfirmPassword ? <VisibilityOffPassword /> : <VisibilityPassword />}
                     </IconButton>
                   </InputAdornment>
                 }
@@ -260,7 +327,7 @@ const CreatePassword: React.FC<CreatePasswordProps> = props => {
             )}
             <Popper open={open} anchorEl={anchorEl} placement="right-start" style={{ zIndex: 1, marginLeft: 10 }}>
               <div
-                className="border rounded-lg shadow-lg font-mono"
+                className="border rounded-lg shadow-lg clearsans"
                 style={{
                   position: 'relative',
                   width: '22.5rem',
@@ -318,12 +385,12 @@ const CreatePassword: React.FC<CreatePasswordProps> = props => {
               </div>
             </Popper>
 
-            <p className="my-5 text-xs text-gray-500">
+            <p className="my-5 text-sm text-gray-500">
               I understand that Kalp Wallet cannot recover this password for me.{'  '}
               <a
                 href="https://example.com/Learn-more"
                 target="_blank"
-                style={{ color: '#EF5F14' }}
+                style={{ color: '#EF5F14', textDecoration: 'underline' }}
                 className="font-semibold leading-6">
                 Learn more.
               </a>

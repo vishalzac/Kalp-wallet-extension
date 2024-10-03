@@ -91,12 +91,12 @@ const ConnectDapp: React.FC<Props> = props => {
             <li key={index} className="flex items-center mb-2">
               <CheckCircleOutlineOutlinedIcon sx={{ fontSize: 18 }} className="text-[#048f38] text-sm" />
 
-              <p className="text-gray-800 text-sm font-mono ml-2">{permission}</p>
+              <p className="text-gray-800 text-sm clearsans ml-2">{permission}</p>
             </li>
           ))}
         </ul>
       </div>
-      <div className="w-full p-4 font-mono">
+      <div className="w-full p-4 clearsans">
         <Alert
           variant="outlined"
           severity="error"

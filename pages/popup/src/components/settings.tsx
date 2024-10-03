@@ -24,7 +24,7 @@ const Settings = () => {
   const dispatch = useDispatch();
 
   const handleBackClick = () => {
-    navigate(-1); // Navigate back to the previous page
+    navigate('/ProfileSidebar'); // Navigate back to the previous page
   };
 
   const removeWallet = () => {
@@ -61,7 +61,7 @@ const Settings = () => {
         <IconButton onClick={handleBackClick}>
           <ArrowBackIosIcon style={{ fontSize: '1rem', color: 'black' }} />
         </IconButton>
-        <p className="font-mono text-base font-bold flex justify-center w-3/4">Settings</p>
+        <p className="clearsans text-base font-bold flex justify-center w-3/4">Settings</p>
       </div>
       {/* Security & Privacy Section */}
       <div className="w-full mt-2">
@@ -167,7 +167,7 @@ const Settings = () => {
               secondaryTypographyProps={{ style: { fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace', fontSize: '0.7rem', wordSpacing: '-3px', color: 'grey' } }}
             />
             <FormControl variant="outlined" className="min-w-[100px]">
-              <InputLabel className="font-mono">5 Min</InputLabel>
+              <InputLabel className="clearsans">5 Min</InputLabel>
               <Select
                 label="5 Min"
                 defaultValue="5 Min"

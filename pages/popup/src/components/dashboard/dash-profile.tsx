@@ -59,7 +59,7 @@ const Profile: React.FC<Props> = props => {
           <IconButton onClick={handleBackClick}>
             <ArrowBackIosIcon style={{ fontSize: '1rem', color: 'black' }} />
           </IconButton>
-          <p className="font-mono text-base font-bold flex justify-center">Back</p>
+          <p className="clearsans text-base font-bold flex justify-center">Back</p>
         </div>
         <div className="flex w-full">
           <Avatar

@@ -12,7 +12,7 @@ const ViewSeedPhrase: React.FC<ViewSeedPhraseProps> = props => {
   const navigate = useNavigate(); // Initialize useNavigate for navigation
 
   const handleBackClick = () => {
-    navigate(-1); // Navigate back to the previous page
+    navigate('/Settings'); // Navigate back to the previous page
   };
 
   const [seedPhrase, setSeedPhrase] = useState<string[]>([
@@ -64,7 +64,7 @@ const ViewSeedPhrase: React.FC<ViewSeedPhraseProps> = props => {
 
   return (
     <Box
-      className="font-mono"
+      className="clearsans"
       sx={{
         padding: '1.5rem',
         width: '22.5rem',

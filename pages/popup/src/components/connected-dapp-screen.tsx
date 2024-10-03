@@ -29,7 +29,7 @@ const ConnectedDapp: React.FC<ConnectedDappProps> = props => {
   const [dapp, setDapp] = useState<Dapp | null>(null); // Ensure type safety with Dapp or null
 
   const handleBackClick = () => {
-    navigate(-1); // Navigate back to the previous page
+    navigate('/connected-dapps'); // Navigate back to the previous page
   };
 
   const disconnectDapp = (dappName: string) => {
@@ -41,7 +41,7 @@ const ConnectedDapp: React.FC<ConnectedDappProps> = props => {
       console.log('Disconnect init 123');
 
       if (request.msg === `DAPP_DISCONNECTED:${dappName}`) {
-        navigate('/connected-dapps');
+        navigate('/connected-dapps', { state: { showSuccessMessage: true } });
       }
     });
   };
@@ -65,7 +65,7 @@ const ConnectedDapp: React.FC<ConnectedDappProps> = props => {
 
   return (
     <Box
-      className="font-mono"
+      className="clearsans"
       sx={{
         padding: '1.5rem',
         width: '22.5rem',
@@ -139,8 +139,8 @@ const ConnectedDapp: React.FC<ConnectedDappProps> = props => {
             ModalProps={{
               keepMounted: true,
             }}>
-            <p className="mt-3 font-bold text-sm text-center font-mono">Are you sure you want to disconnect?</p>
-            <p className="mt-3 text-slate-500 text-center text-xs font-mono">
+            <p className="mt-3 font-bold text-sm text-center clearsans">Are you sure you want to disconnect?</p>
+            <p className="mt-3 text-slate-500 text-center text-xs clearsans">
               Your '{dapp.dappName}' connection and respective networks will be disconnected from the wallet.
             </p>
 

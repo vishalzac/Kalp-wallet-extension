@@ -129,7 +129,7 @@ const SecureWallet: React.FC<Props> = (props: Props) => {
                   style={{
                     background: !firstClick ? '#E6E9EF' : 'linear-gradient(to right,  #EF5F14, #E88947)',
                   }}
-                  className={`flex w-1/2 h-16 justify-center items-center rounded-full px-3 py-1.5 text-sm font-semibold leading-6 ${!firstClick ? '' : 'text-white'} shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2`}>
+                  className={`flex w-1/2 h-16 justify-center items-center rounded-full px-3 py-1.5 text-base font-bold leading-normal ${!firstClick ? '' : 'text-white'} shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2`}>
                   Continue
                 </button>
               </div>

@@ -37,6 +37,7 @@ interface Network {
   networkName: string;
   nglURL: string;
   channelName: string;
+  nglChannelName: string;
   isTestNet: boolean;
   rpcURL: string;
 }

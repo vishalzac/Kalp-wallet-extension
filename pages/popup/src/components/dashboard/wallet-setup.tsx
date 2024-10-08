@@ -18,7 +18,7 @@ const WalletSetupButtons: React.FC<WalletSetupButtonsProps> = ({ gotoCreateWalle
           style={{
             background: 'linear-gradient(to right, #EF5F14, #E88947)',
           }}
-          className="flex h-16 items-center w-5/6 justify-center rounded-full px-3 py-1.5 text-base font-bold leading-6 text-white shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">
+          className="flex h-14 items-center w-80 justify-center rounded-full px-3 py-1.5 text-base font-bold leading-6 text-white shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">
           Create a new wallet
         </button>
         <button
@@ -27,7 +27,7 @@ const WalletSetupButtons: React.FC<WalletSetupButtonsProps> = ({ gotoCreateWalle
           style={{
             background: '#E6E9EF',
           }}
-          className="flex mt-7 h-16 items-center w-5/6 justify-center rounded-full px-3 py-1.5 text-base font-bold leading-6 text-black shadow-sm">
+          className="flex mt-7 h-14 items-center w-80 justify-center rounded-full px-3 py-1.5 text-base font-bold leading-6 text-black shadow-sm">
           Import wallet
         </button>
         <p className="mt-10 text-sm text-gray-500 text-center">

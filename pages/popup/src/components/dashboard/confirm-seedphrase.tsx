@@ -21,6 +21,7 @@ interface Network {
   networkName: string;
   nglURL: string;
   channelName: string;
+  nglChannelName: string;
   isTestNet: boolean;
 }
 
@@ -73,7 +74,7 @@ const ConfirmSeedphrase: React.FC<ConfirmSeedphraseProps> = props => {
             const certificate = await registerAndEnrollUser(
               network.networkName,
               network.nglURL,
-              network.channelName,
+              network.nglChannelName,
               enrollmentID,
               createCSRKey,
             );

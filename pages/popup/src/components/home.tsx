@@ -1,31 +1,50 @@
-import { Avatar, Box, Chip, Fab } from '@mui/material';
+import { Avatar, Badge, Box, Chip, Divider, Fab, List, ListItem, SwipeableDrawer } from '@mui/material';
 import React, { useEffect, useState } from 'react';
 import { Select, Space, message } from 'antd';
 import { useNavigate } from 'react-router-dom';
 import { Card, CardContent, IconButton } from '@mui/material';
-import {
-  AccessTime,
-  CallMade,
-  ContentCopy,
-  SwapHoriz,
-  VerifiedUserOutlined,
-  Visibility,
-  VisibilityOff,
-} from '@mui/icons-material';
+const drawerBleeding = 56;
+import { Global } from '@emotion/react';
 import giniLogo from './../assets/gini.png';
+import orangeCopy from './../assets/documents/24/orangeCopy.png';
 import { connect } from 'react-redux';
 import profileImage from './../assets/profile.png';
 import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
 import { Button, Menu, MenuItem, ListItemIcon, ListItemText } from '@mui/material';
 import { setNetwork } from '@src/Action/passwordAction';
-import { CopyIcon, OrangeCopyIcon, VisibilityOffPassword, VisibilityPassword } from './assets/transactions-list';
+import {
+  CopyIcon,
+  DefaultTokenIcon,
+  DescendingIcon,
+  HistoryIcon,
+  ImportTokenIcon,
+  NotificationIcon,
+  OrangeCopyIcon,
+  ReceiveIcon,
+  SearchIcon,
+  SendIcon,
+  VisibilityOffPassword,
+  VisibilityPassword,
+} from './assets/transactions-list';
+import ReceiveToken from './receive_token';
 
 interface Network {
   networkName: string;
   rpcURL: string;
   nglURL: string;
   channelName: string;
+  nglChannelName: string;
   isTestNet: boolean;
+}
+
+interface Token {
+  enrollmentId: string;
+  networkName: string;
+  tokenName: string;
+  numOfTokens: number;
+  currencyName: string;
+  balance: number;
+  logo: string;
 }
 
 interface HomeProps {
@@ -34,6 +53,7 @@ interface HomeProps {
   isKYCed: boolean;
   enrollmentId: string;
   networks: Network[];
+  tokens: Token[];
   setNetwork: (networkName: string) => void;
 }
 
@@ -46,9 +66,22 @@ const Home: React.FC<HomeProps> = props => {
       navigate('/login');
     }
   });
+
+  const gotoImportToken = () => {
+    navigate('/import-token');
+  };
+  const gotoSearchToken = () => {
+    navigate('/search-token');
+  };
+  const [open, setOpen] = React.useState(false);
+  const toggleDrawer = (newOpen: boolean) => () => {
+    setOpen(newOpen);
+  };
+  const container = typeof window !== undefined ? () => window.document.body : undefined;
+
   const [anchorEl, setAnchorEl] = useState(null);
   const [selectedItem, setSelectedItem] = useState(props.network);
-
+  const [tokens, setTokens] = useState(props.tokens);
   const handleClick = (event: any) => {
     setAnchorEl(event.currentTarget);
   };
@@ -117,12 +150,26 @@ const Home: React.FC<HomeProps> = props => {
   const gotoKYCVerification = () => {
     navigate('/kyc-form'); // Navigate to the /about route
   };
+  const gotoNotification = () => {
+    navigate('/notifications'); // Navigate to the /about route
+  };
   const [enrollmentID, setEnrollmentID] = useState(props.enrollmentId);
   const handleChange = (value: string) => {
     console.log(`selected ${value}`);
   };
-  const [isBalanceHidden, setIsBalanceHidden] = useState(true);
+  const [isBalanceHidden, setIsBalanceHidden] = useState(false);
   const [currentBalance, setCurrentBalance] = useState(0);
+  const [isFirstDrawerOpen, setIsFirstDrawerOpen] = useState(false);
+  const [isSecondDrawerOpen, setIsSecondDrawerOpen] = useState(false);
+
+  const toggleFirstDrawer = (open: boolean) => {
+    setIsFirstDrawerOpen(open);
+  };
+
+  const openSecondDrawer = () => {
+    toggleDrawer(false); // Close the first drawer
+    setIsSecondDrawerOpen(true); // Open the second drawer
+  };
 
   useEffect(() => {
     const storedEnrollmentID = props.enrollmentId;
@@ -185,6 +232,9 @@ const Home: React.FC<HomeProps> = props => {
   const gotoSendToken = () => {
     navigate('/send-token', { state: { currentBalance } });
   };
+  const gotoReceiveToken = () => {
+    navigate('/receive-token', { state: { enrollmentID } });
+  };
   const gotoTransactions = () => {
     navigate('/transactions');
   };
@@ -200,15 +250,26 @@ const Home: React.FC<HomeProps> = props => {
           className="cursor-pointer hover:outline hover:outline-2 hover:outline-gray-500"
         />
         <div className="flex items-center">
-          {!props.isKYCed && (
+          {/* {!props.isKYCed && (
             <Chip
               label="KYC Pending"
               // onClick={gotoKYCVerification}
               size="small"
               style={{ color: '#D7A638', backgroundColor: '#D7A63833', marginRight: '10px' }}
             />
-          )}
-          <div className="flex items-center space-x-2 rounded-lg">
+          )} */}
+          <div
+            onClick={gotoNotification}
+            className="w-8 h-8 p-[5px] rounded-full justify-center items-center inline-flex hover:bg-gray-200 cursor-pointer">
+            <div className="w-6 h-6 relative flex-col justify-start items-start flex">
+              <div className="w-6 h-6 relative">
+                <NotificationIcon />
+              </div>
+              <div className="w-2.5 h-2.5 absolute right-0.5 bg-[#f44336] rounded-full border border-white"></div>
+            </div>
+          </div>
+
+          <div className="flex items-center ml-4 space-x-2 rounded-lg">
             <Button
               onClick={handleClick}
               endIcon={<KeyboardArrowDownIcon />}
@@ -320,13 +381,19 @@ const Home: React.FC<HomeProps> = props => {
         </div>
       </div>
 
-      <Card
-        sx={{ borderRadius: '16px', marginTop: '2rem', color: '#FFFFFF' }}
-        className="bg-gradient-to-tr w-full flex flex-col items-center justify-center from-black via-black to-[#EF5F14] p-2">
-        <CardContent>
+      <Box
+        sx={{
+          borderRadius: '16px',
+          marginTop: '1rem',
+          color: '#FFFFFF',
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+        }}
+        className="h-28 bg-gradient-to-tr w-full flex flex-col items-center justify-center from-black via-black to-[#EF5F14] p-2">
+        <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
           <Box
             sx={{
-              width: '14rem',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between', // Ensures icon is on the extreme right
@@ -335,10 +402,12 @@ const Home: React.FC<HomeProps> = props => {
               padding: '6px 12px',
               color: '#FFFFFF',
               position: 'relative', // Needed for positioning
+              marginBottom: '16px', // Space between Box and div (adjust as needed)
             }}
+            className="w-44 h-6 bg-white/20 items-center gap-[11px]"
             onClick={handleCopy}>
             {/* Enrollment ID */}
-            <p className="text-sm">{trimValue(enrollmentID)}</p>
+            <p className="text-xs">{trimValue(enrollmentID)}</p>
 
             {/* Copy Icon aligned to the right */}
             <IconButton
@@ -346,8 +415,8 @@ const Home: React.FC<HomeProps> = props => {
                 color: 'black',
                 background: '#E7E7E7',
                 fontSize: '1.5rem',
-                width: '2rem', // Adjusting button size
-                height: '2rem', // Adjusting button size
+                width: '1.375rem', // Adjusting button size
+                height: '1.375rem', // Adjusting button size
                 borderRadius: '50%', // Round button
                 position: 'absolute',
                 right: '0', // No gap on the right side
@@ -361,104 +430,165 @@ const Home: React.FC<HomeProps> = props => {
               <OrangeCopyIcon />
             </IconButton>
           </Box>
-        </CardContent>
-        <CardContent className="flex justify-between items-center">
-          <div className="h-11 justify-start items-center gap-1.5 inline-flex">
-            <img className="w-8 h-8 rounded-3xl backdrop-blur-[13px]" src={giniLogo} />
-            <div className="w-[159.79px] h-11">
-              <span className="text-white text-3xl font-bold font-['Clear Sans']">87,430</span>
-              <span className="text-[#afb4c0] text-[20.84px] font-normal font-['Clear Sans']">.12</span>
-            </div>
-            <div className="w-6 h-6 relative">
-              <div className="w-[18px] h-3.5 left-[3px] top-[5px] absolute"></div>
-            </div>
-          </div>
-          <p className="font-bold text-base">
-            {isBalanceHidden ? (
-              <span className="tracking-widest text-lg">**********</span>
-            ) : currentBalance !== null && currentBalance !== undefined ? (
-              <div className="flex">
-                <img className="w-8 h-8 rounded-3xl backdrop-blur-[13px]" src={giniLogo} />
-                <div>
-                  <span className="text-white text-3xl font-bold font-['Clear Sans']">
-                    {currentBalance === 0 ? '00' : currentBalance.toLocaleString()} {/* Integer part */}
-                  </span>
-                  <span className="text-[#afb4c0] text-[20.84px] font-normal font-['Clear Sans']">
-                    {`.${currentBalance === 0 ? '00000000' : currentBalance.toFixed(8).split('.')[1]}`}{' '}
-                    {/* Decimal part */}
-                  </span>
+
+          <div className="flex">
+            <p className="font-bold text-base">
+              {isBalanceHidden ? (
+                <span className="tracking-widest text-lg">**********</span>
+              ) : currentBalance !== null && currentBalance !== undefined ? (
+                <div className="h-11 justify-start items-center gap-1.5 inline-flex">
+                  <img className="w-8 h-8 rounded-3xl backdrop-blur-[13px]" src={giniLogo} alt="Gini Logo" />
+                  <div className="w-[159.79px] h-11">
+                    <span className="text-white text-3xl font-bold font-['Clear Sans']">
+                      {currentBalance === 0 ? '00' : currentBalance.toFixed(8).split('.')[0]}
+                    </span>
+                    <span className="text-[#afb4c0] text-[20.84px] font-normal font-['Clear Sans']">
+                      {`.${currentBalance === 0 ? '00' : currentBalance.toFixed(8).split('.')[1]}`}{' '}
+                    </span>
+                  </div>
                 </div>
-              </div>
-            ) : (
-              'Loading...'
-            )}
-          </p>
+              ) : (
+                'Loading...'
+              )}
+            </p>
 
-          <IconButton onClick={toggleBalanceVisibility} style={{ color: '#FFFFFF' }}>
-            {isBalanceHidden ? <VisibilityOffPassword /> : <VisibilityPassword />}
-          </IconButton>
-        </CardContent>
-      </Card>
-
-      <div className="flex w-full mt-4">
-        <div className="flex flex-col items-center w-1/3">
-          <Fab
-            onClick={gotoSendToken}
-            size="medium"
-            sx={{
-              backgroundColor: '#EF5F14',
-              '&:hover': {
-                backgroundColor: '#B44410',
-              },
-              marginBottom: '0.5rem',
-              color: 'white',
-            }}
-            aria-label="add">
-            <CallMade />
-          </Fab>
-          <p>Send</p>
-        </div>
-        <div className="relative flex flex-col items-center w-1/3">
-          <div className="relative">
-            <Fab
-              size="medium"
-              sx={{
-                backgroundColor: '#EF5F14',
-                '&:hover': {
-                  backgroundColor: '#B44410',
-                },
-                marginBottom: '0.5rem',
-                color: 'white',
-              }}
-              aria-label="add">
-              <SwapHoriz />
-            </Fab>
-            {/* "Soon" Chip */}
-            <span className="absolute top-0 right-0 translate-x-1/2 -translate-y-1/2 px-2 py-0.5 text-xs font-bold text-black bg-[#f9ff8e] rounded-full">
-              Soon
-            </span>
+            <IconButton onClick={toggleBalanceVisibility} style={{ color: '#FFFFFF' }}>
+              {isBalanceHidden ? <VisibilityOffPassword /> : <VisibilityPassword />}
+            </IconButton>
           </div>
-          <p>Bridge</p>
+        </Box>
+      </Box>
+
+      <div className="w-full h-10 justify-between items-center inline-flex mt-6">
+        <div
+          onClick={gotoImportToken}
+          className="px-3.5 py-2.5 bg-white rounded-lg border border-[#e7e7e7] justify-start items-center gap-2.5 flex hover:bg-gray-100 cursor-pointer">
+          <div className="w-4 h-4 relative">
+            <ImportTokenIcon />
+          </div>
+          <div className="text-slate-800 text-xs font-normal font-['Clear Sans'] capitalize leading-[18px]">
+            Import Token
+          </div>
         </div>
 
-        <div className="flex flex-col items-center w-1/3">
-          <Fab
+        <div className="justify-start items-center gap-2.5 flex">
+          <IconButton
             onClick={gotoTransactions}
-            size="medium"
-            sx={{
-              backgroundColor: '#EF5F14',
-              '&:hover': {
-                backgroundColor: '#B44410',
-              },
-              marginBottom: '0.5rem',
-              color: 'white',
-            }}
-            aria-label="add">
-            <AccessTime />
-          </Fab>
-          <p>Transactions</p>
+            style={{
+              color: 'black',
+              background: '#E7E7E7',
+              fontSize: '1.5rem', // Increase the font size for the icons
+              width: '2.5rem', // Adjust the button size
+              height: '2.5rem', // Adjust the button size
+            }}>
+            <HistoryIcon />
+          </IconButton>
+          <IconButton
+            onClick={gotoSearchToken}
+            style={{
+              color: 'black',
+              background: '#E7E7E7',
+              fontSize: '1.5rem', // Increase the font size for the icons
+              width: '2.5rem', // Adjust the button size
+              height: '2.5rem', // Adjust the button size
+            }}>
+            <SearchIcon />
+          </IconButton>
+          <IconButton
+            // onClick={toggleDrawer(true)}
+            style={{
+              color: 'black',
+              background: '#E7E7E7',
+              fontSize: '1.5rem', // Increase the font size for the icons
+              width: '2.5rem', // Adjust the button size
+              height: '2.5rem', // Adjust the button size
+            }}>
+            <DescendingIcon />
+          </IconButton>
         </div>
       </div>
+
+      <Box className="p-4 w-full mt-4">
+        {tokens.map(token => (
+          <Box
+            onClick={toggleDrawer(true)}
+            // onClick={() => gotoTransactionResult(status, title, '', transactionId)}
+            className="flex py-4 border-b border-gray-200 cursor-pointer Clearsans hover:bg-gray-100 transition-colors duration-200">
+            {/* Token Logo */}
+            {token.tokenName === 'Gini' ? (
+              // Show Gini logo if token is Gini
+              <img src={giniLogo} alt={token.tokenName} className="w-8 h-8" />
+            ) : token.logo ? (
+              // Show token logo if it's not an empty string
+              <img src={token.logo} alt={token.tokenName} className="w-8 h-8" />
+            ) : (
+              // Show DefaultIcon if no logo is provided
+              <div className="w-8 h-8">
+                <DefaultTokenIcon className="w-8 h-8" />
+              </div>
+            )}
+            {/* Token Name */}
+            <Box className="flex-1 flex items-center pl-2.5">
+              <p className="text-black text-sm font-normal">{token.tokenName}</p>
+            </Box>
+
+            {/* Token Amount */}
+            <p className="text-slate-800 text-sm font-normal flex items-center">
+              {token.numOfTokens.toFixed(4)} {token.currencyName}
+            </p>
+          </Box>
+        ))}
+      </Box>
+      <SwipeableDrawer
+        container={container}
+        anchor="bottom"
+        open={open}
+        onClose={toggleDrawer(false)}
+        onOpen={toggleDrawer(true)}
+        swipeAreaWidth={drawerBleeding}
+        disableSwipeToOpen={false}
+        sx={{ padding: 0 }}
+        ModalProps={{
+          keepMounted: true,
+        }}>
+        <Box className="w-full">
+          {/* Grey Bar */}
+          <Box className="w-12 h-1.5 bg-[#afb4c0] rounded-[100px] mx-auto my-3"></Box>
+
+          {/* Send Button */}
+          <Box
+            onClick={gotoSendToken}
+            className="flex items-center cursor-pointer Clearsans hover:bg-gray-100 transition-colors duration-200 gap-[8.88px] justify-start p-6 w-full">
+            <SendIcon />
+            <p className="text-slate-800 text-lg font-semibold leading-[25.20px]">Send</p>
+          </Box>
+
+          {/* Full-width Divider */}
+          <Box className="border-t border-gray-300 w-full" />
+
+          {/* Receive Button */}
+          <Box
+            onClick={openSecondDrawer}
+            className="flex items-center cursor-pointer Clearsans hover:bg-gray-100 transition-colors duration-200 gap-[8.88px] justify-start p-6 w-full">
+            <ReceiveIcon />
+            <p className="text-slate-800 text-lg font-semibold leading-[25.20px]">Receive</p>
+          </Box>
+        </Box>
+      </SwipeableDrawer>
+      <SwipeableDrawer
+        container={container}
+        swipeAreaWidth={drawerBleeding}
+        disableSwipeToOpen={false}
+        sx={{ padding: 0 }}
+        ModalProps={{
+          keepMounted: true,
+        }}
+        anchor="bottom"
+        open={isSecondDrawerOpen}
+        onClose={() => setIsSecondDrawerOpen(false)}
+        onOpen={() => setIsSecondDrawerOpen(true)}>
+        <ReceiveToken />
+      </SwipeableDrawer>
     </div>
   );
 };
@@ -477,6 +607,7 @@ const mapStateToProps = (state: any) => {
     networks: state.passwordReducer.networks,
     certsAndKeys: state.passwordReducer.certsAndKeys,
     createCSRKey: state.passwordReducer.createCSRKey,
+    tokens: state.passwordReducer.tokens,
   };
 };
 

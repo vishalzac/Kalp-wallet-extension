@@ -118,7 +118,7 @@ const ConfirmationScreen: React.FC = () => {
 
   return (
     <>
-      <div className="clearsans flex flex-col" style={{ padding: '16px', width: '22.5rem', height: '37rem' }}>
+      <div className="clearsans flex flex-col" style={{ padding: '24px 20px', width: '22.5rem', height: '37rem' }}>
         {fromExtension && (
           <Box className="flex items-center mb-4">
             <Button onClick={handleBackClick} sx={{ minWidth: 'auto', padding: 0, marginRight: '1rem' }}>
@@ -199,7 +199,7 @@ const ConfirmationScreen: React.FC = () => {
           </Card>
         </div>
       </div>
-      <div className="bg-white w-full px-4 mt-6 flex flex-col items-center absolute bottom-4">
+      <div className="bg-white w-full px-4 mt-6 flex flex-col items-center absolute bottom-2">
         <div className="flex mt-4 w-full">
           <button
             onClick={gotoDashBoard}

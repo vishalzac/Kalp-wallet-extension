@@ -247,7 +247,7 @@ const CreatePassword: React.FC<CreatePasswordProps> = props => {
                       onClick={handleClickShowPassword}
                       edge="end"
                       sx={{ color: 'black' }}>
-                      {showPassword ? <VisibilityOffPassword /> : <VisibilityPassword />}
+                      {showPassword ? <VisibilityPassword /> : <VisibilityOffPassword />}
                     </IconButton>
                   </InputAdornment>
                 }
@@ -313,7 +313,7 @@ const CreatePassword: React.FC<CreatePasswordProps> = props => {
                       onClick={handleClickShowConfirmPassword}
                       edge="end"
                       sx={{ color: 'black' }}>
-                      {showConfirmPassword ? <VisibilityOffPassword /> : <VisibilityPassword />}
+                      {showConfirmPassword ? <VisibilityPassword /> : <VisibilityOffPassword />}
                     </IconButton>
                   </InputAdornment>
                 }
@@ -337,34 +337,34 @@ const CreatePassword: React.FC<CreatePasswordProps> = props => {
                   bottom: '6rem',
                   right: '2rem',
                 }}>
-                <p className="text-white">Password should contain:</p>
+                <p className="text-white text-xs font-bold">Password should contain:</p>
                 <List dense>
                   <ListItem style={{ color: passwordCriteria.length ? '#0CAB7C' : '#F44336' }}>
-                    <p className="flex w-full justify-between">
+                    <p className="flex w-full font-medium justify-between">
                       8 - 20 characters
                       {passwordCriteria.length && <CheckIcon />}
                     </p>
                   </ListItem>
                   <ListItem style={{ color: passwordCriteria.digit ? '#0CAB7C' : '#F44336' }}>
-                    <p className="flex w-full justify-between">
+                    <p className="flex w-full font-medium justify-between">
                       1 digit
                       {passwordCriteria.digit && <CheckIcon />}
                     </p>
                   </ListItem>
                   <ListItem style={{ color: passwordCriteria.upperCase ? '#0CAB7C' : '#F44336' }}>
-                    <p className="flex w-full justify-between">
+                    <p className="flex w-full font-medium justify-between">
                       1 upper case alphabet
                       {passwordCriteria.upperCase && <CheckIcon />}
                     </p>
                   </ListItem>
                   <ListItem style={{ color: passwordCriteria.lowerCase ? '#0CAB7C' : '#F44336' }}>
-                    <p className="flex w-full justify-between">
+                    <p className="flex w-full font-medium justify-between">
                       1 lower case alphabet
                       {passwordCriteria.lowerCase && <CheckIcon />}
                     </p>
                   </ListItem>
                   <ListItem style={{ color: passwordCriteria.specialChar ? '#0CAB7C' : '#F44336' }}>
-                    <p className="flex w-full justify-between">
+                    <p className="flex w-full font-medium justify-between">
                       1 special character (@#$%^&*(),.?":{}|)
                       {passwordCriteria.specialChar && <CheckIcon />}
                     </p>
@@ -402,7 +402,7 @@ const CreatePassword: React.FC<CreatePasswordProps> = props => {
               style={{
                 background: 'linear-gradient(to right, #EF5F14, #E88947)',
               }}
-              className="flex h-12 items-center w-full justify-center rounded-full px-3 py-1.5 text-sm font-semibold leading-6 text-white shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">
+              className="h-14 py-4 bg-gradient-to-r from-[#ef5f14] to-[#e88947] gap-2.5 inline-flex items-center w-full justify-center rounded-full px-3 leading-6 text-white shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 text-center text-base font-bold font-['Clear Sans'] leading-normal">
               Create Password
             </button>
           </div>

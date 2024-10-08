@@ -36,6 +36,7 @@ interface ImportWalletProps {
     networkName: string;
     nglURL: string;
     channelName: string;
+    nglChannelName: string;
   }>;
   network: string;
 }
@@ -232,7 +233,7 @@ const ImportWallet: React.FC<ImportWalletProps> = props => {
           const certificate = await enrollCsr(
             network.networkName,
             network.nglURL,
-            network.channelName,
+            network.nglChannelName,
             enrollmentID,
             userSecret,
             createCSRKey,

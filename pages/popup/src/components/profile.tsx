@@ -25,6 +25,7 @@ import { useNavigate } from 'react-router-dom';
 import { connect } from 'react-redux';
 import { setIsLoggedIn } from '@src/Action/passwordAction';
 import ArrowBackIosIcon from '@mui/icons-material/ArrowBackIos';
+import { AddressBook, LogoutIcon, ProfileIcon } from './assets/transactions-list';
 
 interface Props {
   setIsLoggedIn: (status: boolean) => void;
@@ -35,6 +36,14 @@ const ProfileSidebar: React.FC<Props> = props => {
 
   const gotoSettings = () => {
     navigate('/Settings');
+  };
+
+  const gotoAddressBook = () => {
+    navigate('/address-book');
+  };
+
+  const gotoUserProfile = () => {
+    navigate('/user-profile');
   };
 
   const logout = () => {
@@ -50,131 +59,135 @@ const ProfileSidebar: React.FC<Props> = props => {
   return (
     <div
       className="flex flex-col items-center p-6 w-full bg-white"
-      style={{ padding: '16px', width: '22.5rem', height: '37rem' }}>
+      style={{ padding: '24px 20px', width: '22.5rem', height: '37rem' }}>
       {/* User Info */}
-      <div className="flex items-center w-full mb-4">
+      <div className="flex items-center w-full cursor-pointer">
         <IconButton onClick={handleBackClick}>
           <ArrowBackIosIcon style={{ fontSize: '1rem', color: 'black' }} />
         </IconButton>
-        <p className="clearsans text-base font-bold flex justify-center">Back</p>
+        <p className="Clearsans text-base font-bold flex justify-center">Back</p>
       </div>
-      <div className="flex w-full">
-        <Avatar
-          src={profileImage} // Replace with actual image path or use a placeholder image
-          alt="Profile Picture"
-          style={{ marginBottom: '1rem', width: '5rem', height: '5rem' }}
-        />
-        <div className="py-6 px-3">
-          <p className="text-xl font-semibold">
-            Hello,{' '}
-            <span role="img" aria-label="wave">
-              👋
-            </span>
-          </p>
-        </div>
-      </div>
-
-      {/* Divider */}
-      <Divider variant="middle" className="w-full my-4" />
 
       {/* Menu */}
       <List component="nav" className="w-full">
         <ListItem
+          onClick={gotoUserProfile}
           style={{
-            margin: '1rem',
+            marginTop: '1rem',
+            marginBottom: '1rem',
+            padding: '1rem',
             cursor: 'pointer',
             transition: '#d2d1d1 0.3s ease',
             borderRadius: '8px', // Add rounded corners
-            width: '90%',
+            width: '100%',
           }}
           onMouseEnter={e => (e.currentTarget.style.backgroundColor = '#d2d1d1')}
           onMouseLeave={e => (e.currentTarget.style.backgroundColor = 'transparent')}>
-          <ListItemIcon>
-            <AccountCircleOutlined style={{ color: 'black' }} />
+          <ListItemIcon style={{ display: 'flex', justifyContent: 'center' }}>
+            <ProfileIcon />
           </ListItemIcon>
           <ListItemText
             primaryTypographyProps={{
               style: {
-                fontFamily:
-                  'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace',
+                fontFamily: 'Clearsans',
               },
             }}
             primary="Profile"
           />
         </ListItem>
-
         <ListItem
           onClick={gotoSettings}
           style={{
-            margin: '1rem',
+            marginTop: '1rem',
+            marginBottom: '1rem',
+            padding: '1rem',
             cursor: 'pointer',
             transition: '#d2d1d1 0.3s ease',
             borderRadius: '8px', // Add rounded corners
-            width: '90%',
+            width: '100%',
           }}
           onMouseEnter={e => (e.currentTarget.style.backgroundColor = '#d2d1d1')}
           onMouseLeave={e => (e.currentTarget.style.backgroundColor = 'transparent')}>
-          <ListItemIcon>
+          <ListItemIcon style={{ display: 'flex', justifyContent: 'center' }}>
             <SettingsOutlined style={{ color: 'black' }} />
           </ListItemIcon>
           <ListItemText
             primaryTypographyProps={{
               style: {
-                fontFamily:
-                  'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace',
+                fontFamily: 'Clearsans',
               },
             }}
             primary="Settings"
           />
         </ListItem>
-
         <ListItem
+          onClick={gotoAddressBook}
           style={{
-            margin: '1rem',
+            marginTop: '1rem',
+            marginBottom: '1rem',
+            padding: '1rem',
             cursor: 'pointer',
             transition: '#d2d1d1 0.3s ease',
             borderRadius: '8px', // Add rounded corners
-            width: '90%',
+            width: '100%',
           }}
           onMouseEnter={e => (e.currentTarget.style.backgroundColor = '#d2d1d1')}
           onMouseLeave={e => (e.currentTarget.style.backgroundColor = 'transparent')}>
-          <ListItemIcon>
+          <ListItemIcon style={{ display: 'flex', justifyContent: 'center' }}>
+            <AddressBook />
+          </ListItemIcon>
+          <ListItemText
+            primaryTypographyProps={{
+              style: {
+                fontFamily: 'Clearsans',
+              },
+            }}
+            primary="Address Book"
+          />
+        </ListItem>
+        <ListItem
+          style={{
+            marginTop: '1rem',
+            marginBottom: '1rem',
+            padding: '1rem',
+            cursor: 'pointer',
+            transition: '#d2d1d1 0.3s ease',
+            borderRadius: '8px', // Add rounded corners
+            width: '100%',
+          }}
+          onMouseEnter={e => (e.currentTarget.style.backgroundColor = '#d2d1d1')}
+          onMouseLeave={e => (e.currentTarget.style.backgroundColor = 'transparent')}>
+          <ListItemIcon style={{ display: 'flex', justifyContent: 'center' }}>
             <HelpOutlineOutlined style={{ color: 'black' }} />
           </ListItemIcon>
           <ListItemText
             primaryTypographyProps={{
               style: {
-                fontFamily:
-                  'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace',
+                fontFamily: 'Clearsans',
               },
             }}
             primary="Help & Support"
           />
         </ListItem>
-      </List>
-
-      {/* Another Divider */}
-      <Divider variant="middle" className="w-full my-4" />
-      <List component="nav" className="w-full">
         <ListItem
-          onClick={logout}
           style={{
-            margin: '1rem',
+            marginTop: '1rem',
+            marginBottom: '1rem',
+            padding: '1rem',
             cursor: 'pointer',
             transition: '#d2d1d1 0.3s ease',
             borderRadius: '8px', // Add rounded corners
-            width: '90%',
+            width: '100%',
           }}
           onMouseEnter={e => (e.currentTarget.style.backgroundColor = '#d2d1d1')}
           onMouseLeave={e => (e.currentTarget.style.backgroundColor = 'transparent')}>
-          <ListItemIcon>
-            <LogoutOutlined style={{ color: 'black' }} />
+          <ListItemIcon style={{ display: 'flex', justifyContent: 'center' }}>
+            <LogoutIcon />
           </ListItemIcon>
           <ListItemText
             primaryTypographyProps={{
               style: {
-                fontFamily:
-                  'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace',
+                fontFamily: 'Clearsans',
               },
             }}
             primary="Log out"

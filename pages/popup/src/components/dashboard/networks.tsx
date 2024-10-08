@@ -17,6 +17,7 @@ const AddNetworkForm = (props: any) => {
     rpcURL: '',
     nglURL: '',
     channelName: '',
+    nglChannelName: '',
   };
   const [openModal, setOpenModal] = useState(false);
   const [success, setSuccess] = useState(false);
@@ -50,7 +51,7 @@ const AddNetworkForm = (props: any) => {
         const certificate = await registerAndEnrollUser(
           selectedNetwork.networkName,
           selectedNetwork.nglURL,
-          selectedNetwork.channelName,
+          selectedNetwork.nglChannelName,
           props.enrollmentId,
           props.createCSRKey,
         );
@@ -60,9 +61,11 @@ const AddNetworkForm = (props: any) => {
 
         props.addNetwork(
           selectedNetwork.networkName,
+          selectedNetwork.network,
           selectedNetwork.rpcURL,
           selectedNetwork.nglURL,
           selectedNetwork.channelName,
+          selectedNetwork.nglChannelName,
           false,
         );
       } else {
@@ -89,7 +92,7 @@ const AddNetworkForm = (props: any) => {
   };
 
   const handleAddNetworkClick = () => {
-    setSelectedNetwork({ networkName: '', rpcURL: '', nglURL: '', channelName: '' });
+    setSelectedNetwork({ networkName: '', rpcURL: '', nglURL: '', channelName: '', nglChannelName: '' });
     setIsAddingNewNetwork(true);
     setError(null);
   };
@@ -251,6 +254,19 @@ const AddNetworkForm = (props: any) => {
                         />
                       </div>
                     </div>
+                    <div className="sm:col-span-3">
+                      <label className="block text-sm font-medium leading-6 text-black">Channel Name</label>
+                      <div className="mt-2">
+                        <input
+                          type="text"
+                          name="channel-name"
+                          id="channel-name"
+                          value={selectedNetwork.nglChannelName}
+                          onChange={e => handleFieldChange('nglChannelName', e.target.value)}
+                          className="block w-full p-4 rounded-md border-0 py-1.5 text-black shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset sm:text-sm sm:leading-6"
+                        />
+                      </div>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -331,8 +347,15 @@ const mapStateToProps = (state: any) => ({
   certsAndKeys: state.passwordReducer.certsAndKeys,
 });
 const mapDispatchToProps = (dispatch: any) => ({
-  addNetwork: (networkName: string, rpcURL: string, nglURL: string, channelName: string, isTestNet: boolean) =>
-    dispatch(addNetwork(networkName, rpcURL, nglURL, channelName, isTestNet)),
+  addNetwork: (
+    networkName: string,
+    network: string,
+    rpcURL: string,
+    nglURL: string,
+    channelName: string,
+    nglChannelName: string,
+    isTestNet: boolean,
+  ) => dispatch(addNetwork(networkName, network, rpcURL, nglURL, channelName, nglChannelName, isTestNet)),
   updateNetworkField: (networkName: string, field: string, value: string) =>
     dispatch(updateNetworkField(networkName, field, value)),
   setCertsAndAddress: (

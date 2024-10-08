@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   List,
   ListItem,
@@ -10,23 +10,30 @@ import {
   InputLabel,
   Select,
   MenuItem,
+  SwipeableDrawer,
+  Box,
+  OutlinedInput,
+  InputAdornment,
 } from '@mui/material';
 import ArrowForwardIosIcon from '@mui/icons-material/ArrowForwardIos';
 import DeleteIcon from '@mui/icons-material/Delete';
 import ArrowBackIosIcon from '@mui/icons-material/ArrowBackIos';
 import { DeleteOutlineOutlined } from '@mui/icons-material';
 import { useNavigate } from 'react-router-dom';
-import { useDispatch } from 'react-redux';
+import { connect, useDispatch } from 'react-redux';
 import { resetAppState } from '@src/Action/passwordAction';
+import { Global } from '@emotion/react';
+import { VisibilityOffPassword, VisibilityPassword } from './assets/transactions-list';
+const drawerBleeding = 56;
 
-const Settings = () => {
+interface SettingsProps {
+  window?: () => Window;
+  password: string;
+}
+
+const Settings: React.FC<SettingsProps> = props => {
   const navigate = useNavigate(); // Initialize useNavigate for navigation
   const dispatch = useDispatch();
-
-  const handleBackClick = () => {
-    navigate('/ProfileSidebar'); // Navigate back to the previous page
-  };
-
   const removeWallet = () => {
     dispatch(resetAppState());
     localStorage.clear();
@@ -39,9 +46,128 @@ const Settings = () => {
       }
     });
   };
+  const handleBackClick = () => {
+    navigate('/ProfileSidebar'); // Navigate back to the previous page
+  };
+  const NewComponent = () => {
+    const [showCurrentPassword, setShowCurrentPassword] = useState(false);
+    const [currentPassword, setCurrentPassword] = useState('');
+    const [anchorEl, setAnchorEl] = useState(null);
+
+    const handleBlur = () => {
+      setAnchorEl(null);
+    };
+    const handleCurrentPasswordChange = (event: any) => {
+      const newPassword = event.target.value;
+      setCurrentPassword(newPassword);
+    };
+    const handleClickShowCurrentPassword = () => setShowCurrentPassword(!showCurrentPassword);
+
+    return (
+      <div className="p-4 text-center">
+        <h2 className="text-slate-800 text-lg font-bold Clearsans">Enter password to remove wallet</h2>
+        <FormControl sx={{ m: 1, width: '95%' }} variant="outlined">
+          <InputLabel
+            htmlFor="outlined-adornment-password"
+            sx={{
+              fontSize: '14px',
+              fontWeight: 'bold',
+              fontFamily: 'ClearSans',
+              color: '#AFB4C0',
+              '&.Mui-focused': {
+                color: '#AFB4C0',
+                fontWeight: 'normal', // Prevent the blue color on focus
+              },
+            }}>
+            Enter Password
+          </InputLabel>
+          <OutlinedInput
+            label="Enter Password"
+            fullWidth
+            value={currentPassword}
+            onBlur={handleBlur}
+            onChange={handleCurrentPasswordChange}
+            id="outlined-adornment-password"
+            type={showCurrentPassword ? 'text' : 'password'}
+            sx={{
+              fontSize: '14px',
+              fontFamily: 'ClearSans',
+              borderRadius: '8px',
+              '& .MuiFormControl-root': {
+                margin: '10px 0',
+              },
+              '&.MuiOutlinedInput-root': {
+                '& fieldset': {
+                  borderColor: '#e7e7e7', // Default border color
+                  borderWidth: '1px', // Ensure border width stays consistent
+                },
+                '&:hover fieldset': {
+                  borderColor: '#e7e7e7', // Border color on hover
+                },
+                '&.Mui-focused fieldset': {
+                  borderColor: '#e7e7e7', // Custom focus border color (no blue)
+                  borderWidth: '1px', // Prevent width change on focus
+                },
+              },
+            }}
+            endAdornment={
+              <InputAdornment position="end">
+                <IconButton
+                  aria-label="toggle password visibility"
+                  onClick={handleClickShowCurrentPassword}
+                  edge="end"
+                  sx={{ color: 'black' }}>
+                  {showCurrentPassword ? <VisibilityPassword /> : <VisibilityOffPassword />}
+                </IconButton>
+              </InputAdornment>
+            }
+          />
+        </FormControl>
+        <div className="bg-white w-full flex flex-col items-center bottom-2">
+          <div className="p-4 w-full">
+            <div className="flex mt-4 w-full">
+              <button
+                onClick={toggleDrawer(false)}
+                type="submit"
+                className="flex w-full items-center h-14 mr-2 justify-center rounded-full px-3 py-1.5 text-slate-800 text-base font-bold Clearsans leading-normal shadow-sm ring-1 ring-gray-900/10">
+                Cancel
+              </button>
+              <button
+                onClick={removeWallet}
+                // onClick={() => disconnectDapp(dapp.dappName)}
+                type="submit"
+                style={{
+                  background: 'linear-gradient(to right, #EF5F14, #E88947)',
+                }}
+                className="flex w-full items-center h-14 justify-center rounded-full px-3 py-1.5 text-white text-base font-bold Clearsans leading-normal shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">
+                Remove
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  };
+  const [showNewComponent, setShowNewComponent] = useState(false);
+
+  const handleContinue = () => {
+    setShowNewComponent(true);
+  };
+  const { window } = props;
+  const [open, setOpen] = React.useState(false);
+  const toggleDrawer = (newOpen: boolean) => () => {
+    console.log('hello boys', newOpen);
+
+    setOpen(newOpen);
+  };
+  const container = window !== undefined ? () => window().document.body : undefined;
 
   const gotoViewSeedPhrase = () => {
     navigate('/view-seedphrase');
+  };
+
+  const gotoChangePassword = () => {
+    navigate('/change-password');
   };
 
   const gotoConnectedDapps = () => {
@@ -55,7 +181,7 @@ const Settings = () => {
     });
   };
   return (
-    <div className="flex flex-col items-start p-4" style={{ padding: '16px', width: '22.5rem', height: '37rem' }}>
+    <div className="flex flex-col items-start p-4" style={{ padding: '24px 15px', width: '22.5rem', height: '37rem' }}>
       {/* Back Arrow and Title */}
       <div className="flex items-center w-full mb-4">
         <IconButton onClick={handleBackClick}>
@@ -65,18 +191,41 @@ const Settings = () => {
       </div>
       {/* Security & Privacy Section */}
       <div className="w-full mt-2">
-        <p className="text-gray-600 text-sm font-semibold mb-2">Security & Privacy</p>
-
         <List component="nav">
           {/* <ListItem style={{ margin: '1em', cursor: 'pointer' }}>
-            <ListItemText primary="Change Password" primaryTypographyProps={{ style: { fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace', fontSize: '0.875rem' } }} />
-            <ListItemIcon style={{ justifyContent: 'center' }}>
+            <ListItemText primary="Change Password" primaryTypographyProps={{ style: { fontFamily: 'Clearsans', fontSize: '1rem' } }} />
+            <ListItemIcon style={{ justifyContent: 'end' }}>
               <ArrowForwardIosIcon style={{ fontSize: '1rem', color: 'black' }} />
             </ListItemIcon>
           </ListItem>
 
           <Divider /> */}
+          <ListItem
+            onClick={gotoChangePassword}
+            style={{
+              margin: '1rem',
+              cursor: 'pointer',
+              transition: '#d2d1d1 0.3s ease',
+              borderRadius: '8px', // Add rounded corners
+              width: '90%',
+            }}
+            onMouseEnter={e => (e.currentTarget.style.backgroundColor = '#d2d1d1')}
+            onMouseLeave={e => (e.currentTarget.style.backgroundColor = 'transparent')}>
+            <ListItemText
+              primary="Change Password"
+              primaryTypographyProps={{
+                style: {
+                  fontFamily: 'Clearsans',
+                  fontSize: '1rem',
+                },
+              }}
+            />
+            <ListItemIcon style={{ justifyContent: 'end' }}>
+              <ArrowForwardIosIcon style={{ fontSize: '1rem', color: 'black' }} />
+            </ListItemIcon>
+          </ListItem>
 
+          <Divider />
           <ListItem
             onClick={gotoViewSeedPhrase}
             style={{
@@ -92,13 +241,12 @@ const Settings = () => {
               primary="View Seed Phrase"
               primaryTypographyProps={{
                 style: {
-                  fontFamily:
-                    'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace',
-                  fontSize: '0.875rem',
+                  fontFamily: 'Clearsans',
+                  fontSize: '1rem',
                 },
               }}
             />
-            <ListItemIcon style={{ justifyContent: 'center' }}>
+            <ListItemIcon style={{ justifyContent: 'end' }}>
               <ArrowForwardIosIcon style={{ fontSize: '1rem', color: 'black' }} />
             </ListItemIcon>
           </ListItem>
@@ -120,13 +268,12 @@ const Settings = () => {
               primary="Connected DApps"
               primaryTypographyProps={{
                 style: {
-                  fontFamily:
-                    'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace',
-                  fontSize: '0.875rem',
+                  fontFamily: 'Clearsans',
+                  fontSize: '1rem',
                 },
               }}
             />
-            <ListItemIcon style={{ justifyContent: 'center' }}>
+            <ListItemIcon style={{ justifyContent: 'end' }}>
               <ArrowForwardIosIcon style={{ fontSize: '1rem', color: 'black' }} />
             </ListItemIcon>
           </ListItem>
@@ -147,74 +294,128 @@ const Settings = () => {
               primary="Networks"
               primaryTypographyProps={{
                 style: {
-                  fontFamily:
-                    'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace',
-                  fontSize: '0.875rem',
+                  fontFamily: 'Clearsans',
+                  fontSize: '1rem',
                 },
               }}
             />
-            <ListItemIcon style={{ justifyContent: 'center' }}>
+            <ListItemIcon style={{ justifyContent: 'end' }}>
               <ArrowForwardIosIcon style={{ fontSize: '1rem', color: 'black' }} />
             </ListItemIcon>
           </ListItem>
-
-          {/* Auto Lock Section */}
-          {/* <ListItem>
+          <Divider />
+          <ListItem
+            onClick={toggleDrawer(true)}
+            style={{
+              margin: '1rem',
+              cursor: 'pointer',
+              transition: '#d2d1d1 0.3s ease',
+              borderRadius: '8px', // Add rounded corners
+              width: '90%',
+            }}
+            onMouseEnter={e => (e.currentTarget.style.backgroundColor = '#d2d1d1')}
+            onMouseLeave={e => (e.currentTarget.style.backgroundColor = 'transparent')}>
             <ListItemText
-              primary="Auto Lock"
-              secondary="Choose wallet lock time : 5min"
-              primaryTypographyProps={{ style: { fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace', fontSize: '0.875rem' } }}
-              secondaryTypographyProps={{ style: { fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace', fontSize: '0.7rem', wordSpacing: '-3px', color: 'grey' } }}
+              primary="Remove Wallet"
+              secondary="This will permanently remove the wallet"
+              primaryTypographyProps={{
+                style: {
+                  fontFamily: 'Clearsans',
+                  fontSize: '1rem',
+                  color: 'red',
+                },
+              }}
+              secondaryTypographyProps={{
+                style: {
+                  fontFamily: 'Clearsans',
+                  fontSize: '0.7rem',
+                  lineHeight: '1.5rem',
+                  color: 'grey',
+                },
+              }}
             />
-            <FormControl variant="outlined" className="min-w-[100px]">
-              <InputLabel className="clearsans">5 Min</InputLabel>
-              <Select
-                label="5 Min"
-                defaultValue="5 Min"
-              >
-                <MenuItem value="1 Min">1 Min</MenuItem>
-                <MenuItem value="5 Min">5 Min</MenuItem>
-                <MenuItem value="10 Min">10 Min</MenuItem>
-                <MenuItem value="15 Min">15 Min</MenuItem>
-              </Select>
-            </FormControl>
-          </ListItem> */}
+            <ListItemIcon style={{ justifyContent: 'end' }}>
+              <DeleteOutlineOutlined style={{ fontSize: '1.5rem', color: 'red' }} />
+            </ListItemIcon>
+          </ListItem>
         </List>
       </div>
 
-      <Divider className="w-full mt-4" />
+      <Global
+        styles={{
+          '.MuiDrawer-root > .MuiPaper-root': {
+            padding: '1.5em',
+            overflow: 'visible',
+            borderTopLeftRadius: 15,
+            borderTopRightRadius: 15,
+          },
+        }}
+      />
+      <SwipeableDrawer
+        container={container}
+        anchor="bottom"
+        open={open}
+        onClose={toggleDrawer(false)}
+        onOpen={toggleDrawer(true)}
+        swipeAreaWidth={drawerBleeding}
+        disableSwipeToOpen={false}
+        ModalProps={{
+          keepMounted: true,
+        }}>
+        <Box className="w-12 h-1.5 bg-[#afb4c0] rounded-[100px] mx-auto mb-3"></Box>
 
-      {/* Remove Wallet Section */}
-      <div className="w-full mt-4">
-        <ListItem onClick={removeWallet} style={{ cursor: 'pointer' }}>
-          <ListItemText
-            primary="Remove Wallet"
-            secondary="This will permanently remove the wallet"
-            primaryTypographyProps={{
-              style: {
-                fontFamily:
-                  'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace',
-                fontSize: '0.875rem',
-                color: 'red',
-              },
-            }}
-            secondaryTypographyProps={{
-              style: {
-                fontFamily:
-                  'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace',
-                fontSize: '0.7rem',
-                wordSpacing: '-3px',
-                color: 'grey',
-              },
-            }}
-          />
-          <ListItemIcon style={{ justifyContent: 'center' }}>
-            <DeleteOutlineOutlined style={{ fontSize: '1.5rem', color: 'red' }} />
-          </ListItemIcon>
-        </ListItem>
-      </div>
+        {!showNewComponent ? (
+          <>
+            <p className="mt-3 text-center text-slate-800 text-lg font-bold Clearsans">
+              Are you sure you want to permanently remove your wallet
+            </p>
+            <p className="mt-3 text-center text-[#767e93] text-sm font-normal Clearsans">
+              This will permanently remove the wallet and data cannot be recovered.
+            </p>
+
+            <div className="bg-white w-full flex flex-col items-center bottom-2">
+              <div className="p-4 w-full">
+                <div className="flex mt-4 w-full">
+                  <button
+                    onClick={toggleDrawer(false)}
+                    type="submit"
+                    className="flex w-full items-center h-14 mr-2 justify-center rounded-full px-3 py-1.5 text-slate-800 text-base font-bold Clearsans leading-normal shadow-sm ring-1 ring-gray-900/10">
+                    Cancel
+                  </button>
+                  <button
+                    onClick={handleContinue}
+                    // onClick={() => disconnectDapp(dapp.dappName)}
+                    type="submit"
+                    style={{
+                      background: 'linear-gradient(to right, #EF5F14, #E88947)',
+                    }}
+                    className="flex w-full items-center h-14 justify-center rounded-full px-3 py-1.5 text-white text-base font-bold Clearsans leading-normal shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">
+                    Continue
+                  </button>
+                </div>
+              </div>
+            </div>
+          </>
+        ) : (
+          <NewComponent />
+        )}
+      </SwipeableDrawer>
     </div>
   );
 };
 
-export default Settings;
+const mapStateToProps = (state: any) => {
+  return {
+    password: state.passwordReducer.password,
+    page: state.passwordReducer.page,
+    seedPhrase: state.passwordReducer.seedPhrase,
+    isLoggedIn: state.passwordReducer.isLoggedIn,
+    isSignedUp: state.passwordReducer.isSignedUp,
+    isKYCed: state.passwordReducer.isKYCed,
+    enrollmentId: state.passwordReducer.enrollmentId,
+    network: state.passwordReducer.network,
+    connectedDapps: state.passwordReducer.connectedDapps, // connectedDapps added to props
+  };
+};
+
+export default connect(mapStateToProps, null)(Settings);

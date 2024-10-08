@@ -33,6 +33,16 @@ import Home from './components/home';
 import ConnectedDapps from './components/connected-dapps';
 import ConnectedDappScreen from './components/connected-dapp-screen';
 import DashProfile from './components/dashboard/dash-profile';
+import ReceiveToken from './components/receive_token';
+import UserProfile from './components/user_profile';
+import Notifications from './components/notifications';
+import ChangePassword from './components/change-password';
+import ImportToken from './components/import-token';
+import SearchToken from './components/search-token';
+import AddressBook from './components/address-book';
+import SendTokenAmount from './components/send-token-amount';
+import ConfirmImportToken from './components/confirm-import-token';
+import ImportTokenSuccess from './components/import-token-success';
 
 const Popup = () => {
   const theme = useStorage(exampleThemeStorage);
@@ -86,6 +96,7 @@ const Popup = () => {
           <Route path="/create-transaction" element={<CreateTransaction {...dummyTransactionData} />} />
           <Route path="/kyc-form" element={<KycForm />} />
           <Route path="/send-token" element={<SendToken />} />
+          <Route path="/receive-token" element={<ReceiveToken />} />
           <Route path="/confirm-send-token" element={<ConfirmSendToken />} />
           <Route path="/transactions" element={<TransactionsList />} />
           <Route path="/transaction-result" element={<ConfirmationScreen />} />
@@ -99,6 +110,15 @@ const Popup = () => {
           <Route path="/connected-dapps" element={<ConnectedDapps />} />
           <Route path="/connection-details" element={<ConnectedDappScreen />} />
           <Route path="/dash/profile" element={<DashProfile />} />
+          <Route path="/user-profile" element={<UserProfile />} />
+          <Route path="/notifications" element={<Notifications />} />
+          <Route path="/change-password" element={<ChangePassword />} />
+          <Route path="/import-token" element={<ImportToken />} />
+          <Route path="/search-token" element={<SearchToken />} />
+          <Route path="/address-book" element={<AddressBook />} />
+          <Route path="/send-token-amount" element={<SendTokenAmount />} />
+          <Route path="/confirm-import-token" element={<ConfirmImportToken />} />
+          <Route path="/import-token-success" element={<ImportTokenSuccess />} />
         </Routes>
       </Router>
     </div>

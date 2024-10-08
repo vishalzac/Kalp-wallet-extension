@@ -1,3 +1,5 @@
+import moment from 'moment';
+
 // Define the Dapp interface
 interface Dapp {
   dappName: string;
@@ -16,6 +18,7 @@ const initialState: {
   pemPublicKey: string;
   createCSRKey: string;
   certificate: string;
+  notificationLastId: string;
   certsAndKeys: Record<string, unknown>;
   network: string;
   isLoggedIn: boolean;
@@ -26,11 +29,32 @@ const initialState: {
   smartContractTransactions: any[]; // Adjust the type for smartContractTransactions as needed
   networks: {
     networkName: string;
+    network: string;
     rpcURL: string;
     nglURL: string;
     channelName: string;
+    nglChannelName: string;
     isTestNet: boolean;
   }[];
+  recents: {
+    address: string;
+    nickName?: string;
+  }[];
+  searchTokens: {
+    icon: string;
+    name: string;
+    symbol: string;
+  }[];
+  tokens: {
+    enrollmentId: string;
+    networkName: string;
+    tokenName: string;
+    numOfTokens: number;
+    currencyName: string;
+    balance: number;
+    logo: string;
+  }[];
+  notificationList: any[];
 } = {
   password: '',
   page: 0,
@@ -40,11 +64,33 @@ const initialState: {
   pemPublicKey: '',
   createCSRKey: '',
   certificate: '',
+  notificationLastId: '0',
   certsAndKeys: {},
   network: 'Kalp Testnet',
   isLoggedIn: false,
   isSignedUp: false,
   isKYCed: false,
+  searchTokens: [
+    {
+      icon: '',
+      name: 'Gini',
+      symbol: 'Gini',
+    },
+  ],
+  recents: [
+    {
+      address: 'acs',
+      nickName: 'acs',
+    },
+    {
+      address: 'acs',
+      nickName: 'acs',
+    },
+    {
+      address: 'acs',
+      nickName: 'acs',
+    },
+  ],
   connectedDapps: [], // Properly initialized as an empty array of Dapp
   transactionList: [], // Initialized as an empty array
   smartContractTransactions: [], // Initialized as an empty array
@@ -66,12 +112,26 @@ const initialState: {
     // },
     {
       networkName: 'Kalp Testnet',
+      network: 'TESTNET',
       rpcURL: 'https://rpc-mumbai-test.kalp.network/transaction/v1',
       nglURL: 'https://ngl-userreg-test.kalp.network/v1',
-      channelName: 'prod-test-mainnet',
+      channelName: 'kalptantra',
+      nglChannelName: 'prod-test-mainnet',
       isTestNet: true,
     },
   ],
+  tokens: [
+    {
+      enrollmentId: '',
+      networkName: 'Kalp Testnet',
+      tokenName: 'Gini',
+      numOfTokens: 0,
+      currencyName: 'gini',
+      balance: 0,
+      logo: '',
+    },
+  ],
+  notificationList: [],
 };
 
 const passwordReducer = (state = initialState, action: any) => {
@@ -85,6 +145,43 @@ const passwordReducer = (state = initialState, action: any) => {
         page: action.payload.page,
         isLoggedIn: action.payload.isLoggedIn,
         isSignedUp: action.payload.isSignedUp,
+      };
+    }
+    case 'IMPORT_TOKEN': {
+      return {
+        ...state,
+        tokens: [
+          ...state.tokens,
+          {
+            enrollmentId: action.payload.enrollmentId,
+            networkName: action.payload.networkName,
+            tokenName: action.payload.tokenName,
+            numOfTokens: action.payload.numOfTokens,
+            currencyName: action.payload.currencyName,
+            balance: action.payload.balance,
+            logo: action.payload.logo,
+          },
+        ],
+      };
+    }
+    case 'NOTIFICATION_LASTID': {
+      return {
+        ...state,
+        notificationLastId: action.payload.id,
+      };
+    }
+    case 'ADD_NOTIFICATION': {
+      return {
+        ...state,
+        notificationList: [
+          ...state.notificationList,
+          {
+            id: action.payload.id,
+            createdTime: action.payload.createdTime,
+            title: action.payload.title,
+            description: action.payload.description,
+          },
+        ],
       };
     }
     case 'CERT_AND_ADDRESS_DETAILS': {
@@ -206,9 +303,11 @@ const passwordReducer = (state = initialState, action: any) => {
           ...state.networks,
           {
             networkName: action.payload.networkName,
+            network: action.payload.network,
             rpcURL: action.payload.rpcURL,
             nglURL: action.payload.nglURL,
             channelName: action.payload.channelName,
+            nglChannelName: action.payload.nglChannelName,
           },
         ],
       };

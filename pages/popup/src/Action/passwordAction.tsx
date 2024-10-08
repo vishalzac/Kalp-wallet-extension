@@ -14,6 +14,29 @@ export const resetAppState = () => ({
   type: 'RESET_APP_STATE',
 });
 
+export const importToken = (
+  enrollmentId: string,
+  networkName: string,
+  tokenName: string,
+  numOfTokens: number,
+  currencyName: string,
+  balance: number,
+  logo: string,
+) => {
+  return {
+    type: 'IMPORT_TOKEN',
+    payload: {
+      enrollmentId,
+      networkName,
+      tokenName,
+      numOfTokens,
+      currencyName,
+      balance,
+      logo,
+    },
+  };
+};
+
 export const addTransaction = (
   createdTime: any,
   token: any,
@@ -156,17 +179,21 @@ export const resetState = () => ({
 
 export const addNetwork = (
   networkName: string,
+  network: string,
   rpcURL: string,
   nglURL: string,
   channelName: string,
+  nglChannelName: string,
   isTestNet: boolean,
 ) => ({
   type: 'ADD_NETWORK',
   payload: {
     networkName,
+    network,
     rpcURL,
     nglURL,
     channelName,
+    nglChannelName,
     isTestNet,
   },
 });
@@ -178,6 +205,29 @@ export const updateNetworkField = (networkName: string, fieldName: string, newVa
       networkName,
       fieldName,
       newValue,
+    },
+  };
+};
+
+export const addNotification = (id: string, createdTime: string, title: string, description: string) => {
+  console.log('notifications', id, createdTime, title, description);
+
+  return {
+    type: 'ADD_NOTIFICATION',
+    payload: {
+      id,
+      createdTime,
+      title,
+      description,
+    },
+  };
+};
+
+export const setNotificationLastId = (id: string) => {
+  return {
+    type: 'NOTIFICATION_LASTID',
+    payload: {
+      id,
     },
   };
 };

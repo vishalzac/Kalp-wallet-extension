@@ -53,7 +53,7 @@ const Profile: React.FC<Props> = props => {
       <DashNavBar />
       <div
         className="flex flex-col items-center p-6 w-full bg-white justify-center"
-        style={{ padding: '16px', height: '37rem' }}>
+        style={{ padding: '24px 20px', height: '37rem' }}>
         {/* User Info */}
         <div className="flex items-center w-full mb-4">
           <IconButton onClick={handleBackClick}>

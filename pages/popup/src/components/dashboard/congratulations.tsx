@@ -63,7 +63,7 @@ const Congratulations: React.FC = () => {
                     style={{
                       background: 'linear-gradient(to right, #EF5F14, #E88947)',
                     }}
-                    className="flex w-full justify-center items-center rounded-full h-16 px-3 py-1.5 text-sm font-semibold leading-6 text-white shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">
+                    className="flex w-full justify-center items-center rounded-full h-16 px-3 py-1.5 text-center text-white text-base font-bold leading-normal shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">
                     Done
                   </button>
                 </div>

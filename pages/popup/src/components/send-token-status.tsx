@@ -34,7 +34,7 @@ const SendTokenStatus: React.FC = () => {
     setTransactionId(data.transactionId);
     setFrom(data.from);
     setTo(data.to);
-    setDate(data.date);
+    setDate(moment(data.date).format('MMMM D YYYY, HH:mm'));
   });
 
   const renderStatusIcon = () => {
@@ -129,7 +129,7 @@ const SendTokenStatus: React.FC = () => {
 
 
   </div> */}
-      <div className="clearsans flex flex-col" style={{ padding: '16px', width: '22.5rem', height: '37rem' }}>
+      <div className="clearsans flex flex-col" style={{ padding: '24px 20px', width: '22.5rem', height: '37rem' }}>
         <Box className="flex items-center mb-4">
           <Button onClick={gotoDashBoard} sx={{ minWidth: 'auto', padding: 0, marginRight: '1rem' }}>
             <ArrowBackIosIcon sx={{ fontSize: '1rem', color: '#1A202C' }} />
@@ -142,7 +142,7 @@ const SendTokenStatus: React.FC = () => {
         <div className="clearsans flex flex-col items-center">
           {renderStatusIcon()}
           <p
-            className={`font-semibold text-sm mt-1 ${status === 'confirmed' ? 'text-[#109c5b]' : status === 'pending' ? 'text-[#ffa500]' : 'text-[#ff0000]'}`}>
+            className={`text-center text-lg font-medium leading-normal ${status === 'confirmed' ? 'text-[#0cab7c]' : status === 'pending' ? 'text-[#ffa500]' : 'text-[#ff0000]'}`}>
             {status.charAt(0).toUpperCase() + status.slice(1)}
           </p>
           <Card
@@ -151,34 +151,34 @@ const SendTokenStatus: React.FC = () => {
             style={{ maxWidth: 400, padding: '10px' }}>
             <CardContent>
               <div className="flex w-full justify-between">
-                <p className="font-semibold" color="textSecondary">
+                <p className="text-black text-base font-normal" color="textSecondary">
                   Total Tokens
                 </p>
-                <p className="font-semibold" color="textSecondary">
+                <p className="text-slate-800 text-lg font-medium" color="textSecondary">
                   {totalTokens} Gini
                 </p>
               </div>
               <div className="flex w-full justify-between">
-                <p className="text-slate-500">Network Fee</p>
-                <p className="text-slate-500">{networkFee} Gini</p>
+                <p className="text-[#767e93] text-base font-normal">Network Fee</p>
+                <p className="text-right text-[#767e93] text-base font-normal">{networkFee} Gini</p>
               </div>
 
               <Divider style={{ margin: '16px 0' }} />
               <div className="flex w-full justify-between mb-5">
-                <p className="text-slate-500 text-xs">From</p>
-                <p className="text-xs">{trimValue(from)}</p>
+                <p className="text-[#767e93] text-sm font-normal">From</p>
+                <p className="text-right text-slate-800 text-sm font-normal">{trimValue(from)}</p>
               </div>
               <div className="flex w-full justify-between mb-5">
-                <p className="text-slate-500 text-xs">To</p>
-                <p className="text-xs">{trimValue(to)}</p>
+                <p className="text-[#767e93] text-sm font-normal">To</p>
+                <p className="text-right text-slate-800 text-sm font-normal">{trimValue(to)}</p>
               </div>
               <div className="flex w-full justify-between mb-5">
-                <p className="text-slate-500 text-xs">Date & Time</p>
-                <p className="text-xs">{date}</p>
+                <p className="text-[#767e93] text-sm font-normal">Date & Time</p>
+                <p className="text-right text-slate-800 text-sm font-normal">{date}</p>
               </div>
 
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <p className="text-slate-500 text-xs">Transaction ID</p>
+                <p className="text-[#767e93] text-sm font-normal">Transaction ID</p>
                 <ContentCopy
                   onClick={() => navigator.clipboard.writeText(transactionId)}
                   style={{ cursor: 'pointer', color: '#fe763f', fontSize: '20px' }}
@@ -198,19 +198,6 @@ const SendTokenStatus: React.FC = () => {
               </p>
             </CardContent>
           </Card>
-        </div>
-      </div>
-      <div className="bg-white w-full px-4 mt-6 flex flex-col items-center absolute bottom-4">
-        <div className="flex mt-4 w-full">
-          <button
-            onClick={gotoDashBoard}
-            type="submit"
-            style={{
-              background: 'linear-gradient(to right, #EF5F14, #E88947)',
-            }}
-            className="flex w-full items-center h-14 justify-center rounded-full px-3 py-1.5 text-sm font-semibold leading-6 text-white shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">
-            View on dashboard
-          </button>
         </div>
       </div>
     </>

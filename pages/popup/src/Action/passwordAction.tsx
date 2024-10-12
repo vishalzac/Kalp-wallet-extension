@@ -231,3 +231,44 @@ export const setNotificationLastId = (id: string) => {
     },
   };
 };
+
+export const addAddress = (enrollmentId: string, nickName: string, icon: string) => {
+  return {
+    type: 'ADD_ADDRESS',
+    payload: {
+      enrollmentId,
+      nickName,
+      icon,
+    },
+  };
+};
+
+export const editAddress = (enrollmentId: string, nickName: string, index: number) => {
+  return {
+    type: 'EDIT_ADDRESS',
+    payload: {
+      enrollmentId,
+      nickName,
+      index,
+    },
+  };
+};
+
+export const deleteAddress = (index: number) => {
+  return {
+    type: 'DELETE_ADDRESS',
+    payload: {
+      index,
+    },
+  };
+};
+
+export const updateTokenBalance = (tokenName: string, balance: number) => {
+  return {
+    type: 'UPDATE_TOKEN_BALANCE',
+    payload: {
+      tokenName,
+      balance,
+    },
+  };
+};

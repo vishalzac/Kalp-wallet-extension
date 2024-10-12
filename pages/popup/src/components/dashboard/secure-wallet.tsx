@@ -4,7 +4,7 @@ import SignupStepper from './../stepper';
 import { connect } from 'react-redux';
 import { IconButton, Snackbar } from '@mui/material';
 import { setSeedPhrase } from '@src/Action/passwordAction';
-import { ContentCopy, VisibilityOff, Visibility } from '@mui/icons-material';
+import { ContentCopy, VisibilityOff, Visibility, Check } from '@mui/icons-material';
 import NavBar from './nav';
 import { CopyIcon, VisibilityOffPassword, VisibilityPassword } from '../assets/transactions-list';
 
@@ -15,15 +15,11 @@ interface Props {
 }
 
 const SecureWallet: React.FC<Props> = (props: Props) => {
-  const { window } = props;
   const [open, setOpen] = useState(false);
   const [firstClick, setFirstClick] = useState(false); // Tracks if hide button was clicked for the first time
   const [visibleWords, setVisibleWords] = useState<boolean[]>(Array(12).fill(false));
   const [isHidden, setIsHidden] = useState(true);
 
-  const toggleDrawer = (newOpen: boolean) => () => {
-    setOpen(newOpen);
-  };
   const navigate = useNavigate();
 
   const [seedPhrase, setSeedPhrase] = useState<string[]>([
@@ -43,6 +39,8 @@ const SecureWallet: React.FC<Props> = (props: Props) => {
 
   const copyToClipboard = () => {
     const seedPhraseString = seedPhrase.join(' ');
+    setOpen(true);
+
     navigator.clipboard
       .writeText(seedPhraseString)
       .then(() => {
@@ -51,17 +49,19 @@ const SecureWallet: React.FC<Props> = (props: Props) => {
       .catch(err => {
         console.error('Failed to copy seed phrase: ', err);
       });
+
+    // Hide the "Copy" button
+    setCopyVisible(false);
+
+    // Show the "Copy" button and hide the notification strip after 2 seconds
+    setTimeout(() => {
+      setOpen(false);
+      setCopyVisible(true);
+    }, 2000);
   };
 
   const handleClickCopy = () => {
     setOpen(true);
-  };
-
-  const handleClose = (event: any, reason: any) => {
-    if (reason === 'clickaway') {
-      return;
-    }
-    setOpen(false);
   };
 
   const generateKeyPair = async () => {
@@ -83,7 +83,7 @@ const SecureWallet: React.FC<Props> = (props: Props) => {
     }
     setIsHidden(!isHidden); // Toggle visibility
   };
-
+  const [isCopyVisible, setCopyVisible] = useState(true);
   const handleClick = (index: number) => {
     setVisibleWords(prev => {
       const newVisibleWords = [...prev];
@@ -109,15 +109,21 @@ const SecureWallet: React.FC<Props> = (props: Props) => {
           <div className="flex w-11/12 justify-center">
             <div style={{ padding: '7rem 1rem 10rem 7rem' }} className="w-1/2">
               <p className="mt-3 font-medium text-lg">🌱 What is a Seed Phrase?</p>
-              <p className="mt-3 text-slate-400 text-base">
+              <p className="mt-3 text-[#767e93] text-base font-normal leading-normal">
                 Your Secret Recovery Phrase is a 12-word sequence, the 'master key' to your wallet and funds.
               </p>
               <p className="mt-7 font-medium text-lg">📌 How to Keep Your Seed Phrase Safe:</p>
-              <p className="mt-3 text-slate-400 text-base">1. Save it in a password manager.</p>
-              <p className=" text-slate-400 text-base">2. Store it in a secure deposit box. </p>
-              <p className=" text-slate-400 text-base">3. Write it down and hide copies in multiple secret spots.</p>
+              <p className="mt-3 text-[#767e93] text-base font-normal leading-normal">
+                1. Save it in a password manager.
+              </p>
+              <p className=" text-[#767e93] text-base font-normal leading-normal">
+                2. Store it in a secure deposit box.{' '}
+              </p>
+              <p className=" text-[#767e93] text-base font-normal leading-normal">
+                3. Write it down and hide copies in multiple secret spots.
+              </p>
               <p className="mt-7 font-medium text-lg">❌ Should You Share Your Seed Phrase?</p>
-              <p className="mt-3 text-slate-400 text-base">
+              <p className="mt-3 text-[#767e93] text-base font-normal leading-normal">
                 Never, ever share your Secret Recovery Phrase, not even with Kalp Wallet. It's for your eyes only!
               </p>
 
@@ -145,7 +151,7 @@ const SecureWallet: React.FC<Props> = (props: Props) => {
                       className="flex flex-col justify-center items-center absolute h-full p-4 rounded z-10">
                       <button className="flex items-center justify-center">
                         <button className="flex items-center justify-center">
-                          <VisibilityPassword color="white" width="3rem" height="3rem" />
+                          <VisibilityOffPassword className="w-10 h-10 text-white" />
                         </button>
                       </button>
                       <p className="mt-7 font-bold text-2xl text-white">Tap to reveal your seed phrase</p>
@@ -166,32 +172,29 @@ const SecureWallet: React.FC<Props> = (props: Props) => {
                         </div>
                       ))}
                     </div>
-                    {!isHidden && (
-                      <div className="flex w-full justify-end mt-6">
-                        <div
-                          onClick={copyToClipboard}
-                          className="flex items-center bg-gray-200 rounded-lg mb-4 cursor-pointer">
-                          <IconButton style={{ color: 'black' }}>
-                            <CopyIcon />
-                          </IconButton>
-                          <Snackbar
-                            open={open}
-                            autoHideDuration={6000}
-                            onClose={handleClose}
-                            message="Seedphrase copied"
-                          />
-                          <p className="text-sm mr-2">Copy</p>
+                    <div className="flex w-full justify-end mt-6">
+                      {!isHidden &&
+                        isCopyVisible && ( // Show "Copy" button only when it's visible
+                          <div
+                            onClick={copyToClipboard}
+                            className="flex items-center bg-gray-200 rounded-lg mb-4 cursor-pointer">
+                            <IconButton style={{ color: 'black' }}>
+                              <CopyIcon />
+                            </IconButton>
+                            <p className="text-sm mr-2">Copy</p>
+                          </div>
+                        )}
+
+                      {/* Custom Notification Strip */}
+                      {open && (
+                        <div className="flex items-center justify-between bg-[#373737] mb-4 text-white rounded-lg py-1 pl-1">
+                          <span className="flex items-center">
+                            <Check className="text-sm mr-2" /> {/* Replace with your check icon */}
+                            <p className="text-sm mr-2">Seed phrase copied successfully</p>
+                          </span>
                         </div>
-                        {/* <div
-                    onClick={toggleVisibility}
-                    className="flex ml-2 items-center bg-gray-200 rounded-[5px] mb-4 cursor-pointer">
-                    <IconButton style={{ color: 'black' }}>
-                      <VisibilityOff />
-                    </IconButton>
-                    <p className="text-sm mr-2">Hide</p>
-                  </div> */}
-                      </div>
-                    )}
+                      )}
+                    </div>
                   </div>
                 </div>
               </div>

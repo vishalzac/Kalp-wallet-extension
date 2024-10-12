@@ -72,7 +72,7 @@ const UserProfile: React.FC<UserProfileProps> = props => {
             className="cursor-pointer hover:outline hover:outline-2 hover:outline-gray-500 w-2/5 h-auto"
           />
         </Box>
-        <Card variant="outlined" sx={{ position: 'relative', top: '30%' }}>
+        <Card variant="outlined" style={{ borderRadius: '0.5rem' }} sx={{ position: 'relative', top: '30%' }}>
           <div className="flex justify-center mt-10">
             <div className="px-3 py-3 bg-[#ef5f14]/5 rounded-lg justify-start items-center gap-1.5 inline-flex">
               <div className="w-2.5 h-2.5 bg-[#f44336] rounded-full"></div>

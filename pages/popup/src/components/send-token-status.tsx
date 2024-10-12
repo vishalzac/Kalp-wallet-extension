@@ -4,7 +4,11 @@ import moment from 'moment';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { ContentCopy } from '@mui/icons-material';
 import ArrowBackIosIcon from '@mui/icons-material/ArrowBackIos';
-import { SuccessContractBackground } from './assets/brackground-assets';
+import {
+  FailedContractBackground,
+  PendingContractBackground,
+  SuccessContractBackground,
+} from './assets/brackground-assets';
 
 const SendTokenStatus: React.FC = () => {
   const [status, setStatus] = useState('');
@@ -124,11 +128,15 @@ const SendTokenStatus: React.FC = () => {
   };
   return (
     <>
-      {/* <div className='absolute' style={{ width: '22.5rem', height: '37rem' }}>
-  <SuccessContractBackground />
-
-
-  </div> */}
+      <div className="absolute flex justify-center top-[-3rem]" style={{ width: '22.5rem', height: '37rem' }}>
+        {status === 'confirmed' ? (
+          <SuccessContractBackground />
+        ) : status === 'pending' ? (
+          <PendingContractBackground />
+        ) : (
+          <FailedContractBackground />
+        )}
+      </div>
       <div className="clearsans flex flex-col" style={{ padding: '24px 20px', width: '22.5rem', height: '37rem' }}>
         <Box className="flex items-center mb-4">
           <Button onClick={gotoDashBoard} sx={{ minWidth: 'auto', padding: 0, marginRight: '1rem' }}>
@@ -148,7 +156,7 @@ const SendTokenStatus: React.FC = () => {
           <Card
             variant="outlined"
             className="text-sm mt-3 w-full rounded-2xl"
-            style={{ maxWidth: 400, padding: '10px' }}>
+            style={{ maxWidth: 400, padding: '10px', borderRadius: '0.75rem' }}>
             <CardContent>
               <div className="flex w-full justify-between">
                 <p className="text-black text-base font-normal" color="textSecondary">

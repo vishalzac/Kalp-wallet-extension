@@ -186,13 +186,17 @@ const ConfirmSeedphrase: React.FC<ConfirmSeedphraseProps> = props => {
 
           <div className="flex justify-center">
             <div className="w-1/2 p-12">
-              <Card variant="outlined" className="w-full p-3 mt-4" sx={{ borderRadius: 3, height: '70%' }}>
+              <Card
+                variant="outlined"
+                className="w-full p-3 mt-4"
+                style={{ borderRadius: '0.35rem' }}
+                sx={{ borderRadius: 3, height: '70%' }}>
                 <p className="text-base">Select each word in the order it was presented to you</p>
                 <div className="grid grid-cols-3 gap-x-8 gap-y-4 mt-3">
                   {seedPhrase.map((word, index) => (
                     <div
                       key={index}
-                      className={`relative w-full h-10 flex items-center justify-center border border-dashed border-gray-300 rounded cursor-pointer select-none mt-1 ${
+                      className={`relative w-full h-10 flex items-center justify-center border border-dashed border-gray-300 rounded-lg cursor-pointer select-none mt-1 ${
                         word ? 'bg-[#CDF9D0]' : ''
                       }`}>
                       {word && (
@@ -229,7 +233,7 @@ const ConfirmSeedphrase: React.FC<ConfirmSeedphraseProps> = props => {
                   style={{
                     background: allSelected ? 'linear-gradient(to right, #EF5F14, #E88947)' : '#e5e7eb',
                   }}
-                  className={`flex h-16 items-center w-full justify-center rounded-full px-3 py-1.5 text-sm font-semibold leading-6 shadow-sm ${
+                  className={`flex h-16 items-center w-full justify-center rounded-full px-3 py-1.5 text-base font-bold leading-6 shadow-sm ${
                     allSelected ? 'text-white' : 'text-black'
                   } focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2`}>
                   Continue
@@ -242,7 +246,7 @@ const ConfirmSeedphrase: React.FC<ConfirmSeedphraseProps> = props => {
                   <div
                     key={index}
                     onClick={() => handleOptionClick(word, index)}
-                    className={`w-full mt-2 p-6 h-10 flex items-center justify-center border rounded cursor-pointer select-none ${
+                    className={`w-full mt-2 p-6 h-10 flex items-center justify-center border rounded-lg cursor-pointer select-none ${
                       selectedIndices.includes(index)
                         ? 'border-green-500 opacity-50 cursor-not-allowed'
                         : 'border-gray-300'

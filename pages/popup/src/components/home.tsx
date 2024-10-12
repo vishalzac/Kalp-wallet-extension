@@ -11,7 +11,7 @@ import { connect } from 'react-redux';
 import profileImage from './../assets/profile.png';
 import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
 import { Button, Menu, MenuItem, ListItemIcon, ListItemText } from '@mui/material';
-import { setNetwork } from '@src/Action/passwordAction';
+import { setNetwork, updateTokenBalance } from '@src/Action/passwordAction';
 import {
   CopyIcon,
   DefaultTokenIcon,
@@ -48,42 +48,78 @@ interface Token {
 }
 
 interface HomeProps {
+  window?: () => Window;
   network: string;
   isLoggedIn: boolean;
   isKYCed: boolean;
   enrollmentId: string;
   networks: Network[];
   tokens: Token[];
+  notificationLastId: string;
   setNetwork: (networkName: string) => void;
+  updateTokenBalance: (tokenName: string, balance: number) => void;
 }
 
 const Home: React.FC<HomeProps> = props => {
   console.log('seephrase props', props);
+  const { window } = props;
 
   const navigate = useNavigate();
   useEffect(() => {
     if (!props.isLoggedIn) {
       navigate('/login');
     }
+    getLatestNotifications(props.notificationLastId);
   });
 
   const gotoImportToken = () => {
     navigate('/import-token');
   };
   const gotoSearchToken = () => {
-    navigate('/search-token');
+    navigate('/search-token', { state: { currentBalance } });
   };
   const [open, setOpen] = React.useState(false);
   const toggleDrawer = (newOpen: boolean) => () => {
     setOpen(newOpen);
   };
-  const container = typeof window !== undefined ? () => window.document.body : undefined;
+  const container = window !== undefined ? () => window().document.body : undefined;
 
   const [anchorEl, setAnchorEl] = useState(null);
   const [selectedItem, setSelectedItem] = useState(props.network);
   const [tokens, setTokens] = useState(props.tokens);
+  const [showNotificationDot, setShowNotificationDot] = useState(false);
   const handleClick = (event: any) => {
     setAnchorEl(event.currentTarget);
+  };
+
+  const getLatestNotifications = async (lastID: string): Promise<void> => {
+    try {
+      const response = await fetch('https://stg-wallet-notification.p2eppl.com/notification/v1/latest', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          lastNotificationID: lastID,
+          version: '0.0.1',
+        }),
+      });
+      const data = await response.json();
+
+      if (response.ok) {
+        if (data.message === 'No new notifications') {
+          console.log('No new notifications');
+          setShowNotificationDot(false);
+        } else {
+          // Loop through the notifications and dispatch each one to the Redux store
+          setShowNotificationDot(true);
+        }
+      } else {
+        console.error('Error fetching notifications:', data);
+      }
+    } catch (error) {
+      console.error('Error:', error);
+    }
   };
 
   const handleClose = (item: any) => {
@@ -220,7 +256,9 @@ const Home: React.FC<HomeProps> = props => {
           }),
         });
         const data = await response.json();
-        setCurrentBalance(data.balance);
+        const formattedBalance = Number((data.balance / Math.pow(10, 18)).toFixed(8));
+
+        setCurrentBalance(formattedBalance);
       } catch (error) {
         console.error('Error fetching balance:', error);
       }
@@ -228,15 +266,41 @@ const Home: React.FC<HomeProps> = props => {
 
     fetchBalance();
   }, [props.network]); // Add props.network as a dependency
+  const [selectedToken, setSelectedToken] = useState<Token | null>(null);
 
   const gotoSendToken = () => {
-    navigate('/send-token', { state: { currentBalance } });
+    if (selectedToken) {
+      navigate('/send-token', { state: { selectedToken } }); // Pass selected token details
+    }
+  };
+  const handleTokenClick = (token: Token) => {
+    setSelectedToken(token); // Set the selected token
+    setOpen(true);
+    // toggleDrawer(true); // Open the drawer when a token is clicked
   };
   const gotoReceiveToken = () => {
     navigate('/receive-token', { state: { enrollmentID } });
   };
   const gotoTransactions = () => {
     navigate('/transactions');
+  };
+  const [isLexicographical, setIsLexicographical] = useState(true);
+  const [sortedTokens, setSortedTokens] = useState([...tokens]);
+
+  // Function to sort tokens either lexicographically or reverse
+  const sortTokens = () => {
+    const sorted = [...tokens].sort((a, b) => {
+      if (isLexicographical) {
+        return a.tokenName.localeCompare(b.tokenName);
+      } else {
+        return b.tokenName.localeCompare(a.tokenName);
+      }
+    });
+    setSortedTokens(sorted);
+  };
+  const toggleSortOrder = () => {
+    setIsLexicographical(!isLexicographical);
+    sortTokens();
   };
   return (
     <div className="p-4" style={{ width: '22.5rem', height: '37rem' }}>
@@ -265,7 +329,9 @@ const Home: React.FC<HomeProps> = props => {
               <div className="w-6 h-6 relative">
                 <NotificationIcon />
               </div>
-              <div className="w-2.5 h-2.5 absolute right-0.5 bg-[#f44336] rounded-full border border-white"></div>
+              {showNotificationDot && (
+                <div className="w-2.5 h-2.5 absolute right-0.5 bg-[#f44336] rounded-full border border-white"></div>
+              )}
             </div>
           </div>
 
@@ -332,7 +398,7 @@ const Home: React.FC<HomeProps> = props => {
                   }}
                 />
               </MenuItem>
-              {/* <MenuItem onClick={() => handleClose('Kalp Stagenet')}>
+              <MenuItem onClick={() => handleClose('Kalp Stagenet')}>
                 <ListItemIcon>
                   <svg width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
                     <circle cx="9" cy="9" r="0.75" fill="#0CAB7C" />
@@ -360,7 +426,7 @@ const Home: React.FC<HomeProps> = props => {
                     },
                   }}
                 />
-              </MenuItem> */}
+              </MenuItem>
               {props.networks
                 .filter(network => network.networkName !== 'Kalp Testnet' && network.networkName !== 'Kalp Stagenet')
                 .map((network, index) => (
@@ -466,7 +532,7 @@ const Home: React.FC<HomeProps> = props => {
           <div className="w-4 h-4 relative">
             <ImportTokenIcon />
           </div>
-          <div className="text-slate-800 text-xs font-normal font-['Clear Sans'] capitalize leading-[18px]">
+          <div className="text-slate-800 text-sm font-normal font-['Clear Sans'] capitalize leading-[18px]">
             Import Token
           </div>
         </div>
@@ -495,7 +561,7 @@ const Home: React.FC<HomeProps> = props => {
             <SearchIcon />
           </IconButton>
           <IconButton
-            // onClick={toggleDrawer(true)}
+            onClick={toggleSortOrder}
             style={{
               color: 'black',
               background: '#E7E7E7',
@@ -509,35 +575,37 @@ const Home: React.FC<HomeProps> = props => {
       </div>
 
       <Box className="p-4 w-full mt-4">
-        {tokens.map(token => (
-          <Box
-            onClick={toggleDrawer(true)}
-            // onClick={() => gotoTransactionResult(status, title, '', transactionId)}
-            className="flex py-4 border-b border-gray-200 cursor-pointer Clearsans hover:bg-gray-100 transition-colors duration-200">
-            {/* Token Logo */}
-            {token.tokenName === 'Gini' ? (
-              // Show Gini logo if token is Gini
-              <img src={giniLogo} alt={token.tokenName} className="w-8 h-8" />
-            ) : token.logo ? (
-              // Show token logo if it's not an empty string
-              <img src={token.logo} alt={token.tokenName} className="w-8 h-8" />
-            ) : (
-              // Show DefaultIcon if no logo is provided
-              <div className="w-8 h-8">
-                <DefaultTokenIcon className="w-8 h-8" />
-              </div>
-            )}
-            {/* Token Name */}
-            <Box className="flex-1 flex items-center pl-2.5">
-              <p className="text-black text-sm font-normal">{token.tokenName}</p>
-            </Box>
+        {sortedTokens.map(token =>
+          props.network.toLowerCase() === token.networkName.toLowerCase() || token.tokenName === 'Gini' ? (
+            <Box
+              onClick={() => handleTokenClick(token)}
+              // onClick={() => gotoTransactionResult(status, title, '', transactionId)}
+              className="flex py-4 border-b border-gray-200 cursor-pointer Clearsans hover:bg-gray-100 transition-colors duration-200">
+              {/* Token Logo */}
+              {token.tokenName === 'Gini' ? (
+                // Show Gini logo if token is Gini
+                <img src={giniLogo} alt={token.tokenName} className="w-8 h-8" />
+              ) : token.logo ? (
+                // Show token logo if it's not an empty string
+                <img src={token.logo} alt={token.tokenName} className="w-8 h-8" />
+              ) : (
+                // Show DefaultIcon if no logo is provided
+                <div className="w-8 h-8">
+                  <DefaultTokenIcon className="w-8 h-8" />
+                </div>
+              )}
+              {/* Token Name */}
+              <Box className="flex-1 flex items-center pl-2.5">
+                <p className="text-black text-sm font-normal">{token.tokenName}</p>
+              </Box>
 
-            {/* Token Amount */}
-            <p className="text-slate-800 text-sm font-normal flex items-center">
-              {token.numOfTokens.toFixed(4)} {token.currencyName}
-            </p>
-          </Box>
-        ))}
+              {/* Token Amount */}
+              <p className="text-slate-800 text-sm font-normal flex items-center">
+                {token.numOfTokens.toFixed(4)} {token.currencyName}
+              </p>
+            </Box>
+          ) : null,
+        )}
       </Box>
       <SwipeableDrawer
         container={container}
@@ -608,11 +676,13 @@ const mapStateToProps = (state: any) => {
     certsAndKeys: state.passwordReducer.certsAndKeys,
     createCSRKey: state.passwordReducer.createCSRKey,
     tokens: state.passwordReducer.tokens,
+    notificationLastId: state.passwordReducer.notificationLastId,
   };
 };
 
 const mapDispatchToProps = {
   setNetwork,
+  updateTokenBalance,
 };
 
 export default connect(mapStateToProps, mapDispatchToProps)(Home);

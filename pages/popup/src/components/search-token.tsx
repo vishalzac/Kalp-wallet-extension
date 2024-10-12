@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Avatar,
   Typography,
@@ -17,6 +17,7 @@ import {
   FormControl,
   InputLabel,
   OutlinedInput,
+  SwipeableDrawer,
 } from '@mui/material';
 import {
   AccountCircle,
@@ -29,13 +30,33 @@ import {
   LogoutOutlined,
 } from '@mui/icons-material';
 import profileImage from './../assets/profile.png';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { connect } from 'react-redux';
 import { setIsLoggedIn } from '@src/Action/passwordAction';
 import ArrowBackIosIcon from '@mui/icons-material/ArrowBackIos';
-import { LogoutIcon, ProfileIcon, SearchIcon } from './assets/transactions-list';
+import {
+  DefaultTokenIcon,
+  LogoutIcon,
+  ProfileIcon,
+  ReceiveIcon,
+  SearchIcon,
+  SendIcon,
+} from './assets/transactions-list';
+import giniLogo from './../assets/gini.png';
+const drawerBleeding = 56;
+import ReceiveToken from './receive_token';
 
+interface Token {
+  enrollmentId: string;
+  networkName: string;
+  tokenName: string;
+  numOfTokens: number;
+  currencyName: string;
+  balance: number;
+  logo: string;
+}
 interface Props {
+  tokens: Token[];
   setIsLoggedIn: (status: boolean) => void;
 }
 
@@ -47,17 +68,41 @@ interface TabPanelProps {
 
 const SearchToken: React.FC<Props> = props => {
   const navigate = useNavigate(); // Initialize useNavigate for navigation
+  const [tokens, setTokens] = useState(props.tokens);
+  const [currentBalance, setCurrentBalance] = useState('');
+  const location = useLocation();
 
+  useEffect(() => {
+    const data = location.state;
+    setCurrentBalance(data.currentBalance);
+  }, [location.state]);
   const handleBackClick = () => {
     navigate('/home'); // Navigate back to the previous page
   };
 
-  const [searchQuery, setSearchQuery] = useState('');
+  const [open, setOpen] = React.useState(false);
+  const toggleDrawer = (newOpen: boolean) => () => {
+    setOpen(newOpen);
+  };
+  const container = typeof window !== undefined ? () => window.document.body : undefined;
 
+  const [searchQuery, setSearchQuery] = useState('');
+  const [isSecondDrawerOpen, setIsSecondDrawerOpen] = useState(false);
+
+  const openSecondDrawer = () => {
+    toggleDrawer(false); // Close the first drawer
+    setIsSecondDrawerOpen(true); // Open the second drawer
+  };
   const handleSearchChange = (e: any) => {
     const query = e.target.value;
     setSearchQuery(query);
     console.log(' hebh', e.target.value);
+  };
+
+  const filteredTokens = tokens.filter(token => token.tokenName.toLowerCase().includes(searchQuery.toLowerCase()));
+
+  const gotoSendToken = () => {
+    navigate('/send-token', { state: { currentBalance } });
   };
 
   return (
@@ -111,6 +156,90 @@ const SearchToken: React.FC<Props> = props => {
           {/* <p className="clearsans text-base font-bold flex justify-center w-3/4">Import Token</p> */}
         </div>
       </div>
+      <Box className="px-4 py-2 w-full mt-2">
+        {filteredTokens.length > 0 ? (
+          filteredTokens.map(token => (
+            <Box
+              key={token.enrollmentId}
+              onClick={toggleDrawer(true)}
+              className="flex py-4 border-b border-gray-200 cursor-pointer Clearsans hover:bg-gray-100 transition-colors duration-200">
+              {/* Token Logo */}
+              {token.tokenName === 'Gini' ? (
+                <img src={giniLogo} alt={token.tokenName} className="w-8 h-8" />
+              ) : token.logo ? (
+                <img src={token.logo} alt={token.tokenName} className="w-8 h-8" />
+              ) : (
+                <div className="w-8 h-8">
+                  <DefaultTokenIcon className="w-8 h-8" />
+                </div>
+              )}
+
+              {/* Token Name */}
+              <Box className="flex-1 flex items-center pl-2.5">
+                <p className="text-black text-sm font-normal">{token.tokenName}</p>
+              </Box>
+
+              {/* Token Amount */}
+              <p className="text-slate-800 text-sm font-normal flex items-center">
+                {token.numOfTokens.toFixed(4)} {token.currencyName}
+              </p>
+            </Box>
+          ))
+        ) : (
+          <p className="text-gray-500">No tokens found</p>
+        )}
+      </Box>
+
+      <SwipeableDrawer
+        container={container}
+        anchor="bottom"
+        open={open}
+        onClose={toggleDrawer(false)}
+        onOpen={toggleDrawer(true)}
+        swipeAreaWidth={drawerBleeding}
+        disableSwipeToOpen={false}
+        sx={{ padding: 0 }}
+        ModalProps={{
+          keepMounted: true,
+        }}>
+        <Box className="w-full">
+          {/* Grey Bar */}
+          <Box className="w-12 h-1.5 bg-[#afb4c0] rounded-[100px] mx-auto my-3"></Box>
+
+          {/* Send Button */}
+          <Box
+            onClick={gotoSendToken}
+            className="flex items-center cursor-pointer Clearsans hover:bg-gray-100 transition-colors duration-200 gap-[8.88px] justify-start p-6 w-full">
+            <SendIcon />
+            <p className="text-slate-800 text-lg font-semibold leading-[25.20px]">Send</p>
+          </Box>
+
+          {/* Full-width Divider */}
+          <Box className="border-t border-gray-300 w-full" />
+
+          {/* Receive Button */}
+          <Box
+            onClick={openSecondDrawer}
+            className="flex items-center cursor-pointer Clearsans hover:bg-gray-100 transition-colors duration-200 gap-[8.88px] justify-start p-6 w-full">
+            <ReceiveIcon />
+            <p className="text-slate-800 text-lg font-semibold leading-[25.20px]">Receive</p>
+          </Box>
+        </Box>
+      </SwipeableDrawer>
+      <SwipeableDrawer
+        container={container}
+        swipeAreaWidth={drawerBleeding}
+        disableSwipeToOpen={false}
+        sx={{ padding: 0 }}
+        ModalProps={{
+          keepMounted: true,
+        }}
+        anchor="bottom"
+        open={isSecondDrawerOpen}
+        onClose={() => setIsSecondDrawerOpen(false)}
+        onOpen={() => setIsSecondDrawerOpen(true)}>
+        <ReceiveToken />
+      </SwipeableDrawer>
     </div>
   );
 };
@@ -118,6 +247,7 @@ const SearchToken: React.FC<Props> = props => {
 const mapStateToProps = (state: any) => {
   return {
     password: state.passwordReducer.password,
+    tokens: state.passwordReducer.tokens,
   };
 };
 

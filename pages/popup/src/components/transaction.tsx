@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { connect } from 'react-redux';
 import { addDapp, addSmartContractTransaction, setIsLoggedIn } from '@src/Action/passwordAction';
-import { Alert, Avatar, Card, CardContent, CircularProgress, IconButton, Skeleton } from '@mui/material';
+import { Alert, Avatar, Box, Card, CardContent, CircularProgress, IconButton, Skeleton } from '@mui/material';
 import profileImage from './../assets/profile.png';
 // import { Tabs } from '@mui/base/Tabs';
 // import { TabsList } from '@mui/base/TabsList';
@@ -355,157 +355,185 @@ const CreateTransaction: React.FC<CreateTransactionProps> = props => {
 
   console.log('props network', props);
   const [skeletonLoading, setskeletonLoading] = useState(true);
+  const [skeletonGasLoading, setskeletonGasLoading] = useState(true);
 
   useEffect(() => {
     // Simulate skeletonloading state
     setTimeout(() => setskeletonLoading(false), 2000);
   }, []);
+  const [gasfee, setGasfee] = useState('');
+
+  useEffect(() => {
+    const fetchGasFee = async () => {
+      try {
+        const privateKeyString = props.pemPrivateKey;
+        const certificate = props.certsAndKeys[props.network]?.certificate;
+
+        const network = props.networks.find(network => network.networkName === props.network);
+
+        if (!network) {
+          throw new Error('Network not found');
+        }
+
+        const message = {
+          enrollmentID: props.enrollmentId,
+          cert: certificate,
+          channelName: network.channelName,
+          chainCodeName: 'kalpacc',
+          transactionName: 'GetGasFees',
+          transactionParams: [],
+        };
+
+        const response = await fetch(`${network.rpcURL}/gas-estimate`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(message),
+        });
+        const responseData = await response.json();
+        console.log('responseData', responseData);
+
+        // Check if response contains the estimatedGasFees
+        if (responseData.success && responseData.estimatedGasFees) {
+          // Convert the gas fees from wei (or whatever smallest unit is used) to the standard value (ETH)
+          const estimatedGasFeesInETH = parseFloat(responseData.estimatedGasFees) / Math.pow(10, 18);
+
+          // Format it to 8 decimal places
+          const formattedGasFees = estimatedGasFeesInETH.toFixed(8);
+
+          // Optionally log or handle this gas fee
+          console.log('Estimated Gas Fees:', formattedGasFees);
+
+          // Set the state with formatted gas fees
+          setskeletonGasLoading(false); // Assuming you have loading states
+          setGasfee(formattedGasFees); // Assuming setGasfee is your state setter
+        } else {
+          console.error('Error: Invalid response or gas fees missing');
+        }
+      } catch (error) {
+        console.error('Error fetching gas fees:', error);
+      }
+    };
+
+    fetchGasFee();
+  }, [props.network, props.networks, props.enrollmentId, props.pemPrivateKey, props.certsAndKeys]);
 
   return (
     <>
       <div
         id="transaction-container"
         className="h-full max-h-full w-full pt-5 bg-white overflow-y-auto"
-        style={{ maxHeight: 'calc(100vh - 100px)', overflowY: 'auto' }} // Ensure scroll when enlarged
+        style={{ maxHeight: 'calc(100vh - 100px)', overflowY: 'auto', padding: '1rem 0.5rem' }} // Ensure scroll when enlarged
       >
         {contextHolder}
         <div className="w-full bg-white flex justify-center">
-          <p className="text-lg font-bold">Transaction Request</p>
+          <p className="text-slate-800 text-lg font-bold">Signing Request</p>
         </div>
 
-        {skeletonLoading ? (
-          <DappCardSkeleton />
-        ) : (
-          <div className="w-full bg-white flex items-center">
-            <div className="w-1/5 p-4 flex items-center">
-              <img src={dappIcon} alt="Logo" style={{ width: '90%', height: 'auto' }} />
-            </div>
-            <div className="w-4/5 flex flex-col items-center">
-              <p>{dappName}</p>
-              <p>{dappURL}</p>
-            </div>
-          </div>
-        )}
-
         <div className="p-4">
-          <p className="mb-2 font-semibold">Account</p>
+          <p className="mb-2 text-slate-800 text-base font-normal">Account</p>
 
-          <Card variant="outlined" className="mt-4 w-full p-2">
+          <Card variant="outlined" className="mt-4 w-full p-2" style={{ borderRadius: '0.5rem' }}>
             <div className="flex items-center">
               <Avatar alt="Remy Sharp" src={profileImage} sx={{ width: 56, height: 56 }} />
 
               <div className="flex-1 w-full ml-2">
-                <p className="text-gray-900 font-bold truncate">Account 1</p>
-                <p className="text-gray-900 font-bold truncate">({trimValue(props.enrollmentId)})</p>
+                <p className="text-slate-800 text-base font-normal truncate">Account 1</p>
+                <p className="text-[#767e93] text-[0.825rem] font-normal leading-normal truncate">
+                  ({trimValue(props.enrollmentId)})
+                </p>
               </div>
             </div>
           </Card>
         </div>
 
-        <div className="px-8">
-          <div>
-            <div className="mb-4 rounded-xl flex font-sans items-center justify-center content-between min-w-full shadow-lg bg-gradient-to-r from-[#EF5F14] to-[#E88947]">
-              <button
-                className={`font-sans ${
-                  selectedTab === 1
-                    ? 'bg-white'
-                    : 'text-white bg-transparent focus:text-white hover:bg-white hover:text-black'
-                } ${
-                  disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'
-                } text-sm font-bold w-full p-2 m-1.5 border-0 rounded-lg flex justify-center focus:outline-0 focus:shadow-outline`}
-                onClick={() => setSelectedTab(1)}>
-                Details
-              </button>
-              <button
-                className={`font-sans ${
-                  selectedTab === 2
-                    ? 'bg-white'
-                    : 'text-white bg-transparent focus:text-white hover:bg-white hover:text-black'
-                } ${
-                  disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'
-                } text-sm font-bold w-full p-2 m-1.5 border-0 rounded-lg flex justify-center focus:outline-0 focus:shadow-outline`}
-                onClick={() => setSelectedTab(2)}>
-                Hex
-              </button>
+        <div>
+          <div className="w-full font-sans text-sm">
+            <div className="w-full px-4 py-1 text-xs text-gray-500 clearsans flex justify-between">
+              <p className="text-[#767e93] text-base font-normal">Origin:</p>
+              {/* Truncate dappURL to a maximum of 15 characters, followed by "..." if it exceeds the limit */}
+              {skeletonLoading ? (
+                <DappCardSkeleton />
+              ) : (
+                <div className="w-full bg-white flex items-center">
+                  <div className="w-full flex justify-end items-center">
+                    <p className="text-right text-slate-800 text-base font-normal mr-2">
+                      {dappURL.length > 15 ? `${dappURL.slice(0, 15)}...` : dappURL}
+                    </p>
+                    <img src={dappIcon} alt="Logo" style={{ width: '25px', height: 'auto' }} className="rounded-full" />
+                  </div>
+                </div>
+              )}
             </div>
-
-            {selectedTab === 1 && (
-              <div className="w-full font-sans text-sm">
-                <div className="mt-4 w-full p-2 rounded-lg">
-                  <div className="flex justify-between">
-                    <p className="text-gray-900 font-bold truncate">Estimated Fee</p>
-                    <p className="text-gray-900 font-bold truncate">{gasFees} Gini</p>
+            <div className="w-full px-4 py-1 text-xs text-gray-500 clearsans flex justify-between">
+              <p className="text-[#767e93] text-base font-normal ">Network:</p>
+              <p className="text-right text-slate-800 text-base font-normal">{props.network.toUpperCase()}</p>
+            </div>
+            <div className="w-full px-4 py-1 text-xs text-gray-500 clearsans flex justify-between">
+              <p className="text-[#767e93] text-base font-normal ">Transaction fee:</p>
+              {skeletonGasLoading ? (
+                <DappCardSkeleton />
+              ) : (
+                <div className="w-full bg-white flex items-center">
+                  <div className="w-full flex justify-end items-center">
+                    <p className="text-right text-slate-800 text-base font-normal mr-2">{gasfee} GINI</p>
+                    <img src={dappIcon} alt="Logo" style={{ width: '25px', height: 'auto' }} className="rounded-full" />
                   </div>
                 </div>
-              </div>
-            )}
-
-            {selectedTab === 2 && (
-              <div className="w-full font-sans text-sm">
-                <div className="w-full px-4 py-1 text-xs text-gray-500 clearsans flex justify-between">
-                  <p>Origin:</p>
-                  <p>{dappURL}</p>
-                </div>
-                <div className="w-full px-4 py-1 text-xs text-gray-500 clearsans flex justify-between">
-                  <p>Network:</p>
-                  <p>{props.network.toUpperCase()}</p>
-                </div>
-                <div className="w-full mt-3 px-4 py-1 text-xs text-gray-500 clearsans flex justify-between">
-                  <p>You are signing:</p>
-                </div>
-
-                <Card variant="outlined" className="p-2 rounded-lg">
-                  <div className="w-full p-2 rounded-lg">
-                    <div className="flex items-center">
-                      <p
-                        className="text-gray-900 font-bold overflow-hidden"
-                        style={{
-                          display: '-webkit-box',
-                          WebkitBoxOrient: 'vertical',
-                          WebkitLineClamp: 3,
-                          lineClamp: 3,
-                          maxHeight: '4.5em', // Approx 3 lines height
-                          lineHeight: '1.5em', // Approx line height
-                          whiteSpace: 'normal',
-                        }}>
-                        Message: {payloadToHex(transactionParams)}
-                      </p>
-                      <IconButton
-                        onClick={() => handleCopy(payloadToHex(transactionParams))}
-                        className="ml-2"
-                        size="small"
-                        style={{ color: 'gray' }}>
-                        <ContentCopy fontSize="small" />
-                      </IconButton>
-                    </div>
+              )}
+            </div>
+            <div className="mt-4 px-4">
+              <Card variant="outlined" className="p-2 rounded-lg w-full" style={{ borderRadius: '0.5rem' }}>
+                <div className="w-full p-2 rounded-lg">
+                  <div className="flex items-center">
+                    <p
+                      className="text-gray-900 font-bold overflow-hidden Clearsans"
+                      style={{
+                        display: '-webkit-box',
+                        WebkitBoxOrient: 'vertical',
+                        WebkitLineClamp: 3,
+                        lineClamp: 3,
+                        maxHeight: '4.5em', // Approx 3 lines height
+                        lineHeight: '1.5em', // Approx line height
+                        whiteSpace: 'normal',
+                      }}>
+                      <span className="text-[#767e93] text-base font-normal font-['Clear Sans']">
+                        Transaction Payload
+                      </span>{' '}
+                      <span className="text-slate-800 text-xs font-normal">{payloadToHex(transactionParams)}</span>
+                    </p>
+                    <IconButton
+                      onClick={() => handleCopy(payloadToHex(transactionParams))}
+                      className="ml-2"
+                      size="small"
+                      style={{ color: 'gray' }}>
+                      <ContentCopy fontSize="small" />
+                    </IconButton>
                   </div>
-                </Card>
-              </div>
-            )}
+                </div>
+              </Card>
+            </div>
           </div>
         </div>
       </div>
-      <div className="bg-white w-full mt-6 flex flex-col items-center absolute bottom-2">
-        <div className="p-4 w-full">
-          <div className="flex mt-4 w-full">
-            <button
-              onClick={rejectTransaction}
-              type="submit"
-              className="flex w-full items-center h-14 mr-2 justify-center rounded-full px-3 py-1.5 text-sm font-semibold leading-6 text-black shadow-sm ring-1 ring-gray-900/10">
-              Cancel
-            </button>
-            <button
-              onClick={submit}
-              type="submit"
-              style={{
-                background: 'linear-gradient(to right, #EF5F14, #E88947)',
-              }}
-              className="flex w-full items-center h-14 justify-center rounded-full px-3 py-1.5 text-sm font-semibold leading-6 text-white shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">
-              {loading ? <CircularProgress size={24} color="inherit" /> : 'Sign'}
-            </button>
-          </div>
+      <Box sx={{ marginTop: 'auto', width: '100%' }}>
+        <div className="flex mt-4 w-full px-4">
+          <button
+            onClick={rejectTransaction}
+            type="submit"
+            className="flex w-full items-center h-14 mr-2 justify-center rounded-full px-3 py-1.5 text-sm font-semibold leading-6 text-black shadow-sm ring-1 ring-gray-900/10">
+            Cancel
+          </button>
+          <button
+            onClick={submit}
+            type="submit"
+            style={{
+              background: 'linear-gradient(to right, #EF5F14, #E88947)',
+            }}
+            className="flex w-full items-center h-14 justify-center rounded-full px-3 py-1.5 text-sm font-semibold leading-6 text-white shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">
+            {loading ? <CircularProgress size={24} color="inherit" /> : 'Sign'}
+          </button>
         </div>
-      </div>
+      </Box>
     </>
   );
 };
@@ -514,14 +542,9 @@ const DappCardSkeleton = () => {
   return (
     <div className="w-full bg-white flex items-center">
       {/* Skeleton for Image */}
-      <div className="p-4 flex items-center">
-        <Skeleton variant="circular" width={60} height={60} />
-      </div>
-
-      {/* Skeleton for Text */}
-      <div className="w-4/5 flex flex-col items-center">
-        <Skeleton variant="text" width="80%" height={25} />
-        <Skeleton variant="text" width="80%" height={20} />
+      <div className="flex items-center justify-end w-full">
+        <Skeleton variant="text" width="50%" height={25} sx={{ marginRight: '0.5rem' }} />
+        <Skeleton variant="circular" width={25} height={25} />
       </div>
     </div>
   );

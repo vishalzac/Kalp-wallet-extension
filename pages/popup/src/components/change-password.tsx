@@ -128,6 +128,7 @@ const ChangePassword: React.FC<ChangePasswordProps> = props => {
       console.log('All conditions satisfied. Proceed with password change.');
       if (newPassword === confirmNewPassword && currentPassword === props.password) {
         props.setPassword(newPassword, '', 1, true, true);
+        navigate('/Settings');
       }
       // Add your API call here if needed
     } else {
@@ -162,6 +163,13 @@ const ChangePassword: React.FC<ChangePasswordProps> = props => {
     const newPassword = event.target.value;
     setCurrentPassword(newPassword);
   };
+  console.log(
+    'newPassword && confirmNewPassword && isMatch',
+    newPassword && confirmNewPassword && isMatch,
+    newPassword,
+    confirmNewPassword,
+    isMatch,
+  );
 
   const handleNewPasswordChange = (event: any) => {
     const newPassword = event.target.value;
@@ -213,7 +221,7 @@ const ChangePassword: React.FC<ChangePasswordProps> = props => {
         <p className="text-slate-800 text-lg clearsans-bold leading-tight flex justify-center w-3/4">Settings</p>
       </div>
 
-      <div className="flex flex-col w-full mt-6">
+      <div className="flex flex-col w-full mt-4">
         <p className="text-black text-base font-medium leading-tight mb-4">Change Password</p>
         <FormControl sx={{ m: 1, width: '95%' }} variant="outlined">
           <InputLabel
@@ -439,6 +447,11 @@ const ChangePassword: React.FC<ChangePasswordProps> = props => {
             );
           })}
         </Box>
+        {errorMessage && (
+          <p className="flex justify-center font-bold" style={{ color: 'red' }}>
+            {errorMessage}
+          </p>
+        )}
 
         <div className="text-center mt-6">
           <span className="text-[#767e93] text-sm font-normal font-['Clear Sans']">
@@ -452,10 +465,13 @@ const ChangePassword: React.FC<ChangePasswordProps> = props => {
             type="submit"
             onClick={handleSubmit}
             style={{
-              background: !isValid ? '#D3D3D3' : 'linear-gradient(to right, #EF5F14, #E88947)',
+              background:
+                newPassword && confirmNewPassword && isMatch
+                  ? 'linear-gradient(to right, #EF5F14, #E88947)'
+                  : '#D3D3D3',
             }}
-            className="flex h-14 items-center mt-4 w-full justify-center rounded-full px-3 py-1.5 text-sm font-semibold leading-6 text-white shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
-            disabled={!isValid}>
+            className="flex h-14 items-center mt-4 w-full justify-center rounded-full px-3 py-1.5 text-sm font-semibold leading-6 text-white shadow-sm cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+            disabled={!isMatch}>
             Change Password
           </button>
         </Box>

@@ -88,7 +88,7 @@ const ConnectedDapp: React.FC<ConnectedDappProps> = props => {
             <Card
               variant="outlined"
               className="flex items-center justify-between pl-4"
-              sx={{ borderRadius: '12px', height: '4.25rem' }}>
+              sx={{ borderRadius: '0.75rem', height: '4.25rem' }}>
               <div className="flex items-center">
                 <Avatar src={dapp.dappIcon || ''} alt={dapp.dappName || 'Dapp Icon'} sx={{ width: 40, height: 40 }} />
                 <CardContent className="p-0 flex justify-center flex-col">
@@ -102,7 +102,7 @@ const ConnectedDapp: React.FC<ConnectedDappProps> = props => {
           <Card
             variant="outlined"
             className="flex items-center justify-between pl-4 mt-4"
-            sx={{ borderRadius: '12px', height: '4.25rem' }}>
+            sx={{ height: '4.25rem', borderRadius: '0.75rem' }}>
             <div className="flex items-center w-full">
               <CardContent className="p-0 w-full flex flex-col">
                 {/* <div className="flex justify-between text-sm">
@@ -121,10 +121,30 @@ const ConnectedDapp: React.FC<ConnectedDappProps> = props => {
           <Global
             styles={{
               '.MuiDrawer-root > .MuiPaper-root': {
-                padding: '1.5em',
+                paddingTop: '0rem',
+                paddingBottom: '1.5rem',
                 overflow: 'visible',
                 borderTopLeftRadius: 15,
                 borderTopRightRadius: 15,
+                fontFamily: 'Clearsans, sans-serif', // Add Clearsans font here
+              },
+              h3: {
+                fontFamily: 'Clearsans, sans-serif', // Ensure headers use Clearsans
+              },
+              label: {
+                fontFamily: 'Clearsans, sans-serif', // Ensure labels use Clearsans
+              },
+              '.MuiSelect-root': {
+                fontFamily: 'Clearsans, sans-serif', // Apply Clearsans to select inputs
+              },
+              '.MuiMenuItem-root': {
+                fontFamily: 'Clearsans, sans-serif', // Apply Clearsans to menu items
+              },
+              '.MuiPaper-root': {
+                fontFamily: 'Clearsans, sans-serif', // Apply Clearsans to the drawer paper
+              },
+              body: {
+                fontFamily: 'Clearsans, sans-serif', // Apply Clearsans to the whole body
               },
             }}
           />
@@ -166,16 +186,17 @@ const ConnectedDapp: React.FC<ConnectedDappProps> = props => {
               </div>
             </div>
           </SwipeableDrawer>
-
-          <button
-            type="submit"
-            onClick={toggleDrawer(true)}
-            style={{
-              background: 'linear-gradient(to right, #EF5F14, #E88947)',
-            }}
-            className="flex w-full mt-8 items-center h-14 justify-center rounded-full px-3 py-1.5 text-sm font-semibold leading-6 text-white shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">
-            Disconnect
-          </button>
+          <Box sx={{ marginTop: 'auto', width: '100%' }}>
+            <button
+              type="submit"
+              onClick={toggleDrawer(true)}
+              style={{
+                background: 'linear-gradient(to right, #EF5F14, #E88947)',
+              }}
+              className="flex w-full mt-8 items-center h-14 justify-center rounded-full px-3 py-1.5 text-sm font-semibold leading-6 text-white shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">
+              Disconnect
+            </button>
+          </Box>
         </>
       ) : (
         <p>No Dapp connected or selected.</p> // Render fallback if no dapp

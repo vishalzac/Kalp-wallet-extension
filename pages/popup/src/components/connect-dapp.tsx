@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { connect } from 'react-redux';
 import { addDapp, setIsLoggedIn } from '@src/Action/passwordAction';
 import CheckCircleOutlineOutlinedIcon from '@mui/icons-material/CheckCircleOutlineOutlined';
-import { Alert, Skeleton } from '@mui/material';
+import { Alert, Box, Skeleton } from '@mui/material';
 import { Warning } from '@mui/icons-material';
 import moment from 'moment';
 
@@ -67,7 +67,9 @@ const ConnectDapp: React.FC<Props> = props => {
   }, []);
 
   return (
-    <div className="py-5">
+    <div
+      className="py-5 flex flex-col"
+      style={{ padding: '24px 15px', width: '22.5rem', height: '37rem', display: 'flex', flexDirection: 'column' }}>
       <div className="w-full bg-white flex justify-center">
         <p className="text-lg font-bold">Approve Request</p>
       </div>
@@ -110,27 +112,25 @@ const ConnectDapp: React.FC<Props> = props => {
         </Alert>
       </div>
 
-      <div className="bg-white w-full mt-6 flex flex-col items-center absolute bottom-2">
-        <div className="p-4 w-full">
-          <div className="flex mt-4 w-full">
-            <button
-              // onClick={gotoImportWallet}
-              type="submit"
-              className="flex w-full items-center h-14 mr-2 justify-center rounded-full px-3 py-1.5 text-sm font-semibold leading-6 text-black shadow-sm ring-1 ring-gray-900/10">
-              Reject
-            </button>
-            <button
-              onClick={gotoConnectingDapp}
-              type="submit"
-              style={{
-                background: 'linear-gradient(to right, #EF5F14, #E88947)',
-              }}
-              className="flex w-full items-center h-14 justify-center rounded-full px-3 py-1.5 text-sm font-semibold leading-6 text-white shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">
-              Connect
-            </button>
-          </div>
+      <Box sx={{ marginTop: 'auto', width: '100%' }}>
+        <div className="flex mt-4 w-full">
+          <button
+            // onClick={gotoImportWallet}
+            type="submit"
+            className="flex w-full items-center h-14 mr-2 justify-center rounded-full px-3 py-1.5 text-sm font-semibold leading-6 text-black shadow-sm ring-1 ring-gray-900/10">
+            Reject
+          </button>
+          <button
+            onClick={gotoConnectingDapp}
+            type="submit"
+            style={{
+              background: 'linear-gradient(to right, #EF5F14, #E88947)',
+            }}
+            className="flex w-full items-center h-14 justify-center rounded-full px-3 py-1.5 text-sm font-semibold leading-6 text-white shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">
+            Connect
+          </button>
         </div>
-      </div>
+      </Box>
     </div>
   );
 };

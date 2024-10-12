@@ -23,25 +23,73 @@ interface Notification {
   title: string;
   description: string;
   icon: string;
-  date?: string; // Optional date field if you want to add it later
+  date?: string;
 }
 
 const NotificationItem: React.FC<NotificationItemProps> = ({ icon, title, description, date, time, latest }) => {
+  console.log('details for notification', icon, title, description, date, time, latest);
   const navigate = useNavigate(); // Initialize useNavigate for navigation
+  const [showFullDescription, setShowFullDescription] = useState(false);
 
-  console.log(title, description, date, time);
+  const toggleDescription = () => {
+    setShowFullDescription(prevState => !prevState);
+  };
+
+  // Check if description exceeds 60 characters
+  const isLongDescription = description.length > 60;
+  const displayedDescription = isLongDescription && !showFullDescription ? description.slice(0, 48) : description;
+
+  const showNotification = (title: string, description: string) => {
+    console.log('title', title, description);
+    navigate('/show-notification', { state: { title, description } });
+  };
 
   return (
-    <Box className="flex py-4 border-b border-gray-200 cursor-pointer Clearsans items-center">
+    <Box
+      onClick={() => {
+        if (isLongDescription) {
+          showNotification(title, description);
+        }
+      }}
+      className="flex py-4 border-b border-gray-200 cursor-pointer Clearsans items-center"
+      sx={{
+        width: '19.5rem', // Limiting the width of the container
+        maxHeight: '37rem', // Limiting the height of the container
+        overflow: 'hidden', // Prevent overflow beyond container
+        cursor: isLongDescription ? 'pointer' : 'default',
+      }}>
       <Avatar sx={{ width: 40, height: 40, background: '#ededed' }} className="mr-4">
-        <img src={icon || logoImage} style={{ width: '50%' }} />
+        <img src={icon || logoImage} style={{ width: '50%' }} alt="icon" />
       </Avatar>
       <Box className="flex-1">
-        <p className="font-normal text-[0.85rem] text-gray-500">{title}</p>
-        <p className="font-normal text-sm mt-2">{description}</p>
-        <p className="text-xs text-gray-500 mt-2">
-          {moment(`${date}, ${time}`, 'DD/MM/YYYY, HH:mm:ss').format('MMMM D, h:mm A')}
+        {/* Title - wraps to 2 lines and breaks long words */}
+        <p
+          className="font-bold text-[0.85rem] text-black"
+          style={{
+            display: '-webkit-box',
+            WebkitLineClamp: 2, // Limit to 2 lines
+            WebkitBoxOrient: 'vertical',
+            overflow: 'hidden',
+            wordBreak: 'break-word', // Break long words
+          }}>
+          {title}
         </p>
+
+        {/* Description with "Read more" if it's too long */}
+        <p
+          className="font-normal text-sm mt-2 text-justify"
+          style={{
+            display: '-webkit-box',
+            WebkitLineClamp: showFullDescription ? 'none' : 2, // Toggle for full/short view
+            WebkitBoxOrient: 'vertical',
+            overflow: 'hidden',
+            wordBreak: 'break-word', // Ensure long words break
+          }}>
+          {displayedDescription} {isLongDescription && <span className="text-blue">...Read more</span>}
+        </p>
+
+        {/* Date and time */}
+        <p className="text-[0.8rem] text-gray-500 mt-2">{moment(`${date} ${time}`).format('MMMM D, h:mm A')}</p>
       </Box>
       {latest && <div className="w-2.5 h-2.5 bg-[#ef5f14] rounded-full"></div>}
     </Box>
@@ -63,12 +111,12 @@ interface NotificationsProps {
 
 const Notifications: React.FC<NotificationsProps> = props => {
   const navigate = useNavigate(); // Initialize useNavigate for navigation
-
+  const [nID, setNID] = useState(props.notificationLastId);
   const handleBackClick = () => {
     navigate('/home'); // Navigate back to the previous page
   };
 
-  console.log('notificationList', props.notificationList);
+  console.log('notificationList', props.notificationList, props.notificationLastId);
   useEffect(() => {
     const latestNotification =
       props.notificationList.length > 0
@@ -77,13 +125,6 @@ const Notifications: React.FC<NotificationsProps> = props => {
           )
         : { id: '0' };
 
-    console.log(
-      'new',
-      props.notificationList[props.notificationList.length - 1],
-      props.notificationList.length,
-      latestNotification,
-      props.notificationLastId,
-    );
     if (Number(latestNotification.id || '0') >= Number(props.notificationLastId)) {
       getLatestNotifications(latestNotification.id);
     }
@@ -112,7 +153,16 @@ const Notifications: React.FC<NotificationsProps> = props => {
   // Function to fetch latest notifications
   const getLatestNotifications = async (lastID: string): Promise<void> => {
     try {
-      const response = await fetch(`http://localhost:8080/latest-notifications?lastid=${lastID}`);
+      const response = await fetch('https://stg-wallet-notification.p2eppl.com/notification/v1/latest', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          lastNotificationID: lastID,
+          version: '0.0.1',
+        }),
+      });
       const data = await response.json();
 
       if (response.ok) {
@@ -156,37 +206,42 @@ const Notifications: React.FC<NotificationsProps> = props => {
           description={notification.description}
           date={new Date(notification.createdTime).toLocaleDateString()}
           time={new Date(notification.createdTime).toLocaleTimeString()}
-          latest={Number(notification.id) > Number(props.notificationLastId) ? true : false}
+          latest={Number(notification.id) > Number(nID) ? true : false}
         />
       );
     });
   };
 
   return (
-    <Box
-      className="Clearsans"
-      sx={{
-        padding: '1.5rem 1.5rem 0rem 1.5rem',
-        width: '22.5rem',
-        height: '37rem',
-        margin: 'auto',
-        display: 'flex',
-        flexDirection: 'column',
-      }}>
-      <Box className="flex items-center mb-4 justify-between">
-        <div className="flex items-center">
-          <Button onClick={handleBackClick} sx={{ minWidth: 'auto', padding: 0, marginRight: '0.5rem' }}>
-            <ArrowBackIosIcon sx={{ fontSize: '1rem', color: '#1A202C' }} />
-          </Button>
-          <p className="clearsans text-lg font-bold flex justify-center w-3/4" style={{ color: '#1A202C' }}>
-            Notifications
-          </p>
-        </div>
+    <div className="p-4" style={{ width: '22.5rem', height: '37rem' }}>
+      <Box
+        className="Clearsans"
+        sx={{
+          margin: 'auto',
+          display: 'flex',
+          flexDirection: 'column',
+        }}>
+        <Box className="flex items-center mb-4 justify-between">
+          <div className="flex items-center">
+            <Button onClick={handleBackClick} sx={{ minWidth: 'auto', padding: 0, marginRight: '0.5rem' }}>
+              <ArrowBackIosIcon sx={{ fontSize: '1rem', color: '#1A202C' }} />
+            </Button>
+            <p className="clearsans text-lg font-bold flex justify-center w-3/4" style={{ color: '#1A202C' }}>
+              Notifications
+            </p>
+          </div>
+        </Box>
+        <Box
+          className="w-full bg-white"
+          sx={{
+            flexGrow: 1, // This allows the Box to take up all remaining vertical space
+            overflowY: 'auto', // This enables the vertical scrollbar when content overflows
+            maxHeight: 'calc(37rem - 4rem)', // This constrains the height and subtracts space for the header
+          }}>
+          {renderNotifications(props.notificationList)}
+        </Box>
       </Box>
-      <Box className="w-full bg-white" sx={{ flexGrow: 1 }}>
-        {renderNotifications(props.notificationList)}
-      </Box>
-    </Box>
+    </div>
   );
 };
 

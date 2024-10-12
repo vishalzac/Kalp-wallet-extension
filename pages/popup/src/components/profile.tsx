@@ -170,6 +170,7 @@ const ProfileSidebar: React.FC<Props> = props => {
           />
         </ListItem>
         <ListItem
+          onClick={logout}
           style={{
             marginTop: '1rem',
             marginBottom: '1rem',

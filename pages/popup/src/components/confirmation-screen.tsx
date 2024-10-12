@@ -118,7 +118,9 @@ const ConfirmationScreen: React.FC = () => {
 
   return (
     <>
-      <div className="clearsans flex flex-col" style={{ padding: '24px 20px', width: '22.5rem', height: '37rem' }}>
+      <div
+        className="clearsans flex flex-col"
+        style={{ padding: '24px 20px', width: '22.5rem', height: '37rem', display: 'flex', flexDirection: 'column' }}>
         {fromExtension && (
           <Box className="flex items-center mb-4">
             <Button onClick={handleBackClick} sx={{ minWidth: 'auto', padding: 0, marginRight: '1rem' }}>
@@ -138,7 +140,7 @@ const ConfirmationScreen: React.FC = () => {
           <Card
             variant="outlined"
             className="text-sm mt-3 w-full rounded-2xl"
-            style={{ maxWidth: 400, padding: '10px' }}>
+            style={{ maxWidth: 400, padding: '10px', borderRadius: '0.75rem' }}>
             <CardContent>
               <div className="flex w-full justify-between">
                 <p className="font-semibold" color="textSecondary">
@@ -198,19 +200,19 @@ const ConfirmationScreen: React.FC = () => {
             </CardContent>
           </Card>
         </div>
-      </div>
-      <div className="bg-white w-full px-4 mt-6 flex flex-col items-center absolute bottom-2">
-        <div className="flex mt-4 w-full">
-          <button
-            onClick={gotoDashBoard}
-            type="submit"
-            style={{
-              background: 'linear-gradient(to right, #EF5F14, #E88947)',
-            }}
-            className="flex w-full items-center h-14 justify-center rounded-full px-3 py-1.5 text-sm font-semibold leading-6 text-white shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">
-            View on dashboard
-          </button>
-        </div>
+        <Box sx={{ marginTop: 'auto', width: '100%' }}>
+          <div className="flex mt-4 w-full">
+            <button
+              onClick={gotoDashBoard}
+              type="submit"
+              style={{
+                background: 'linear-gradient(to right, #EF5F14, #E88947)',
+              }}
+              className="flex w-full items-center h-14 justify-center rounded-full px-3 py-1.5 text-sm font-semibold leading-6 text-white shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">
+              View on dashboard
+            </button>
+          </div>
+        </Box>
       </div>
     </>
   );

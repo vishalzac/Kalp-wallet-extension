@@ -21,6 +21,7 @@ import { useNavigate } from 'react-router-dom';
 import { connect } from 'react-redux';
 import { setConfirmSeedPhrase, setCertsAndAddress, setPassword, setSeedPhrase } from '@src/Action/passwordAction';
 import { createCsr, getEnrollmentId, getKeyPairFromSeedPhrase, getSecret, enrollCsr } from 'kalp-wallet-ts';
+import { VisibilityOffPassword, VisibilityPassword } from '../assets/transactions-list';
 
 interface ImportWalletProps {
   setPassword: (password: string, enrollmentID: string, a: number, b: boolean, c: boolean) => void;
@@ -265,20 +266,22 @@ const ImportWallet: React.FC<ImportWalletProps> = props => {
       });
       setLoading(false);
 
-      navigate('/dash/home'); // Navigate to the /about route
+      navigate('/dash/import-wallet-success'); // Navigate to the /about route
     }
   };
 
   return (
-    <Box className="flex flex-col clearsans items-center p-6 h-full max-w-md mx-auto">
-      <p className="text-xl font-semibold mb-4">Import Wallet</p>
-      <div className="flex justify-between w-full items-center">
-        <p className="text-lg">Enter Seed Phrase</p>
-        <IconButton onClick={toggleSeedphraseVisibility}>
-          {showSeedphrase ? <VisibilityOff /> : <Visibility />}
+    <Box className="flex flex-col Clearsans items-center px-6 py-3 h-full max-w-md mx-auto">
+      <p className="text-slate-800 text-lg font-bold font-['Clear Sans'] leading-7">Import Wallet</p>
+      <div className="flex justify-between w-full my-4 items-center">
+        <p className="text-slate-800 text-lg font-bold font-['Clear Sans'] leading-7">Enter Seed Phrase</p>
+        <IconButton sx={{ color: 'black' }} onClick={toggleSeedphraseVisibility}>
+          {showSeedphrase ? <VisibilityOffPassword /> : <VisibilityPassword />}
         </IconButton>
       </div>
-      <Alert severity="info">You can paste your entire secret recovery phrase into any field.</Alert>
+      <Alert sx={{ fontFamily: 'Clearsans' }} severity="info">
+        You can paste your entire secret recovery phrase into any field.
+      </Alert>
 
       <form onSubmit={handleSubmit}>
         <div className="flex basis-1/2 flex-col items-center justify-start">
@@ -286,7 +289,18 @@ const ImportWallet: React.FC<ImportWalletProps> = props => {
             <Box className="grid grid-cols-3 gap-x-4 gap-y-2 w-full mt-5 mb-5">
               {Array.from({ length: 12 }).map((_, index) => (
                 <FormControl key={index} sx={{ m: 0.5, width: '90%' }} variant="outlined">
-                  <InputLabel htmlFor={`outlined-adornment-${index}`}>{`${index + 1}.`}</InputLabel>
+                  <InputLabel
+                    htmlFor={`outlined-adornment-${index}`}
+                    sx={{
+                      fontSize: '16px',
+                      fontFamily: 'ClearSans',
+                      color: 'black',
+                      top: '-5px',
+                      '&.Mui-focused': {
+                        color: 'black',
+                        fontWeight: 'normal', // Prevent the blue color on focus
+                      },
+                    }}>{`${index + 1}.`}</InputLabel>
                   <OutlinedInput
                     type={showSeedphrase ? 'text' : 'password'}
                     label={`${index + 1}.`}
@@ -294,14 +308,47 @@ const ImportWallet: React.FC<ImportWalletProps> = props => {
                     onChange={event => handleInputChange(index, event)}
                     id={`outlined-adornment-${index}`}
                     onPaste={handlePaste}
+                    sx={{
+                      fontSize: '14px',
+                      fontFamily: 'ClearSans',
+                      borderRadius: '8px',
+                      '& .MuiOutlinedInput-input': {
+                        height: '30px', // Set the desired height for the input element
+                        padding: '8px', // Adjust padding for better alignment
+                      },
+                      '&.MuiOutlinedInput-root': {
+                        '& fieldset': {
+                          borderColor: '#AFB4C0', // Default border color
+                        },
+                        '&:hover fieldset': {
+                          borderColor: '#AFB4C0', // Border color on hover
+                        },
+                        '&.Mui-focused fieldset': {
+                          borderColor: '#ef5f14', // Custom focus border color (removes blue)
+                          borderWidth: '1px',
+                        },
+                      },
+                    }}
                     endAdornment={null} // Removed empty endAdornment
                   />
                 </FormControl>
               ))}
             </Box>
 
-            <FormControl sx={{ m: 1, width: '95%' }} variant="outlined">
-              <InputLabel htmlFor="outlined-adornment-password">New Password</InputLabel>
+            <FormControl sx={{ my: 1, width: '100%' }} variant="outlined">
+              <InputLabel
+                htmlFor="outlined-adornment-password"
+                sx={{
+                  fontSize: '14px',
+                  fontWeight: 'bold',
+                  fontFamily: 'ClearSans',
+                  color: '#AFB4C0',
+                  '&.Mui-focused': {
+                    color: '#AFB4C0', // Prevent the blue color on focus
+                  },
+                }}>
+                New Password
+              </InputLabel>
               <OutlinedInput
                 label="New Password"
                 fullWidth
@@ -311,35 +358,64 @@ const ImportWallet: React.FC<ImportWalletProps> = props => {
                 onChange={handlePasswordChange}
                 id="outlined-adornment-password"
                 type={showPassword ? 'text' : 'password'}
+                sx={{
+                  fontSize: '14px',
+                  fontFamily: 'ClearSans',
+                  borderRadius: '8px',
+                  '&.MuiOutlinedInput-root': {
+                    '& fieldset': {
+                      borderColor: '#AFB4C0', // Default border color
+                    },
+                    '&:hover fieldset': {
+                      borderColor: '#AFB4C0', // Border color on hover
+                    },
+                    '&.Mui-focused fieldset': {
+                      borderColor: '#AFB4C0', // Custom focus border color (removes blue)
+                    },
+                  },
+                }}
                 endAdornment={
                   <InputAdornment position="end">
                     <IconButton
                       aria-label="toggle password visibility"
                       onClick={handleClickShowPassword}
-                      // onMouseDown={handleMouseDownPassword}
-                      edge="end">
-                      {showPassword ? <VisibilityOff /> : <Visibility />}
+                      edge="end"
+                      sx={{ color: 'black' }}>
+                      {showPassword ? <VisibilityPassword /> : <VisibilityOffPassword />}
                     </IconButton>
                   </InputAdornment>
                 }
               />
               <Box ml={2}>
-                <Typography variant="body2" component="span" fontSize={11}>
+                <p style={{ fontSize: '14px', color: '#767E93', fontFamily: 'ClearSans' }}>
                   Password strength:{' '}
-                  <Typography
-                    variant="body2"
-                    component="span"
-                    fontWeight={600}
-                    fontSize={11}
-                    color={getStrengthColor(strength)}>
+                  <p
+                    style={{
+                      display: 'inline',
+                      fontFamily: 'ClearSans',
+                      fontSize: '14px',
+                      color: getStrengthColor(strength),
+                    }}>
                     {getStrengthLabel(strength)}
-                  </Typography>
-                </Typography>
+                  </p>
+                </p>
               </Box>
             </FormControl>
 
-            <FormControl sx={{ m: 1, width: '95%' }} variant="outlined">
-              <InputLabel htmlFor="outlined-adornment-password">Confirm Password</InputLabel>
+            <FormControl sx={{ my: 1, width: '100%' }} variant="outlined">
+              <InputLabel
+                htmlFor="outlined-adornment-password"
+                sx={{
+                  fontSize: '14px',
+                  fontWeight: 'bold',
+                  fontFamily: 'ClearSans',
+                  color: '#AFB4C0',
+                  '&.Mui-focused': {
+                    color: '#AFB4C0', // Prevent the blue color on focus
+                  },
+                }}>
+                Confirm Password
+              </InputLabel>
               <OutlinedInput
                 label="Confirm Password"
                 fullWidth
@@ -348,19 +424,36 @@ const ImportWallet: React.FC<ImportWalletProps> = props => {
                 onChange={handleConfirmPasswordChange}
                 id="outlined-adornment-password"
                 type={showConfirmPassword ? 'text' : 'password'}
+                sx={{
+                  fontSize: '14px',
+                  fontFamily: 'ClearSans',
+                  borderRadius: '8px',
+                  '&.MuiOutlinedInput-root': {
+                    '& fieldset': {
+                      borderColor: '#AFB4C0', // Default border color
+                    },
+                    '&:hover fieldset': {
+                      borderColor: '#AFB4C0', // Border color on hover
+                    },
+                    '&.Mui-focused fieldset': {
+                      borderColor: '#AFB4C0', // Custom focus border color (removes blue)
+                    },
+                  },
+                }}
                 endAdornment={
                   <InputAdornment position="end">
                     <IconButton
                       aria-label="toggle password visibility"
                       onClick={handleClickShowConfirmPassword}
-                      // onMouseDown={handleMouseDownPassword}
-                      edge="end">
-                      {showConfirmPassword ? <VisibilityOff /> : <Visibility />}
+                      edge="end"
+                      sx={{ color: 'black' }}>
+                      {showConfirmPassword ? <VisibilityPassword /> : <VisibilityOffPassword />}
                     </IconButton>
                   </InputAdornment>
                 }
               />
             </FormControl>
+
             {errorMessage && (
               <p className="flex justify-center font-bold" style={{ color: 'red' }}>
                 {errorMessage}
@@ -368,7 +461,7 @@ const ImportWallet: React.FC<ImportWalletProps> = props => {
             )}
             <Popper open={open} anchorEl={anchorEl} placement="right-start" style={{ zIndex: 1, marginLeft: 10 }}>
               <div
-                className="border rounded-lg shadow-lg"
+                className="border rounded-lg shadow-lg clearsans"
                 style={{
                   position: 'relative',
                   width: '22.5rem',
@@ -377,37 +470,35 @@ const ImportWallet: React.FC<ImportWalletProps> = props => {
                   backgroundColor: '#1E2029',
                   bottom: '6rem',
                   right: '2rem',
-                  fontFamily:
-                    "Poppins, Helvetica, ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji'",
                 }}>
-                <p className="text-white">Password should contain:</p>
+                <p className="text-white text-xs font-bold">Password should contain:</p>
                 <List dense>
-                  <ListItem className={passwordCriteria.length ? 'text-green-600' : 'text-red-600'}>
-                    <p className="flex w-full justify-between">
+                  <ListItem style={{ color: passwordCriteria.length ? '#0CAB7C' : '#F44336' }}>
+                    <p className="flex w-full font-medium justify-between">
                       8 - 20 characters
                       {passwordCriteria.length && <CheckIcon />}
                     </p>
                   </ListItem>
-                  <ListItem className={passwordCriteria.digit ? 'text-green-600' : 'text-red-600'}>
-                    <p className="flex w-full justify-between">
+                  <ListItem style={{ color: passwordCriteria.digit ? '#0CAB7C' : '#F44336' }}>
+                    <p className="flex w-full font-medium justify-between">
                       1 digit
                       {passwordCriteria.digit && <CheckIcon />}
                     </p>
                   </ListItem>
-                  <ListItem className={passwordCriteria.upperCase ? 'text-green-600' : 'text-red-600'}>
-                    <p className="flex w-full justify-between">
+                  <ListItem style={{ color: passwordCriteria.upperCase ? '#0CAB7C' : '#F44336' }}>
+                    <p className="flex w-full font-medium justify-between">
                       1 upper case alphabet
                       {passwordCriteria.upperCase && <CheckIcon />}
                     </p>
                   </ListItem>
-                  <ListItem className={passwordCriteria.lowerCase ? 'text-green-600' : 'text-red-600'}>
-                    <p className="flex w-full justify-between">
+                  <ListItem style={{ color: passwordCriteria.lowerCase ? '#0CAB7C' : '#F44336' }}>
+                    <p className="flex w-full font-medium justify-between">
                       1 lower case alphabet
                       {passwordCriteria.lowerCase && <CheckIcon />}
                     </p>
                   </ListItem>
-                  <ListItem className={passwordCriteria.specialChar ? 'text-green-600' : 'text-red-600'}>
-                    <p className="flex w-full justify-between">
+                  <ListItem style={{ color: passwordCriteria.specialChar ? '#0CAB7C' : '#F44336' }}>
+                    <p className="flex w-full font-medium justify-between">
                       1 special character (@#$%^&*(),.?":{}|)
                       {passwordCriteria.specialChar && <CheckIcon />}
                     </p>
@@ -428,16 +519,18 @@ const ImportWallet: React.FC<ImportWalletProps> = props => {
               </div>
             </Popper>
 
-            <p className="text-xs text-gray-500">This password will unlock your Kalp Wallet only on this device.</p>
+            <p className="text-gray-500 mt-4 text-center text-sm font-normal font-['Clear Sans'] leading-normal">
+              This password will unlock your Kalp Wallet only on this device.
+            </p>
           </div>
         </div>
-        <p className="my-5 text-xs text-gray-500">
+        <p className="my-5 mt-6 text-center text-gray-500 text-sm font-normal font-['Clear Sans'] leading-normal">
           By proceeding, you agree to Kalp Wallet's{' '}
           <a
             href="https://www.kalp.digital/KalpWalletTerms"
             target="_blank"
-            style={{ color: '#EF5F14' }}
-            className="font-semibold leading-6">
+            style={{ color: '#EF5F14', textDecoration: 'underline' }}
+            className="font-normal leading-6">
             Terms and Conditions
           </a>
         </p>
@@ -448,7 +541,7 @@ const ImportWallet: React.FC<ImportWalletProps> = props => {
           style={{
             background: 'linear-gradient(to right, #EF5F14, #E88947)',
           }}
-          className="flex h-12 items-center w-full justify-center rounded-full px-3 py-1.5 text-sm font-semibold leading-6 text-white shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">
+          className="flex h-14 mt-4 items-center w-full justify-center rounded-full px-3 py-1.5 text-center text-base font-bold leading-6 text-white shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">
           {loading ? <CircularProgress size={24} color="inherit" /> : 'Continue'}
         </button>
       </form>

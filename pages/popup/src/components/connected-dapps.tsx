@@ -98,7 +98,7 @@ const ConnectedDapps: React.FC<ConnectedDappsProps> = props => {
               variant="outlined"
               key={index}
               className="flex items-center justify-between pl-4 cursor-pointer"
-              sx={{ borderRadius: '12px', height: '4.25rem' }}>
+              sx={{ borderRadius: '0.75rem', height: '4.25rem' }}>
               <div className="flex items-center">
                 <Avatar src={site.dappIcon} alt={site.dappName} sx={{ width: 40, height: 40 }} />
                 <CardContent className="p-0 flex justify-center flex-col">

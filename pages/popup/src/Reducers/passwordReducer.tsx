@@ -55,6 +55,10 @@ const initialState: {
     logo: string;
   }[];
   notificationList: any[];
+  addressBook: {
+    nickName: string;
+    enrollmentId: string;
+  }[];
 } = {
   password: '',
   page: 0,
@@ -91,6 +95,7 @@ const initialState: {
       nickName: 'acs',
     },
   ],
+  addressBook: [],
   connectedDapps: [], // Properly initialized as an empty array of Dapp
   transactionList: [], // Initialized as an empty array
   smartContractTransactions: [], // Initialized as an empty array
@@ -103,13 +108,15 @@ const initialState: {
     //   channelName: 'kalpstagenet',
     //   isTestNet: false,
     // },
-    // {
-    //   networkName: 'Kalp Stagenet',
-    //   rpcURL: 'https://stg-kalp-gateway.p2eppl.com/transaction/v1',
-    //   nglURL: 'https://dev-userreg-gov.p2eppl.com/v1',
-    //   channelName: 'kalpstagenet',
-    //   isTestNet: true,
-    // },
+    {
+      networkName: 'Kalp Stagenet',
+      network: 'STAGENET',
+      rpcURL: 'https://stg-kalp-gateway.p2eppl.com/transaction/v1',
+      nglURL: 'https://stg-userreg-gov.p2eppl.com/v1',
+      nglChannelName: 'kalpstagenet',
+      channelName: 'kalp',
+      isTestNet: true,
+    },
     {
       networkName: 'Kalp Testnet',
       network: 'TESTNET',
@@ -145,6 +152,46 @@ const passwordReducer = (state = initialState, action: any) => {
         page: action.payload.page,
         isLoggedIn: action.payload.isLoggedIn,
         isSignedUp: action.payload.isSignedUp,
+      };
+    }
+    case 'UPDATE_TOKEN_BALANCE': {
+      const { tokenName, balance } = action.payload;
+      console.log('tokenName, balance', tokenName, balance);
+      return {
+        ...state,
+        addressBook: state.tokens.map(token =>
+          token.tokenName.toLowerCase() === tokenName.toLowerCase() ? { ...token, balance } : token,
+        ),
+      };
+    }
+    case 'EDIT_ADDRESS': {
+      const { enrollmentId, nickName, index } = action.payload;
+      console.log('enrollmentId, nickName, index', enrollmentId, nickName, index);
+      return {
+        ...state,
+        addressBook: state.addressBook.map((contact, i) =>
+          i === index ? { ...contact, enrollmentId, nickName } : contact,
+        ),
+      };
+    }
+    case 'DELETE_ADDRESS': {
+      const { index } = action.payload;
+
+      return {
+        ...state,
+        addressBook: state.addressBook.filter((_, i) => i !== index),
+      };
+    }
+    case 'ADD_ADDRESS': {
+      return {
+        ...state,
+        addressBook: [
+          ...state.addressBook,
+          {
+            enrollmentId: action.payload.enrollmentId,
+            nickName: action.payload.nickName,
+          },
+        ],
       };
     }
     case 'IMPORT_TOKEN': {

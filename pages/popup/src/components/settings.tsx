@@ -34,18 +34,7 @@ interface SettingsProps {
 const Settings: React.FC<SettingsProps> = props => {
   const navigate = useNavigate(); // Initialize useNavigate for navigation
   const dispatch = useDispatch();
-  const removeWallet = () => {
-    dispatch(resetAppState());
-    localStorage.clear();
-    chrome.runtime.sendMessage({ type: 'CLEAR_STORAGE' }, response => {
-      if (response.success) {
-        console.log('Background storage cleared.');
-        chrome.runtime.reload();
-      } else {
-        console.error('Failed to clear background storage.');
-      }
-    });
-  };
+
   const handleBackClick = () => {
     navigate('/ProfileSidebar'); // Navigate back to the previous page
   };
@@ -62,7 +51,23 @@ const Settings: React.FC<SettingsProps> = props => {
       setCurrentPassword(newPassword);
     };
     const handleClickShowCurrentPassword = () => setShowCurrentPassword(!showCurrentPassword);
-
+    const [error, setError] = useState('');
+    const removeWallet = () => {
+      if (props.password !== currentPassword) {
+        setError('Incorrect Password');
+        return;
+      }
+      dispatch(resetAppState());
+      localStorage.clear();
+      chrome.runtime.sendMessage({ type: 'CLEAR_STORAGE' }, response => {
+        if (response.success) {
+          console.log('Background storage cleared.');
+          chrome.runtime.reload();
+        } else {
+          console.error('Failed to clear background storage.');
+        }
+      });
+    };
     return (
       <div className="p-4 text-center">
         <h2 className="text-slate-800 text-lg font-bold Clearsans">Enter password to remove wallet</h2>
@@ -123,6 +128,11 @@ const Settings: React.FC<SettingsProps> = props => {
             }
           />
         </FormControl>
+        {error && (
+          <p className="flex justify-center font-bold" style={{ color: 'red' }}>
+            {error}
+          </p>
+        )}
         <div className="bg-white w-full flex flex-col items-center bottom-2">
           <div className="p-4 w-full">
             <div className="flex mt-4 w-full">
@@ -157,7 +167,9 @@ const Settings: React.FC<SettingsProps> = props => {
   const [open, setOpen] = React.useState(false);
   const toggleDrawer = (newOpen: boolean) => () => {
     console.log('hello boys', newOpen);
-
+    if (!newOpen) {
+      setShowNewComponent(false);
+    }
     setOpen(newOpen);
   };
   const container = window !== undefined ? () => window().document.body : undefined;
@@ -344,10 +356,30 @@ const Settings: React.FC<SettingsProps> = props => {
       <Global
         styles={{
           '.MuiDrawer-root > .MuiPaper-root': {
-            padding: '1.5em',
+            paddingTop: '0rem',
+            paddingBottom: '1.5rem',
             overflow: 'visible',
             borderTopLeftRadius: 15,
             borderTopRightRadius: 15,
+            fontFamily: 'Clearsans, sans-serif', // Add Clearsans font here
+          },
+          h3: {
+            fontFamily: 'Clearsans, sans-serif', // Ensure headers use Clearsans
+          },
+          label: {
+            fontFamily: 'Clearsans, sans-serif', // Ensure labels use Clearsans
+          },
+          '.MuiSelect-root': {
+            fontFamily: 'Clearsans, sans-serif', // Apply Clearsans to select inputs
+          },
+          '.MuiMenuItem-root': {
+            fontFamily: 'Clearsans, sans-serif', // Apply Clearsans to menu items
+          },
+          '.MuiPaper-root': {
+            fontFamily: 'Clearsans, sans-serif', // Apply Clearsans to the drawer paper
+          },
+          body: {
+            fontFamily: 'Clearsans, sans-serif', // Apply Clearsans to the whole body
           },
         }}
       />
@@ -362,7 +394,7 @@ const Settings: React.FC<SettingsProps> = props => {
         ModalProps={{
           keepMounted: true,
         }}>
-        <Box className="w-12 h-1.5 bg-[#afb4c0] rounded-[100px] mx-auto mb-3"></Box>
+        <Box className="w-12 h-1.5 bg-[#afb4c0] rounded-[100px] mx-auto my-3"></Box>
 
         {!showNewComponent ? (
           <>

@@ -19,9 +19,25 @@ import moment from 'moment';
 import { addSmartContractTransaction, addTransaction } from '@src/Action/passwordAction';
 import { Global } from '@emotion/react';
 import { VisibilityPassword, VisibilityOffPassword } from './assets/transactions-list';
+import { evaluateTransaction, submitTransaction } from 'kalp-wallet-ts';
 const drawerBleeding = 0;
+
+interface Network {
+  networkName: string;
+  nglURL: string;
+  channelName: string;
+  nglChannelName: string;
+  isTestNet: boolean;
+  rpcURL: string;
+}
+
 interface Props {
+  password: string;
   enrollmentId: string;
+  pemPrivateKey: string;
+  network: string;
+  networks: Network[];
+  certsAndKeys: Record<string, { certificate: string }>;
   addTransaction: (
     date: string,
     token: string,
@@ -41,17 +57,61 @@ const ConfirmSendToken: React.FC<Props> = props => {
   const location = useLocation();
   const [amount, setAmount] = useState('');
   const navigate = useNavigate(); // Initialize useNavigate for navigation
-  useEffect(() => {
-    const data = location.state;
+  const [gasfee, setGasfee] = useState('');
 
-    setRecipientAddress(data.recipientAddress);
-    setAmount(data.amount);
-  });
+  useEffect(() => {
+    const fetchGasFee = async () => {
+      try {
+        const data = location.state;
+
+        if (data) {
+          setRecipientAddress(data.recipientAddress);
+
+          // Convert the amount from string to a number, multiply by 10^18, and set it back as string
+
+          setAmount(data.amount);
+        }
+
+        const privateKeyString = props.pemPrivateKey;
+        const certificate = props.certsAndKeys[props.network]?.certificate;
+
+        const network = props.networks.find(network => network.networkName === props.network);
+
+        if (!network) {
+          throw new Error('Network not found');
+        }
+
+        // Call the async function evaluateTransaction
+        const getGasFee = await evaluateTransaction(
+          network.networkName,
+          network.rpcURL, // Assuming rpcURL is equivalent to nglURL
+          props.enrollmentId,
+          privateKeyString,
+          certificate,
+          network.channelName,
+          'kalpacc',
+          'GetGasFees',
+          [],
+        );
+
+        // Handle the gas fee result (you might want to store it in a state variable)
+        console.log('Gas fees:', getGasFee);
+        const formattedFees = (getGasFee / Math.pow(10, 18)).toFixed(8);
+
+        setGasfee(formattedFees); // If you need to store the gas fee in a state
+      } catch (error) {
+        console.error('Error fetching gas fees:', error);
+      }
+    };
+
+    fetchGasFee();
+  }, [location.state, props.network, props.networks, props.enrollmentId, props.pemPrivateKey, props.certsAndKeys]);
+
   const gotoHome = () => {
     navigate('/home');
   };
   const handleBackClick = () => {
-    navigate('/send-token'); // Navigate back to the previous page
+    navigate('/home'); // Navigate back to the previous page
   };
   const [open, setOpen] = React.useState(false);
   const toggleDrawer = (newOpen: boolean) => () => {
@@ -73,11 +133,65 @@ const ConfirmSendToken: React.FC<Props> = props => {
       const newPassword = event.target.value;
       setCurrentPassword(newPassword);
     };
-    const handleClickShowCurrentPassword = () => setShowCurrentPassword(!showCurrentPassword);
 
+    console.log('props from send', props);
+    const [error, setError] = useState('');
+
+    const handleClickShowCurrentPassword = () => setShowCurrentPassword(!showCurrentPassword);
+    const SendTokens = async () => {
+      if (props.password !== currentPassword) {
+        setError('Incorrect Password');
+        return;
+      }
+      const privateKeyString = props.pemPrivateKey;
+      const certificate = props.certsAndKeys[props.network]?.certificate;
+
+      const network = props.networks.find((network: Network) => network.networkName === props.network);
+
+      if (!network) {
+        throw new Error('Network not found');
+      }
+
+      const numericAmount = parseFloat(amount) * Math.pow(10, 18);
+      const makeTransaction = await submitTransaction(
+        network.networkName,
+        network.rpcURL, // Assuming rpcURL is equivalent to nglURL
+        props.enrollmentId,
+        privateKeyString,
+        certificate,
+        network.channelName,
+        'kalpacc',
+        'transfer',
+        [recipientAddress, numericAmount.toString()],
+      );
+
+      console.log('make transaction', makeTransaction);
+      props.addTransaction(
+        moment().format(),
+        'GINI',
+        props.enrollmentId,
+        recipientAddress,
+        '',
+        'confirmed',
+        amount,
+        makeTransaction,
+        gasfee,
+      );
+      navigate('/send-tokens', {
+        state: {
+          status: 'confirmed',
+          totalTokens: amount,
+          networkFee: gasfee,
+          from: props.enrollmentId,
+          to: recipientAddress,
+          date: moment().format(),
+          transactionId: makeTransaction,
+        },
+      });
+    };
     return (
       <div className="p-4 text-center">
-        <h2 className="text-slate-800 text-lg font-bold Clearsans">Enter password to remove wallet</h2>
+        <h2 className="text-slate-800 text-lg font-bold Clearsans">Enter your login password</h2>
         <FormControl sx={{ m: 1, width: '95%' }} variant="outlined">
           <InputLabel
             htmlFor="outlined-adornment-password"
@@ -135,6 +249,11 @@ const ConfirmSendToken: React.FC<Props> = props => {
             }
           />
         </FormControl>
+        {error && (
+          <p className="flex justify-center font-bold" style={{ color: 'red' }}>
+            {error}
+          </p>
+        )}
         <div className="bg-white w-full flex flex-col items-center bottom-2">
           <div className="p-4 w-full">
             <div className="flex mt-4 w-full">
@@ -160,34 +279,19 @@ const ConfirmSendToken: React.FC<Props> = props => {
       </div>
     );
   };
-  const SendTokens = () => {
-    props.addTransaction(
-      moment().format(),
-      'GINI',
-      props.enrollmentId,
-      recipientAddress,
-      '',
-      'confirmed',
-      amount,
-      'xyz',
-      '1',
-    );
-    navigate('/send-tokens', {
-      state: {
-        status: 'confirmed',
-        totalTokens: amount,
-        networkFee: '1',
-        from: props.enrollmentId,
-        to: recipientAddress,
-        date: moment().format(),
-        transactionId: 'xyz',
-      },
-    });
-  };
 
   return (
     <>
-      <Box className="clearsans" sx={{ padding: '1.5rem', margin: 'auto', width: '22.5rem', height: '37rem' }}>
+      <Box
+        className="clearsans"
+        sx={{
+          padding: '1.5rem',
+          margin: 'auto',
+          width: '22.5rem',
+          height: '37rem',
+          display: 'flex',
+          flexDirection: 'column',
+        }}>
         <Box className="flex items-center mb-4">
           <Button onClick={handleBackClick} sx={{ minWidth: 'auto', padding: 0, marginRight: '1rem' }}>
             <ArrowBackIos sx={{ fontSize: '1rem', color: '#1A202C' }} />
@@ -294,17 +398,15 @@ const ConfirmSendToken: React.FC<Props> = props => {
           <div className="flex justify-between w-full">
             <p className="ext-[#767e93] text-base font-normal">Network Fee</p>
 
-            <p className="text-[#767e93] text-lg font-medium">1 Gini</p>
+            <p className="text-[#767e93] text-lg font-medium">{gasfee} Gini</p>
           </div>
         </Box>
-      </Box>
-      <div className="bg-white w-full mt-6 flex flex-col items-center absolute bottom-2">
-        <div className="p-4 w-full">
-          <div className="flex mt-4 w-full justify-evenly">
+        <Box sx={{ marginTop: 'auto', width: '100%' }}>
+          <div className="flex mt-4 w-full justify-between">
             <button
               type="submit"
               onClick={gotoHome}
-              className="flex w-5/12 items-center h-14 ring-1 ring-gray-900/10 justify-center rounded-full px-3 py-1.5 text-sm font-semibold leading-6 text-black shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">
+              className="flex w-1/2 mr-4 items-center h-14 ring-1 ring-gray-900/10 justify-center rounded-full px-3 py-1.5 text-sm font-semibold leading-6 text-black shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">
               Cancel
             </button>
             <button
@@ -316,19 +418,40 @@ const ConfirmSendToken: React.FC<Props> = props => {
                     ? 'linear-gradient(to right, #EF5F14, #E88947)'
                     : 'linear-gradient(to right, #ccc, #ddd)', // Gray gradient when disabled
               }}
-              className="flex w-5/12 items-center h-14 justify-center rounded-full px-3 py-1.5 text-sm font-semibold leading-6 text-white shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">
+              className="flex w-1/2 items-center h-14 justify-center rounded-full px-3 py-1.5 text-sm font-semibold leading-6 text-white shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">
               Send Tokens
             </button>
           </div>
-        </div>
-      </div>
+        </Box>
+      </Box>
+
       <Global
         styles={{
           '.MuiDrawer-root > .MuiPaper-root': {
-            padding: '1.5em',
+            padding: '1rem',
+            paddingBottom: '1.5rem',
             overflow: 'visible',
             borderTopLeftRadius: 15,
             borderTopRightRadius: 15,
+            fontFamily: 'Clearsans, sans-serif', // Add Clearsans font here
+          },
+          h3: {
+            fontFamily: 'Clearsans, sans-serif', // Ensure headers use Clearsans
+          },
+          label: {
+            fontFamily: 'Clearsans, sans-serif', // Ensure labels use Clearsans
+          },
+          '.MuiSelect-root': {
+            fontFamily: 'Clearsans, sans-serif', // Apply Clearsans to select inputs
+          },
+          '.MuiMenuItem-root': {
+            fontFamily: 'Clearsans, sans-serif', // Apply Clearsans to menu items
+          },
+          '.MuiPaper-root': {
+            fontFamily: 'Clearsans, sans-serif', // Apply Clearsans to the drawer paper
+          },
+          body: {
+            fontFamily: 'Clearsans, sans-serif', // Apply Clearsans to the whole body
           },
         }}
       />
@@ -359,6 +482,11 @@ const mapStateToProps = (state: any) => {
     isSignedUp: state.passwordReducer.isSignedUp,
     isKYCed: state.passwordReducer.isKYCed,
     enrollmentId: state.passwordReducer.enrollmentId,
+    network: state.passwordReducer.network,
+    networks: state.passwordReducer.networks,
+    certsAndKeys: state.passwordReducer.certsAndKeys,
+    pemPrivateKey: state.passwordReducer.pemPrivateKey,
+    pemPublicKey: state.passwordReducer.pemPublicKey,
   };
 };
 

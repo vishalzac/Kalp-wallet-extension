@@ -10,24 +10,40 @@ import {
   InputAdornment,
   IconButton,
   SwipeableDrawer,
+  Skeleton,
 } from '@mui/material';
 import profileImage from './../assets/profile.png';
 import { connect } from 'react-redux';
-import { PaidSharp } from '@mui/icons-material';
+import { EditOutlined, PaidSharp } from '@mui/icons-material';
 import { useLocation, useNavigate } from 'react-router-dom';
 import ArrowBackIosIcon from '@mui/icons-material/ArrowBackIos';
-import { AddressBook } from './assets/transactions-list';
+import { AddressBook, SearchIcon } from './assets/transactions-list';
 import { Global } from '@emotion/react';
 const drawerBleeding = 0;
+
+interface Token {
+  enrollmentId: string;
+  networkName: string;
+  tokenName: string;
+  numOfTokens: number;
+  currencyName: string;
+  balance: number;
+  logo: string;
+}
 
 interface Recent {
   address: string;
   nickName?: string;
 }
-
+interface AddressBook {
+  enrollmentId: string;
+  nickName: string;
+  icon: string;
+}
 interface SendTokenProps {
   enrollmentId: string;
   recents: Recent[];
+  addressBook: AddressBook[];
 }
 
 const SendToken: React.FC<SendTokenProps> = props => {
@@ -39,23 +55,37 @@ const SendToken: React.FC<SendTokenProps> = props => {
   const [isRecipientSameAsEnrollment, setIsRecipientSameAsEnrollment] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
+  const [selectedToken, setSelectedToken] = useState<Token | null>(null);
   const [open, setOpen] = React.useState(false);
   const toggleDrawer = (newOpen: boolean) => () => {
     setOpen(newOpen);
   };
+
+  const [openAddressBook, setOpenAddressBook] = React.useState(false);
+  const [addressBook, setAddressBook] = useState([...props.addressBook]);
+  const [skeletonLoading, setskeletonLoading] = useState(true);
+  useEffect(() => {
+    // Simulate skeletonloading state
+    setTimeout(() => setskeletonLoading(false), 2000);
+  }, []);
+  const toggleAddressDrawer = (newOpen: boolean) => () => {
+    setOpenAddressBook(newOpen);
+  };
   const container = typeof window !== undefined ? () => window.document.body : undefined;
   useEffect(() => {
-    const data = location.state;
-    setCurrentBalance(data.currentBalance);
+    if (location.state && location.state.selectedToken) {
+      const { selectedToken } = location.state;
+      setSelectedToken(selectedToken); // Set selected token details
+    }
   }, [location.state]);
 
   const gotoSendTokenAmount = () => {
-    navigate('/send-token-amount', { state: { currentBalance, recipientAddress } });
+    navigate('/send-token-amount', { state: { selectedToken, recipientAddress } });
   };
-  useEffect(() => {
-    const data = location.state;
-    setCurrentBalance(data.currentBalance);
-  }, [location.state]);
+  // useEffect(() => {
+  //   const data = location.state;
+  //   setCurrentBalance(data.currentBalance);
+  // }, [location.state]);
 
   const handleBackClick = () => {
     navigate('/home');
@@ -74,12 +104,15 @@ const SendToken: React.FC<SendTokenProps> = props => {
       setIsRecipientSameAsEnrollment(false);
     }
   };
+  const trimValue = (value: string, startLength = 6, endLength = 8) => {
+    if (value.length > startLength + endLength) {
+      return value.substring(0, startLength) + '......' + value.substring(value.length - endLength);
+    }
+    return value;
+  };
   const [recents, setRecents] = useState(props.recents);
 
   const avatars = [
-    'https://s3-alpha-sig.figma.com/img/c8f3/748b/e2f7034059709f0a03e6b0c90245f516?Expires=1728864000&Key-Pair-Id=APKAQ4GOSFWCVNEHN3O4&Signature=HH3Wv9nyLvFSUEcHQ1hvxExd8KBvyBj9KtUNAATYJo~FLWvazXSG5KmcMxPVMfDF1qe4S86P2mc37nTFUgaTjG7iK9kBC7TUjyrwJV8MpoaUhXMZSicuxWD-1kbqMQHdmQHUmNEVuAE-Sbgt8GQRMYItDQjRKsgnjxQhuYVXzhWw9OGvM48dsYswFsFgjiX89nXWWqwOKqN7bFcJfbdpWo~oKpLy9b2MYss39HHDNEPOeYA74x4sSHvcO0RUjSAu9XqV2~hws-qDMMWWXRdDjLY4CC3pGgexVPH~V7O5xp~piSFmrWwvM8dtVyqedVD7vM849alfpAWj5keJpi5aPQ__',
-    'https://s3-alpha-sig.figma.com/img/d5f9/366c/8d4de80d8630585755f8b10a10333962?Expires=1728864000&Key-Pair-Id=APKAQ4GOSFWCVNEHN3O4&Signature=Jf1hrE117G8L4alARF-9pxXf0NSVVnqagS2sKm4g5Px56Qcimd35yGWokCAZ3xQofCULmjeTuJvXVT1NZe8HT8fo6v4zSuBfPNtIORMA5RJIQYb2EKlbm9rRn~IJISAwWCQJx0Son2aYUp4pMoxX0UXNOdLzTIT305NuN9JSqWw-FEn9Q-kGOwKTokjIOH-GaOUHNuiFuCT83JRUqQ3CaPn6RfwDjF5bK4s~9zqhJd0UhLDNAWqDepmZdnPmmHji3cZnXe2~f-oY~unx5XzKqmm3D2xt-vw5U85cdfSFjuOGGk4ESjyZ9P~9qbixJjf0pYOdF3VEmSdeu1T6xOVzvA__',
-    'https://s3-alpha-sig.figma.com/img/444e/273c/9d393123d087a5b686510257a52dd7b0?Expires=1728864000&Key-Pair-Id=APKAQ4GOSFWCVNEHN3O4&Signature=nLs057XDBOxH6rf69Z8oFxWSe34s9GE25HVlF-l1JLhOlVotPNwBK5mqmKGy4-98Bx3sIc9-IXZ6n4fYt8QqXWY2EUBdyF5c7nnNVHBe~i8l~7XE20novY--4~wmlDnjilEbvkloq2rGqXnObmaCbCjkRpRaDfqTU4CcXhXziUd1Epe8dMvIbYEaKU8Z~RFT-qdlHcdCh9xEWJIMrU8605NWIVuEFm8eeNm9e-N8PmdN43qF34YUfSmgD3pmj8v24GZZ9wEowvruNoaQM0BHBRF0ykaABGEdVlmLqVW2mdnVbo-HA~PG832Pp0DLD3yp-atnSY3GSLgQVPTC-bgjjA__',
     'https://s3-alpha-sig.figma.com/img/b877/d600/7d66510404de5d7b89ded598fd4bd864?Expires=1728864000&Key-Pair-Id=APKAQ4GOSFWCVNEHN3O4&Signature=TETrYD-YeczJ6zHUCzn-Fcdde5~n01VuQQ~6mLW~IYqPFA1OEsXeKSY-gHfO67f8of9RatnUuc59V44~hqRMUuMBzIieBie4KTJZ0oU8zdiPOOQEjsmrQPyBw7hgL9Nn4KfbIO5GTN0L3ULDK5ZK3~z4XNNmiRchDNVTmvTDyWZ~vDtlzE0XBvJwyLiVB08yvnH5wMJaWRHDlCXQTXgO61jYUp5Mj6P-QhmGndLimKfwXG3bPQDbL9486MtzjOWE9ROvcVmw4s-vkmcjNs0ZYqnBNUankvfgt~AIA3-bddmjuM1~BB8Qq7lQysHhvZ~A71-2x7XvTOjgRrXAO0STbA__',
   ];
   const handleAmountChange = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -107,6 +140,17 @@ const SendToken: React.FC<SendTokenProps> = props => {
 
   const [currentAvatar, setCurrentAvatar] = useState('');
 
+  const [searchQuery, setSearchQuery] = useState('');
+
+  const handleSearchChange = (e: any) => {
+    const query = e.target.value;
+    setSearchQuery(query);
+    console.log(' hebh', e.target.value);
+  };
+
+  const filteredAddresses = addressBook.filter(contact =>
+    contact.nickName.toLowerCase().includes(searchQuery.toLowerCase()),
+  );
   // Random avatar generator ensuring no consecutive repeats
   const generateRandomAvatar = () => {
     let randomIndex;
@@ -120,6 +164,9 @@ const SendToken: React.FC<SendTokenProps> = props => {
 
     setCurrentAvatar(newAvatar);
   };
+  const filteredContacts = addressBook.filter(contact =>
+    contact.nickName.toLowerCase().includes(searchQuery.toLowerCase()),
+  );
 
   useEffect(() => {
     generateRandomAvatar();
@@ -138,7 +185,7 @@ const SendToken: React.FC<SendTokenProps> = props => {
 
   return (
     <>
-      <Box className="clearsans" sx={{ padding: '1.5rem', margin: 'auto', width: '22.5rem', height: '37rem' }}>
+      <Box className="relative" sx={{ padding: '1.5rem', margin: 'auto', width: '22.5rem', height: '37rem' }}>
         <Box className="flex items-center mb-4">
           <Button onClick={handleBackClick} sx={{ minWidth: 'auto', padding: 0, marginRight: '1rem' }}>
             <ArrowBackIosIcon sx={{ fontSize: '1rem', color: '#1A202C' }} />
@@ -164,6 +211,7 @@ const SendToken: React.FC<SendTokenProps> = props => {
           <Box
             component="p"
             sx={{
+              fontSize: '0.825rem',
               margin: 0,
               overflow: 'hidden',
               textOverflow: 'ellipsis',
@@ -184,8 +232,8 @@ const SendToken: React.FC<SendTokenProps> = props => {
             endAdornment: (
               <InputAdornment position="end">
                 <IconButton
+                  onClick={toggleAddressDrawer(true)}
                   aria-label="toggle password visibility"
-                  // onClick={handleClickShowAddressBook}
                   edge="end"
                   sx={{ color: 'black' }}>
                   <AddressBook />
@@ -224,12 +272,15 @@ const SendToken: React.FC<SendTokenProps> = props => {
         <Box className="overflow-y-auto h-1/3 w-full">
           {recents.map(recent => (
             <Box
-              // onClick={toggleDrawer(true)}
+              onClick={() => setRecipientAddress(recent.address)}
               // onClick={() => gotoTransactionResult(status, title, '', transactionId)}
               className="flex px-2 py-4 border-b border-gray-200 cursor-pointer Clearsans hover:bg-gray-100 transition-colors duration-200">
               {/* Token Logo */}
-              <img src={currentAvatar} alt={recent.address} className="w-8 h-8 rounded-full backdrop-blur-[13px]" />
-
+              {skeletonLoading ? (
+                <Skeleton variant="circular" width={40} height={40} />
+              ) : (
+                <img src={currentAvatar} alt={recent.address} className="w-10 h-10 rounded-full backdrop-blur-[13px]" />
+              )}
               {/* Token Name */}
               <div className="flex flex-col">
                 <Box className="flex-1 flex items-center pl-2.5">
@@ -244,34 +295,54 @@ const SendToken: React.FC<SendTokenProps> = props => {
             </Box>
           ))}
         </Box>
-      </Box>
-
-      <div className="bg-white w-full mt-6 flex flex-col items-center absolute bottom-2">
-        <div className="p-4 w-full">
-          <div className="flex mt-4 w-full" onClick={toggleDrawer(true)}>
-            <button
-              type="submit"
-              onClick={toggleDrawer(true)}
-              disabled={!recipientAddress || error || isRecipientSameAsEnrollment}
-              style={{
-                background:
-                  recipientAddress && !error && !isRecipientSameAsEnrollment
-                    ? 'linear-gradient(to right, #EF5F14, #E88947)'
-                    : 'linear-gradient(to right, #ccc, #ddd)',
-              }}
-              className="flex w-full items-center h-14 justify-center rounded-full px-3 py-1.5 text-sm font-semibold leading-6 text-white shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">
-              Next
-            </button>
+        <div className="bg-white w-full flex flex-col items-center">
+          <div className="py-4 w-full">
+            <div className="flex mt-2 w-full" onClick={toggleDrawer(true)}>
+              <button
+                type="submit"
+                onClick={toggleDrawer(true)}
+                disabled={!recipientAddress || error || isRecipientSameAsEnrollment}
+                style={{
+                  background:
+                    recipientAddress && !error && !isRecipientSameAsEnrollment
+                      ? 'linear-gradient(to right, #EF5F14, #E88947)'
+                      : 'linear-gradient(to right, #ccc, #ddd)',
+                }}
+                className="flex w-full items-center h-14 justify-center rounded-full px-3 py-1.5 text-sm font-semibold leading-6 text-white shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">
+                Next
+              </button>
+            </div>
           </div>
         </div>
-      </div>
+      </Box>
+
       <Global
         styles={{
           '.MuiDrawer-root > .MuiPaper-root': {
-            padding: '1.5em',
+            padding: '1rem',
+            paddingBottom: '1.5rem',
             overflow: 'visible',
             borderTopLeftRadius: 15,
             borderTopRightRadius: 15,
+            fontFamily: 'Clearsans, sans-serif', // Add Clearsans font here
+          },
+          h3: {
+            fontFamily: 'Clearsans, sans-serif', // Ensure headers use Clearsans
+          },
+          label: {
+            fontFamily: 'Clearsans, sans-serif', // Ensure labels use Clearsans
+          },
+          '.MuiSelect-root': {
+            fontFamily: 'Clearsans, sans-serif', // Apply Clearsans to select inputs
+          },
+          '.MuiMenuItem-root': {
+            fontFamily: 'Clearsans, sans-serif', // Apply Clearsans to menu items
+          },
+          '.MuiPaper-root': {
+            fontFamily: 'Clearsans, sans-serif', // Apply Clearsans to the drawer paper
+          },
+          body: {
+            fontFamily: 'Clearsans, sans-serif', // Apply Clearsans to the whole body
           },
         }}
       />
@@ -305,6 +376,7 @@ const SendToken: React.FC<SendTokenProps> = props => {
           <Box
             component="p"
             sx={{
+              fontSize: '0.875rem',
               margin: 0,
               overflow: 'hidden',
               textOverflow: 'ellipsis',
@@ -337,6 +409,152 @@ const SendToken: React.FC<SendTokenProps> = props => {
           </div>
         </div>
       </SwipeableDrawer>
+      <SwipeableDrawer
+        container={container}
+        anchor="bottom"
+        open={openAddressBook}
+        onClose={toggleAddressDrawer(false)}
+        onOpen={toggleAddressDrawer(true)}
+        swipeAreaWidth={drawerBleeding}
+        disableSwipeToOpen={false}
+        sx={{ padding: 0 }}
+        ModalProps={{
+          keepMounted: true,
+        }}>
+        {/* Grey Bar */}
+        <Box className="w-12 h-1.5 bg-[#afb4c0] rounded-[100px] mx-auto mb-3"></Box>
+        <p className="my-3 text-slate-800 text-lg font-bold">Address Book</p>
+
+        <div className="flex flex-col w-full items-center">
+          <TextField
+            value={searchQuery}
+            onChange={handleSearchChange} // Trigger the search on typing
+            placeholder="Search Addresses"
+            variant="outlined"
+            className="w-full bg-white py-4"
+            InputProps={{
+              startAdornment: (
+                <InputAdornment position="start">
+                  <IconButton>
+                    <SearchIcon />
+                  </IconButton>
+                </InputAdornment>
+              ),
+            }}
+            sx={{
+              '& .MuiOutlinedInput-root': {
+                borderRadius: '8px', // Rounded corners using MUI styles
+                '& fieldset': {
+                  borderColor: '#e7e7e7', // Default border color
+                  borderWidth: '1px', // Ensure border width stays consistent
+                },
+                '&:hover fieldset': {
+                  borderColor: '#e7e7e7', // Border color on hover
+                },
+                '&.Mui-focused fieldset': {
+                  borderColor: '#e7e7e7', // Custom focus border color (no blue)
+                  borderWidth: '1px', // Prevent width change on focus
+                },
+              },
+              '& .MuiInputBase-input': {
+                fontFamily: 'Clearsans', // Custom font family using Tailwind
+                padding: '10px 14px 10px 0',
+              },
+            }}
+          />
+
+          {/* Only show this box if there's a search query */}
+          {searchQuery && (
+            <Box className="mt-12 absolute w-[96.25%] bg-white shadow-lg rounded-lg z-10">
+              <Box className="py-2 px-4">
+                {filteredContacts.length > 0 ? (
+                  filteredContacts.map((contact, index) => (
+                    <Box
+                      key={contact.enrollmentId}
+                      onClick={() => {
+                        console.log(contact.enrollmentId);
+                        setRecipientAddress(contact.enrollmentId); // First, set the recipient address
+                        console.log(1);
+                        setOpenAddressBook(false);
+                        toggleAddressDrawer(false); // Then, close the drawer
+                        console.log(2);
+                      }}
+                      className="flex px-2 py-4 border-b border-gray-200 cursor-pointer Clearsans hover:bg-gray-100 transition-colors duration-200">
+                      {skeletonLoading ? (
+                        <Skeleton variant="circular" width={40} height={40} />
+                      ) : (
+                        <img
+                          src={currentAvatar}
+                          alt={contact.enrollmentId}
+                          className="w-10 h-10 rounded-full backdrop-blur-[13px]"
+                        />
+                      )}
+
+                      <div className="flex flex-col flex-1">
+                        <Box className="flex-1 flex items-center pl-2.5">
+                          <p className="text-slate-800 text-[0.95rem] font-medium leading-tight">{contact.nickName}</p>
+                        </Box>
+
+                        <Box className="flex-1 flex items-center pl-2.5">
+                          <p className="text-[#767e93] text-[0.825rem] font-normal font-['Clear Sans'] leading-normal">
+                            {trimValue(contact.enrollmentId)}
+                          </p>
+                        </Box>
+                      </div>
+                    </Box>
+                  ))
+                ) : (
+                  <p className="text-gray-500 mt-3 w-full flex justify-center text-base Clearsans">
+                    No addresses found
+                  </p>
+                )}
+              </Box>
+            </Box>
+          )}
+        </div>
+
+        <Box className="py-2 w-full mt-2">
+          {addressBook.length > 0 ? (
+            addressBook.map((contact, index) => (
+              <Box
+                onClick={() => {
+                  console.log(contact.enrollmentId);
+                  setRecipientAddress(contact.enrollmentId); // First, set the recipient address
+                  console.log(1);
+                  setOpenAddressBook(false);
+                  toggleAddressDrawer(false); // Then, close the drawer
+                  console.log(2); // Then, close the drawer
+                }}
+                key={contact.enrollmentId}
+                className="flex px-2 py-4 border-b border-gray-200 cursor-pointer Clearsans hover:bg-gray-100 transition-colors duration-200">
+                {skeletonLoading ? (
+                  <Skeleton variant="circular" width={40} height={40} />
+                ) : (
+                  <img
+                    src={currentAvatar}
+                    alt={contact.enrollmentId}
+                    className="w-10 h-10 rounded-full backdrop-blur-[13px]"
+                  />
+                )}
+
+                <div className="flex flex-col flex-1">
+                  <Box className="flex-1 flex items-center pl-2.5">
+                    <p className="text-slate-800 text-[0.95rem] font-medium leading-tight">{contact.nickName}</p>
+                  </Box>
+
+                  <Box className="flex-1 flex items-center pl-2.5">
+                    <p className="text-[#767e93] text-[0.825rem] font-normal font-['Clear Sans'] leading-normal">
+                      {trimValue(contact.enrollmentId)}
+                    </p>
+                  </Box>
+                </div>
+              </Box>
+            ))
+          ) : (
+            <p className="text-gray-500 mt-3 w-full flex justify-center text-base Clearsans">No addresses found</p>
+          )}
+        </Box>
+      </SwipeableDrawer>
     </>
   );
 };
@@ -351,6 +569,7 @@ const mapStateToProps = (state: any) => {
     isKYCed: state.passwordReducer.isKYCed,
     enrollmentId: state.passwordReducer.enrollmentId,
     recents: state.passwordReducer.recents,
+    addressBook: state.passwordReducer.addressBook,
   };
 };
 

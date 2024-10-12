@@ -16,6 +16,7 @@ import { useNavigate } from 'react-router-dom';
 import { connect } from 'react-redux';
 import { setIsLoggedIn } from '@src/Action/passwordAction';
 import { Visibility, VisibilityOff } from '@mui/icons-material';
+import { VisibilityOffPassword, VisibilityPassword } from './assets/transactions-list';
 interface Props {
   password: string;
   setIsLoggedIn: (status: boolean) => void;
@@ -64,26 +65,52 @@ const Login: React.FC<Props> = props => {
     <>
       <div className="flex flex-col justify-center p-4" style={{ width: '22.5rem', height: '37rem' }}>
         <div className="sm:mx-auto sm:w-full sm:max-w-sm">
-          <Box className="flex justify-center">
-            <img src={login} alt="Logo" style={{ height: 'auto' }} />
+          <Box className="flex flex-col justify-center items-center">
+            {/* <img src={login} alt="Logo" style={{ height: 'auto' }} /> */}
+            <img src={unloclWallet} alt="Logo" style={{ height: 'auto', width: '25%' }} />
+            <div className="text-[#ef5f14] text-xl font-bold">KALP Wallet</div>
           </Box>
-          <div className="flex items-center w-full justify-center">
+          {/* <div className="flex items-center w-full justify-center">
             <h2 className="text-end text-xs leading-9 tracking-tight text-black mr-2">Powered By</h2>
             <Studio />
-          </div>
+          </div> */}
         </div>
-        <h2
-          style={{ fontSize: '1.5rem' }}
-          className="mt-7 text-center font-bold leading-9 tracking-tight text-gray-900">
-          Unlock Your Wallet
+        <h2 style={{ fontSize: '1.5rem' }} className="mt-7 text-center text-slate-800 text-[32px] font-bold">
+          {/* Unlock Your Wallet */}
+          Login to Your Wallet
         </h2>
 
         <form onSubmit={handleUnlock}>
           <FormControl sx={{ m: 1, width: '95%' }} variant="outlined">
-            <InputLabel htmlFor="outlined-adornment-password">Password</InputLabel>
+            <InputLabel
+              htmlFor="outlined-adornment-password"
+              sx={{
+                fontSize: '14px',
+                fontWeight: 'bold',
+                fontFamily: 'ClearSans',
+                color: '#AFB4C0',
+                '&.Mui-focused': {
+                  color: '#AFB4C0', // Prevent the blue color on focus
+                },
+              }}>
+              Password
+            </InputLabel>
             <OutlinedInput
-              style={{
+              sx={{
+                fontSize: '14px',
+                fontFamily: 'ClearSans',
                 borderRadius: '8px',
+                '&.MuiOutlinedInput-root': {
+                  '& fieldset': {
+                    borderColor: '#AFB4C0', // Default border color
+                  },
+                  '&:hover fieldset': {
+                    borderColor: '#AFB4C0', // Border color on hover
+                  },
+                  '&.Mui-focused fieldset': {
+                    borderColor: '#AFB4C0', // Custom focus border color (removes blue)
+                  },
+                },
               }}
               label="Password"
               fullWidth
@@ -100,7 +127,7 @@ const Login: React.FC<Props> = props => {
                     onClick={handleClickShowPassword}
                     // onMouseDown={handleMouseDownPassword}
                     edge="end">
-                    {showPassword ? <VisibilityOff /> : <Visibility />}
+                    {showPassword ? <VisibilityPassword /> : <VisibilityOffPassword />}
                   </IconButton>
                 </InputAdornment>
               }

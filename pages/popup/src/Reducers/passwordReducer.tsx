@@ -46,6 +46,8 @@ const initialState: {
     symbol: string;
   }[];
   tokens: {
+    decimals: number;
+    tokenAddress: string;
     enrollmentId: string;
     networkName: string;
     tokenName: string;
@@ -77,24 +79,11 @@ const initialState: {
   searchTokens: [
     {
       icon: '',
-      name: 'Gini',
-      symbol: 'Gini',
+      name: 'GINI',
+      symbol: 'GINI',
     },
   ],
-  recents: [
-    {
-      address: 'acs',
-      nickName: 'acs',
-    },
-    {
-      address: 'acs',
-      nickName: 'acs',
-    },
-    {
-      address: 'acs',
-      nickName: 'acs',
-    },
-  ],
+  recents: [],
   addressBook: [],
   connectedDapps: [], // Properly initialized as an empty array of Dapp
   transactionList: [], // Initialized as an empty array
@@ -129,13 +118,26 @@ const initialState: {
   ],
   tokens: [
     {
+      decimals: 0,
+      tokenAddress: 'kalpacc',
       enrollmentId: '',
       networkName: 'Kalp Testnet',
-      tokenName: 'Gini',
+      tokenName: 'GINI',
       numOfTokens: 0,
-      currencyName: 'gini',
+      currencyName: 'GINI',
       balance: 0,
-      logo: '',
+      logo: './../assets/GINI.png',
+    },
+    {
+      decimals: 0,
+      tokenAddress: 'kalpacc',
+      enrollmentId: '',
+      networkName: 'Kalp Stagenet',
+      tokenName: 'GINI',
+      numOfTokens: 0,
+      currencyName: 'GINI',
+      balance: 0,
+      logo: './../assets/GINI.png',
     },
   ],
   notificationList: [],
@@ -154,13 +156,23 @@ const passwordReducer = (state = initialState, action: any) => {
         isSignedUp: action.payload.isSignedUp,
       };
     }
-    case 'UPDATE_TOKEN_BALANCE': {
-      const { tokenName, balance } = action.payload;
-      console.log('tokenName, balance', tokenName, balance);
+    case 'UPDATE_TOKEN_DECIMALS': {
+      const { tokenAddress, decimals, networkName } = action.payload;
+      console.log('tokenAddress, balance', tokenAddress, decimals);
       return {
         ...state,
-        addressBook: state.tokens.map(token =>
-          token.tokenName.toLowerCase() === tokenName.toLowerCase() ? { ...token, balance } : token,
+        tokens: state.tokens.map(token =>
+          token.tokenAddress === tokenAddress && token.networkName === networkName ? { ...token, decimals } : token,
+        ),
+      };
+    }
+    case 'UPDATE_TOKEN_BALANCE': {
+      const { tokenAddress, balance, networkName } = action.payload;
+      console.log('tokenAddress, balance', tokenAddress, balance);
+      return {
+        ...state,
+        tokens: state.tokens.map(token =>
+          token.tokenAddress === tokenAddress && token.networkName === networkName ? { ...token, balance } : token,
         ),
       };
     }
@@ -207,6 +219,7 @@ const passwordReducer = (state = initialState, action: any) => {
             currencyName: action.payload.currencyName,
             balance: action.payload.balance,
             logo: action.payload.logo,
+            decimals: action.payload.decimals,
           },
         ],
       };

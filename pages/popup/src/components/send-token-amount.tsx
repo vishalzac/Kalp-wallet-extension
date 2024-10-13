@@ -5,6 +5,8 @@ import { connect } from 'react-redux';
 import { PaidSharp } from '@mui/icons-material';
 import { useLocation, useNavigate } from 'react-router-dom';
 import ArrowBackIosIcon from '@mui/icons-material/ArrowBackIos';
+import giniLogo from './../assets/gini.png';
+import { DefaultTokenIcon } from './assets/transactions-list';
 
 interface Recent {
   address: string;
@@ -35,7 +37,15 @@ const SendTokenAmount: React.FC<SendTokenAmountProps> = props => {
   const [isRecipientSameAsEnrollment, setIsRecipientSameAsEnrollment] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
-  const [selectedToken, setSelectedToken] = useState<Token | null>(null);
+  const [selectedToken, setSelectedToken] = useState<Token>({
+    enrollmentId: '',
+    networkName: '',
+    tokenName: '',
+    numOfTokens: 0,
+    currencyName: '',
+    balance: 0,
+    logo: '',
+  });
 
   useEffect(() => {
     const data = location.state;
@@ -43,6 +53,7 @@ const SendTokenAmount: React.FC<SendTokenAmountProps> = props => {
     setRecipientAddress(data.recipientAddress);
   }, [location.state]);
 
+  console.log(selectedToken);
   const handleBackClick = () => {
     navigate('/home');
   };
@@ -91,6 +102,7 @@ const SendTokenAmount: React.FC<SendTokenAmountProps> = props => {
     if (!error && !isRecipientSameAsEnrollment) {
       navigate('/confirm-send-token', {
         state: {
+          selectedToken,
           amount,
           recipientAddress,
         },
@@ -129,12 +141,26 @@ const SendTokenAmount: React.FC<SendTokenAmountProps> = props => {
           marginBottom: '0.25rem',
           maxWidth: '100%',
         }}>
-        <Avatar alt="" sx={{ width: 35, height: 35, background: '#731FF5', marginRight: '0.75rem' }}>
+        {selectedToken.tokenName === 'GINI' ? (
+          // Show GINI logo if token is GINI
+          <img src={giniLogo} alt={selectedToken.tokenName} className="w-12 h-12 mr-3" />
+        ) : selectedToken.logo ? (
+          // Show token logo if it's not an empty string
+          <img src={selectedToken.logo} alt={selectedToken.tokenName} className="w-12 h-12 mr-3" />
+        ) : (
+          // Show DefaultIcon if no logo is provided
+          <div className="w-12 h-12 mr-3">
+            <DefaultTokenIcon className="w-12 h-12" />
+          </div>
+        )}
+        {/* <Avatar alt="" sx={{ width: 35, height: 35, background: '#731FF5', marginRight: '0.75rem' }}>
           <PaidSharp />
-        </Avatar>
-        <p className="text-slate-800 text-sm font-bold leading-tight">Gini</p>
+        </Avatar> */}
+        <p className="text-slate-800 text-base font-bold leading-tight">{selectedToken.tokenName}</p>
       </Box>
-      <div className="text-[#767e93] text-sm font-light leading-[18px]">Balance : {currentBalance}</div>
+      <div className="text-[#767e93] text-sm font-light leading-[18px]">
+        Balance : {Number((selectedToken.balance / Math.pow(10, 18)).toFixed(8))}
+      </div>
       <TextField
         fullWidth
         variant="outlined"

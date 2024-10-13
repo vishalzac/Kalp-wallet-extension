@@ -1,7 +1,7 @@
-import { Avatar, Badge, Box, Chip, Divider, Fab, List, ListItem, SwipeableDrawer } from '@mui/material';
+import { Avatar, Badge, Box, Chip, Divider, Fab, List, ListItem, Skeleton, SwipeableDrawer } from '@mui/material';
 import React, { useEffect, useState } from 'react';
 import { Select, Space, message } from 'antd';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { Card, CardContent, IconButton } from '@mui/material';
 const drawerBleeding = 56;
 import { Global } from '@emotion/react';
@@ -27,6 +27,7 @@ import {
   VisibilityPassword,
 } from './assets/transactions-list';
 import ReceiveToken from './receive_token';
+import { evaluateTransaction } from 'kalp-wallet-ts';
 
 interface Network {
   networkName: string;
@@ -44,6 +45,7 @@ interface Token {
   numOfTokens: number;
   currencyName: string;
   balance: number;
+  decimals: number;
   logo: string;
 }
 
@@ -56,8 +58,10 @@ interface HomeProps {
   networks: Network[];
   tokens: Token[];
   notificationLastId: string;
+  certsAndKeys: Record<string, { certificate: string }>;
+  pemPrivateKey: string;
   setNetwork: (networkName: string) => void;
-  updateTokenBalance: (tokenName: string, balance: number) => void;
+  updateTokenBalance: (tokenName: string, balance: number, networkName: string) => void;
 }
 
 const Home: React.FC<HomeProps> = props => {
@@ -91,6 +95,7 @@ const Home: React.FC<HomeProps> = props => {
   const handleClick = (event: any) => {
     setAnchorEl(event.currentTarget);
   };
+  const [skeletonMainBalanceLoading, setskeletonMainBalanceLoading] = useState(false);
 
   const getLatestNotifications = async (lastID: string): Promise<void> => {
     try {
@@ -130,6 +135,7 @@ const Home: React.FC<HomeProps> = props => {
     }
     setSelectedItem(item);
     setAnchorEl(null);
+    navigate('/loading-screen');
   };
 
   const renderSelectedIcon = () => {
@@ -219,15 +225,15 @@ const Home: React.FC<HomeProps> = props => {
 
   const handleCopy = () => {
     navigator.clipboard.writeText(enrollmentID).then(() => {
-      console.log('Enrollment ID copied to clipboard');
-      messageApi.info('EnrollmentID copied!');
+      console.log('Public address copied to clipboard');
+      messageApi.info('Public address copied!');
     });
   };
 
   const handleDelete = () => {
     navigator.clipboard.writeText(enrollmentID).then(() => {
-      console.log('Enrollment ID copied to clipboard');
-      messageApi.info('EnrollmentID copied!');
+      console.log('Public address copied to clipboard');
+      messageApi.info('Public address copied!');
     });
   };
 
@@ -237,35 +243,55 @@ const Home: React.FC<HomeProps> = props => {
     }
     return value;
   };
+  const location = useLocation();
+  const [decimals, setDecimals] = useState(0);
 
+  console.log('current balance', currentBalance);
   useEffect(() => {
-    const fetchBalance = async () => {
-      try {
-        const url =
-          props.network === 'Kalp Stagenet'
-            ? 'https://stg-kalp-faucet.p2eppl.com/faucet/getbalance'
-            : 'https://faucet-test.kalp.network/faucet/getbalance';
-
-        const response = await fetch(url, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({
-            enrollmentId: props.enrollmentId,
-          }),
-        });
-        const data = await response.json();
-        const formattedBalance = Number((data.balance / Math.pow(10, 18)).toFixed(8));
-
-        setCurrentBalance(formattedBalance);
-      } catch (error) {
-        console.error('Error fetching balance:', error);
+    if (location.state) {
+      const data = location.state;
+      if (data.currentBalance) {
+        setCurrentBalance(data.currentBalance);
+        setDecimals(data.decimals);
       }
-    };
+    } else {
+      // If data.currentBalance doesn't exist, look for GINI token in the tokens array
+      const GINIToken = tokens.find(token => token.tokenName === 'GINI' && props.network === token.networkName);
+      if (GINIToken) {
+        setDecimals(GINIToken.decimals);
+        console.log('GINI decimak', GINIToken.decimals);
+        setCurrentBalance(Number((GINIToken.balance / Math.pow(10, GINIToken.decimals)).toFixed(8)));
+      }
+    }
+    // const fetchBalanceForGINI = async () => {
+    //   try {
+    //     const url =
+    //       props.network === 'Kalp Stagenet'
+    //         ? 'https://stg-kalp-faucet.p2eppl.com/faucet/getbalance'
+    //         : 'https://faucet-test.kalp.network/faucet/getbalance';
 
-    fetchBalance();
-  }, [props.network]); // Add props.network as a dependency
+    //     const response = await fetch(url, {
+    //       method: 'POST',
+    //       headers: {
+    //         'Content-Type': 'application/json',
+    //       },
+    //       body: JSON.stringify({
+    //         enrollmentId: props.enrollmentId,
+    //       }),
+    //     });
+    //     const data = await response.json();
+    //     props.updateTokenBalance('GINI', data.balance);
+    //     const formattedBalance = Number((data.balance / Math.pow(10, 18)).toFixed(8));
+
+    //     setskeletonMainBalanceLoading(false);
+    //     setCurrentBalance(formattedBalance);
+    //   } catch (error) {
+    //     console.error('Error fetching balance:', error);
+    //   }
+    // };
+
+    // fetchBalanceForGINI();
+  }); // Add props.network as a dependency
   const [selectedToken, setSelectedToken] = useState<Token | null>(null);
 
   const gotoSendToken = () => {
@@ -497,24 +523,30 @@ const Home: React.FC<HomeProps> = props => {
             </IconButton>
           </Box>
 
-          <div className="flex">
-            <p className="font-bold text-base">
-              {isBalanceHidden ? (
-                <span className="tracking-widest text-lg">**********</span>
-              ) : currentBalance !== null && currentBalance !== undefined ? (
-                <div className="h-11 justify-start items-center gap-1.5 inline-flex">
-                  <img className="w-8 h-8 rounded-3xl backdrop-blur-[13px]" src={giniLogo} alt="Gini Logo" />
-                  <div className="w-[159.79px] h-11">
-                    <span className="text-white text-3xl font-bold font-['Clear Sans']">
-                      {currentBalance === 0 ? '00' : currentBalance.toFixed(8).split('.')[0]}
-                    </span>
-                    <span className="text-[#afb4c0] text-[20.84px] font-normal font-['Clear Sans']">
-                      {`.${currentBalance === 0 ? '00' : currentBalance.toFixed(8).split('.')[1]}`}{' '}
-                    </span>
-                  </div>
-                </div>
+          <div className="flex w-full">
+            <p className="font-bold w-full text-base">
+              {skeletonMainBalanceLoading ? (
+                <DappCardSkeleton />
               ) : (
-                'Loading...'
+                <>
+                  {isBalanceHidden ? (
+                    <span className="tracking-widest text-lg">**********</span>
+                  ) : currentBalance !== null && currentBalance !== undefined ? (
+                    <div className="h-11 justify-start items-center gap-1.5 inline-flex">
+                      <img className="w-8 h-8 rounded-3xl backdrop-blur-[13px]" src={giniLogo} alt="GINI Logo" />
+                      <div className="w-[159.79px] h-11">
+                        <span className="text-white text-3xl font-bold font-['Clear Sans']">
+                          {currentBalance === 0 ? '00' : currentBalance.toFixed(8).split('.')[0]}
+                        </span>
+                        <span className="text-[#afb4c0] text-[20.84px] font-normal font-['Clear Sans']">
+                          {`.${currentBalance === 0 ? '00' : currentBalance.toFixed(8).split('.')[1]}`}{' '}
+                        </span>
+                      </div>
+                    </div>
+                  ) : (
+                    'Loading...'
+                  )}
+                </>
               )}
             </p>
 
@@ -574,39 +606,43 @@ const Home: React.FC<HomeProps> = props => {
         </div>
       </div>
 
-      <Box className="p-4 w-full mt-4">
-        {sortedTokens.map(token =>
-          props.network.toLowerCase() === token.networkName.toLowerCase() || token.tokenName === 'Gini' ? (
+      <Box className="p-4 w-full mt-4" sx={{ maxHeight: '300px', overflowY: 'auto' }}>
+        {sortedTokens.map((token, index) =>
+          props.network.toLowerCase() === token.networkName.toLowerCase() ||
+          (token.tokenName === 'GINI' && props.network.toLowerCase() === token.networkName.toLowerCase()) ? (
             <Box
+              key={index}
               onClick={() => handleTokenClick(token)}
-              // onClick={() => gotoTransactionResult(status, title, '', transactionId)}
-              className="flex py-4 border-b border-gray-200 cursor-pointer Clearsans hover:bg-gray-100 transition-colors duration-200">
+              className="flex py-4 items-center border-b border-gray-200 cursor-pointer Clearsans hover:bg-gray-100 transition-colors duration-200">
               {/* Token Logo */}
-              {token.tokenName === 'Gini' ? (
-                // Show Gini logo if token is Gini
+              {token.tokenName === 'GINI' ? (
                 <img src={giniLogo} alt={token.tokenName} className="w-8 h-8" />
               ) : token.logo ? (
-                // Show token logo if it's not an empty string
                 <img src={token.logo} alt={token.tokenName} className="w-8 h-8" />
               ) : (
-                // Show DefaultIcon if no logo is provided
                 <div className="w-8 h-8">
                   <DefaultTokenIcon className="w-8 h-8" />
                 </div>
               )}
+
               {/* Token Name */}
               <Box className="flex-1 flex items-center pl-2.5">
                 <p className="text-black text-sm font-normal">{token.tokenName}</p>
               </Box>
 
               {/* Token Amount */}
-              <p className="text-slate-800 text-sm font-normal flex items-center">
-                {token.numOfTokens.toFixed(4)} {token.currencyName}
-              </p>
+              {skeletonMainBalanceLoading ? (
+                <Skeleton variant="text" width="60%" height={35} />
+              ) : (
+                <p className="text-slate-800 text-sm font-normal flex items-center">
+                  {Number((token.balance / Math.pow(10, 18)).toFixed(8))} {token.currencyName}
+                </p>
+              )}
             </Box>
           ) : null,
         )}
       </Box>
+
       <SwipeableDrawer
         container={container}
         anchor="bottom"
@@ -661,6 +697,23 @@ const Home: React.FC<HomeProps> = props => {
   );
 };
 
+const DappCardSkeleton = () => {
+  return (
+    <div className="w-full flex items-center">
+      {/* Skeleton for Image */}
+      <div className="flex items-center justify-end w-full">
+        <Skeleton
+          variant="circular"
+          width={40}
+          height={40}
+          sx={{ marginRight: '0.5rem', bgcolor: 'rgba(97, 97, 97)' }}
+        />
+        <Skeleton variant="text" width="60%" height={40} sx={{ bgcolor: 'rgba(97, 97, 97)' }} />
+      </div>
+    </div>
+  );
+};
+
 const mapStateToProps = (state: any) => {
   return {
     password: state.passwordReducer.password,
@@ -675,6 +728,7 @@ const mapStateToProps = (state: any) => {
     networks: state.passwordReducer.networks,
     certsAndKeys: state.passwordReducer.certsAndKeys,
     createCSRKey: state.passwordReducer.createCSRKey,
+    pemPrivateKey: state.passwordReducer.pemPrivateKey,
     tokens: state.passwordReducer.tokens,
     notificationLastId: state.passwordReducer.notificationLastId,
   };

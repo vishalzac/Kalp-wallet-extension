@@ -164,7 +164,7 @@ const SearchToken: React.FC<Props> = props => {
               onClick={toggleDrawer(true)}
               className="flex py-4 border-b border-gray-200 cursor-pointer Clearsans hover:bg-gray-100 transition-colors duration-200">
               {/* Token Logo */}
-              {token.tokenName === 'Gini' ? (
+              {token.tokenName === 'GINI' ? (
                 <img src={giniLogo} alt={token.tokenName} className="w-8 h-8" />
               ) : token.logo ? (
                 <img src={token.logo} alt={token.tokenName} className="w-8 h-8" />

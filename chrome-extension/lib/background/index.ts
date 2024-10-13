@@ -21,9 +21,9 @@ chrome.action.onClicked.addListener(tab => {
     } else if (result.SCREEN_STATE === 'SEEDPHRASE_REVEALED') {
       chrome.tabs.create({ url: 'popup/index.html#/secure-wallet' });
     } else if (result.SCREEN_STATE === 'SEEDPHRASE_CONFIRMED') {
-      chrome.action.setPopup({ popup: 'popup/index.html#/home' });
+      chrome.action.setPopup({ popup: 'popup/index.html#/loading-screen' });
     } else if (result.SCREEN_STATE === 'ACCOUNT_UP') {
-      chrome.action.setPopup({ popup: 'popup/index.html#/home' });
+      chrome.action.setPopup({ popup: 'popup/index.html#/loading-screen' });
     }
   });
 });

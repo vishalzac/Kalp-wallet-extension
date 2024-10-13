@@ -9,7 +9,8 @@ import {
   PendingContractBackground,
   SuccessContractBackground,
 } from './assets/brackground-assets';
-
+import { Select, Space, message } from 'antd';
+import { OrangeCopyIcon } from './assets/transactions-list';
 const SendTokenStatus: React.FC = () => {
   const [status, setStatus] = useState('');
   const [totalTokens, setTotalTokens] = useState('');
@@ -28,6 +29,13 @@ const SendTokenStatus: React.FC = () => {
   const navigate = useNavigate();
   const gotoDashBoard = () => {
     navigate('/home'); // Navigate to the /about route
+  };
+  const [messageApi, contextHolder] = message.useMessage();
+  const handleCopy = () => {
+    navigator.clipboard.writeText(transactionId).then(() => {
+      console.log('Transaction ID copied to clipboard');
+      messageApi.info('Transaction ID copied!');
+    });
   };
   useEffect(() => {
     const data = location.state;
@@ -129,6 +137,7 @@ const SendTokenStatus: React.FC = () => {
   return (
     <>
       <div className="absolute flex justify-center top-[-3rem]" style={{ width: '22.5rem', height: '37rem' }}>
+        {contextHolder}
         {status === 'confirmed' ? (
           <SuccessContractBackground />
         ) : status === 'pending' ? (
@@ -163,12 +172,12 @@ const SendTokenStatus: React.FC = () => {
                   Total Tokens
                 </p>
                 <p className="text-slate-800 text-lg font-medium" color="textSecondary">
-                  {totalTokens} Gini
+                  {totalTokens} GINI
                 </p>
               </div>
               <div className="flex w-full justify-between">
                 <p className="text-[#767e93] text-base font-normal">Network Fee</p>
-                <p className="text-right text-[#767e93] text-base font-normal">{networkFee} Gini</p>
+                <p className="text-right text-[#767e93] text-base font-normal">{networkFee} GINI</p>
               </div>
 
               <Divider style={{ margin: '16px 0' }} />
@@ -187,10 +196,15 @@ const SendTokenStatus: React.FC = () => {
 
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <p className="text-[#767e93] text-sm font-normal">Transaction ID</p>
-                <ContentCopy
+                {/* <ContentCopy
                   onClick={() => navigator.clipboard.writeText(transactionId)}
                   style={{ cursor: 'pointer', color: '#fe763f', fontSize: '20px' }}
-                />
+                /> */}
+                <div
+                  onClick={handleCopy}
+                  className="cursor-pointer hover:shadow-[0_4px_12px_rgba(0,0,0,0.5)] hover:bg-gray-100 active:bg-gray-700 active:shadow-[0_4px_12px_rgba(0,0,0,0.9)] transition-all duration-300 rounded">
+                  <OrangeCopyIcon />
+                </div>
               </div>
               <p
                 style={{

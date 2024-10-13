@@ -263,7 +263,7 @@ const CreateTransaction: React.FC<CreateTransactionProps> = props => {
   const setringData = async (
     channelName1: string,
     chainCodeName1: string,
-    transactionNameBalance: string,
+    transactionNamebalance: number,
     transactionParams: any,
   ) => {
     try {
@@ -286,7 +286,7 @@ const CreateTransaction: React.FC<CreateTransactionProps> = props => {
         certificate,
         channelName1,
         chainCodeName1,
-        transactionNameBalance,
+        transactionNamebalance,
         transactionParams,
       );
       console.log(`evaluateTransactionBalance is:${balance1}`, balance1);

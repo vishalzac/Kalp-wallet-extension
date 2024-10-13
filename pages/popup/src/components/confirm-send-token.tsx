@@ -10,6 +10,8 @@ import {
   InputLabel,
   OutlinedInput,
   SwipeableDrawer,
+  Skeleton,
+  CircularProgress,
 } from '@mui/material';
 import profileImage from './../assets/profile.png';
 import { connect } from 'react-redux';
@@ -51,6 +53,16 @@ interface Props {
   ) => void;
 }
 
+interface Token {
+  enrollmentId: string;
+  networkName: string;
+  tokenName: string;
+  numOfTokens: number;
+  currencyName: string;
+  balance: number;
+  logo: string;
+}
+
 const ConfirmSendToken: React.FC<Props> = props => {
   // State to manage the recipient address and amount
   const [recipientAddress, setRecipientAddress] = useState('');
@@ -58,6 +70,16 @@ const ConfirmSendToken: React.FC<Props> = props => {
   const [amount, setAmount] = useState('');
   const navigate = useNavigate(); // Initialize useNavigate for navigation
   const [gasfee, setGasfee] = useState('');
+  const [skeletonGasLoading, setskeletonGasLoading] = useState(true);
+  const [selectedToken, setSelectedToken] = useState<Token>({
+    enrollmentId: '',
+    networkName: '',
+    tokenName: '',
+    numOfTokens: 0,
+    currencyName: '',
+    balance: 0,
+    logo: '',
+  });
 
   useEffect(() => {
     const fetchGasFee = async () => {
@@ -66,6 +88,7 @@ const ConfirmSendToken: React.FC<Props> = props => {
 
         if (data) {
           setRecipientAddress(data.recipientAddress);
+          setSelectedToken(data.selectedToken);
 
           // Convert the amount from string to a number, multiply by 10^18, and set it back as string
 
@@ -97,7 +120,7 @@ const ConfirmSendToken: React.FC<Props> = props => {
         // Handle the gas fee result (you might want to store it in a state variable)
         console.log('Gas fees:', getGasFee);
         const formattedFees = (getGasFee / Math.pow(10, 18)).toFixed(8);
-
+        setskeletonGasLoading(false);
         setGasfee(formattedFees); // If you need to store the gas fee in a state
       } catch (error) {
         console.error('Error fetching gas fees:', error);
@@ -125,6 +148,7 @@ const ConfirmSendToken: React.FC<Props> = props => {
     const [showCurrentPassword, setShowCurrentPassword] = useState(false);
     const [currentPassword, setCurrentPassword] = useState('');
     const [anchorEl, setAnchorEl] = useState(null);
+    const [loading, setLoading] = useState<boolean>(false);
 
     const handleBlur = () => {
       setAnchorEl(null);
@@ -143,6 +167,8 @@ const ConfirmSendToken: React.FC<Props> = props => {
         setError('Incorrect Password');
         return;
       }
+      setLoading(true);
+
       const privateKeyString = props.pemPrivateKey;
       const certificate = props.certsAndKeys[props.network]?.certificate;
 
@@ -271,7 +297,7 @@ const ConfirmSendToken: React.FC<Props> = props => {
                   background: 'linear-gradient(to right, #EF5F14, #E88947)',
                 }}
                 className="flex w-full items-center h-14 justify-center rounded-full px-3 py-1.5 text-white text-base font-bold Clearsans leading-normal shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">
-                Send
+                {loading ? <CircularProgress size={24} color="inherit" /> : 'Send'}
               </button>
             </div>
           </div>
@@ -332,6 +358,7 @@ const ConfirmSendToken: React.FC<Props> = props => {
                 textOverflow: 'ellipsis',
                 whiteSpace: 'nowrap',
                 flexGrow: 1,
+                fontSize: '0.825rem',
               }}>
               {props.enrollmentId}
             </Box>
@@ -372,6 +399,7 @@ const ConfirmSendToken: React.FC<Props> = props => {
                 textOverflow: 'ellipsis',
                 whiteSpace: 'nowrap',
                 flexGrow: 1,
+                fontSize: '0.825rem',
               }}>
               {recipientAddress}
             </Box>
@@ -392,13 +420,21 @@ const ConfirmSendToken: React.FC<Props> = props => {
           <div className="flex justify-between w-full">
             <p className="text-black text-base font-normal">Total Tokens</p>
 
-            <p className="text-slate-800 text-lg font-medium">{amount} Gini</p>
+            <p className="text-slate-800 text-lg font-medium">
+              {amount} {selectedToken.currencyName}
+            </p>
           </div>
 
           <div className="flex justify-between w-full">
             <p className="ext-[#767e93] text-base font-normal">Network Fee</p>
 
-            <p className="text-[#767e93] text-lg font-medium">{gasfee} Gini</p>
+            {skeletonGasLoading ? (
+              <Skeleton variant="text" width="60%" height={35} />
+            ) : (
+              <p className="text-[#767e93] text-lg font-medium">
+                {gasfee} {selectedToken.currencyName}
+              </p>
+            )}
           </div>
         </Box>
         <Box sx={{ marginTop: 'auto', width: '100%' }}>

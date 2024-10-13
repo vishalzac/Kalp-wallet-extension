@@ -95,12 +95,15 @@ const ImportToken: React.FC<Props> = props => {
   const [tokenContractAddress, setTokenContractAddress] = useState('');
   const [tokenSymbol, setTokenSymbol] = useState('');
   const [tokenName, setTokenName] = useState('');
-  const [decimals, setDecimals] = useState('');
-  const [balanceOf, setBalanceOf] = useState('');
+  const [decimals, setDecimals] = useState(0);
+  const [balanceOf, setBalanceOf] = useState(0);
   const [searchTokens, setSearchTokens] = useState(props.searchTokens);
   const [cert, setCert] = useState<string>('');
+
   const gotoConfirmImportToken = () => {
-    navigate('/confirm-import-token', { state: { tokenName, tokenSymbol, balanceOf } });
+    navigate('/confirm-import-token', {
+      state: { tokenName, tokenSymbol, balanceOf, decimals, tokenAddress: tokenContractAddress },
+    });
   };
   const handleTokenContractAddressChange = (event: any) => {
     setTokenContractAddress(event.target.value);
@@ -123,47 +126,80 @@ const ImportToken: React.FC<Props> = props => {
 
       console.log('hello tokendetails', network);
 
-      const name = await evaluateTransaction(
-        network.network,
-        network.rpcURL, // Assuming rpcURL is equivalent to nglURL
-        enrollmentID,
-        privateKeyString,
-        certificate,
-        network.channelName,
-        tokenContractAddress,
-        'Name',
-        [''],
-      );
+      let name = '',
+        symbol = '',
+        decimals = 0,
+        balance = 0;
+      try {
+        name = await evaluateTransaction(
+          network.network,
+          network.rpcURL, // Assuming rpcURL is equivalent to nglURL
+          enrollmentID,
+          privateKeyString,
+          certificate,
+          network.channelName,
+          tokenContractAddress,
+          'Name',
+          [''],
+        );
+      } catch (e: any) {
+        console.log(e.message);
+      }
 
-      const symbol = await evaluateTransaction(
-        network.network,
-        network.rpcURL, // Assuming rpcURL is equivalent to nglURL
-        enrollmentID,
-        privateKeyString,
-        certificate,
-        network.channelName,
-        tokenContractAddress,
-        'Symbol',
-        [''],
-      );
+      try {
+        symbol = await evaluateTransaction(
+          network.network,
+          network.rpcURL, // Assuming rpcURL is equivalent to nglURL
+          enrollmentID,
+          privateKeyString,
+          certificate,
+          network.channelName,
+          tokenContractAddress,
+          'Symbol',
+          [''],
+        );
+      } catch (e: any) {
+        console.log(e.message);
+      }
 
-      const balance = await evaluateTransaction(
-        network.network,
-        network.rpcURL, // Assuming rpcURL is equivalent to nglURL
-        enrollmentID,
-        privateKeyString,
-        certificate,
-        network.channelName,
-        tokenContractAddress,
-        'balanceOf',
-        ['0a07f8e3a7f32dae69b31574c6fbc0ec9f679c40'],
-      );
+      try {
+        decimals = await evaluateTransaction(
+          network.network,
+          network.rpcURL, // Assuming rpcURL is equivalent to nglURL
+          enrollmentID,
+          privateKeyString,
+          certificate,
+          network.channelName,
+          tokenContractAddress,
+          'decimals',
+          [''],
+        );
+      } catch (e: any) {
+        console.log(e.message);
+      }
+
+      try {
+        balance = await evaluateTransaction(
+          network.network,
+          network.rpcURL, // Assuming rpcURL is equivalent to nglURL
+          enrollmentID,
+          privateKeyString,
+          certificate,
+          network.channelName,
+          tokenContractAddress,
+          'balanceOf',
+          [enrollmentID],
+        );
+      } catch (e: any) {
+        console.log(e.message);
+      }
 
       console.log('hello tokendetails', name, symbol);
 
       setTokenName(name);
       setTokenSymbol(symbol);
       setBalanceOf(balance);
+      setDecimals(decimals);
     } catch (e: any) {
       console.log(e.message);
     }

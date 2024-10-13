@@ -22,6 +22,8 @@ export const importToken = (
   currencyName: string,
   balance: number,
   logo: string,
+  decimals: number,
+  tokenAddress: string,
 ) => {
   return {
     type: 'IMPORT_TOKEN',
@@ -33,6 +35,8 @@ export const importToken = (
       currencyName,
       balance,
       logo,
+      decimals,
+      tokenAddress,
     },
   };
 };
@@ -263,12 +267,24 @@ export const deleteAddress = (index: number) => {
   };
 };
 
-export const updateTokenBalance = (tokenName: string, balance: number) => {
+export const updateTokenBalance = (tokenAddress: string, balance: number, networkName: string) => {
   return {
     type: 'UPDATE_TOKEN_BALANCE',
     payload: {
-      tokenName,
+      tokenAddress,
       balance,
+      networkName,
+    },
+  };
+};
+
+export const updateTokenDecimals = (tokenAddress: string, decimals: number, networkName: string) => {
+  return {
+    type: 'UPDATE_TOKEN_DECIMALS',
+    payload: {
+      tokenAddress,
+      decimals,
+      networkName,
     },
   };
 };

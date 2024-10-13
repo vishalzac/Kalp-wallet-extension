@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
+import { Select, Space, message } from 'antd';
 import { IconButton, Box, Card, Avatar } from '@mui/material';
 import profileImage from './../assets/profile.png';
 import ArrowBackIosIcon from '@mui/icons-material/ArrowBackIos';
@@ -14,7 +15,14 @@ interface UserProfileProps {
 const UserProfile: React.FC<UserProfileProps> = props => {
   const navigate = useNavigate(); // Initialize useNavigate for navigation
   const dispatch = useDispatch();
-
+  const [enrollmentID, setEnrollmentID] = useState(props.enrollmentId);
+  const [messageApi, contextHolder] = message.useMessage();
+  const handleCopy = () => {
+    navigator.clipboard.writeText(enrollmentID).then(() => {
+      console.log('Public address copied to clipboard');
+      messageApi.info('Public address copied!');
+    });
+  };
   const handleBackClick = () => {
     navigate('/ProfileSidebar'); // Navigate back to the previous page
   };
@@ -56,6 +64,7 @@ const UserProfile: React.FC<UserProfileProps> = props => {
   };
   return (
     <div className="flex flex-col items-start p-4" style={{ padding: '24px 20px', width: '22.5rem', height: '37rem' }}>
+      {contextHolder}
       <div className="flex items-center w-full mb-4">
         <IconButton onClick={handleBackClick}>
           <ArrowBackIosIcon style={{ fontSize: '1rem', color: 'black' }} />
@@ -94,7 +103,11 @@ const UserProfile: React.FC<UserProfileProps> = props => {
           <div className="flex justify-center w-full my-2.5 mb-4">
             <div className="w-11/12 h-11 flex justify-between py-3.5 px-6 bg-[#e6e9ef] rounded-[30px] items-center">
               <div className="text-slate-800 text-xs font-medium">{trimValue(props.enrollmentId)}</div>
-              <OrangeCopyIcon />
+              <div
+                onClick={handleCopy}
+                className="cursor-pointer hover:shadow-[0_4px_12px_rgba(0,0,0,0.5)] hover:bg-gray-100 active:bg-gray-700 active:shadow-[0_4px_12px_rgba(0,0,0,0.9)] transition-all duration-300 rounded">
+                <OrangeCopyIcon />
+              </div>
             </div>
           </div>
         </Card>

@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { Select, Space, message } from 'antd';
 import { Box, Button, TextField, Avatar, SwipeableDrawer } from '@mui/material';
 import profileImage from './../assets/profile.png';
 import { connect } from 'react-redux';
@@ -26,6 +27,13 @@ interface Token {
 const ReceiveToken: React.FC<ReceiveTokenProps> = props => {
   const [network, setNetwork] = useState(props.network);
   const [enrollmentID, setEnrollmentID] = useState('');
+  const [messageApi, contextHolder] = message.useMessage();
+  const handleCopy = () => {
+    navigator.clipboard.writeText(enrollmentID).then(() => {
+      console.log('Public address copied to clipboard');
+      messageApi.info('Public address copied!');
+    });
+  };
   const [token, setToken] = useState<Token>({
     enrollmentId: '',
     networkName: '',
@@ -126,7 +134,11 @@ const ReceiveToken: React.FC<ReceiveTokenProps> = props => {
             <div className="text-slate-800 text-xs font-normal font-['Clear Sans']">
               {trimValue(props.enrollmentId)}
             </div>
-            <OrangeCopyIcon />
+            <div
+              onClick={handleCopy}
+              className="cursor-pointer hover:shadow-[0_4px_12px_rgba(0,0,0,0.5)] hover:bg-gray-100 active:bg-gray-700 active:shadow-[0_4px_12px_rgba(0,0,0,0.9)] transition-all duration-300 rounded">
+              <OrangeCopyIcon />
+            </div>
           </div>
         </div>
       </Box>

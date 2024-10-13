@@ -109,7 +109,7 @@ const SendTokenConfirmation: React.FC = (props: any) => {
           <Avatar alt="" sx={{ width: 35, height: 35, background: '#731FF5', marginRight: '0.75rem' }}>
             <PaidSharp />
           </Avatar>
-          <p className="font-semibold">Gini</p>
+          <p className="font-semibold">GINI</p>
         </Box>
 
         <TextField

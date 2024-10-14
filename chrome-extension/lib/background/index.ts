@@ -2,6 +2,9 @@ import 'webextension-polyfill';
 // import { exampleThemeStorage } from '@chrome-extension-boilerplate/storage';
 let connectedDapps: any[] = [];
 console.log('connectDapp', connectedDapps);
+chrome.storage.local.get(['SCREEN_STATE'], function (result) {
+  console.log('Value currently is ', result);
+});
 // exampleThemeStorage.get().then(theme => {
 //   console.log('theme', theme);
 //   // chrome.runtime.onInstalled.addListener(details => {
@@ -42,7 +45,7 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
       console.log('Value is set to ' + 'SEEDPHRASE_CONFIRMED');
     });
   } else if (request.type === 'ACCOUNT_UP') {
-    chrome.action.setPopup({ popup: 'popup/index.html#/home' });
+    chrome.action.setPopup({ popup: 'popup/index.html#/loading-screen' });
   } else if (request.type === 'NETWORKS_TAB') {
     console.log('bdjbejbej hello');
     chrome.tabs.create({ url: 'popup/index.html#/dash/Settings' });

@@ -14,7 +14,7 @@ const Congratulations: React.FC = () => {
       type: 'ACCOUNT_UP',
       data: true,
     });
-    navigate('/dash/home'); // Navigate to the /about route
+    navigate('/home'); // Navigate to the /about route
   };
   return (
     <div className="flex flex-col">

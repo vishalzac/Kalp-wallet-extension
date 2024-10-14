@@ -10,6 +10,10 @@ const ImportWalletSuccess: React.FC = () => {
   const navigate = useNavigate();
 
   const gotoDownloadWallet = () => {
+    chrome.runtime.sendMessage({
+      type: 'ACCOUNT_UP',
+      data: true,
+    });
     // navigate('/dash/download-wallet')
     navigate('/home');
   };

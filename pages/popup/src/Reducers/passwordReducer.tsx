@@ -44,6 +44,7 @@ const initialState: {
     icon: string;
     name: string;
     symbol: string;
+    address: string;
   }[];
   tokens: {
     decimals: number;
@@ -81,6 +82,7 @@ const initialState: {
       icon: '',
       name: 'GINI',
       symbol: 'GINI',
+      address: 'kalpacc',
     },
   ],
   recents: [],
@@ -206,6 +208,23 @@ const passwordReducer = (state = initialState, action: any) => {
         ],
       };
     }
+    case 'ADD_RECENT': {
+      const { address, nickName } = action.payload;
+
+      // Remove the existing entry if it exists
+      const updatedRecents = state.recents.filter(recent => recent.address !== address);
+
+      // Prepend the new or updated recent to the top
+      const newRecents = [
+        { address, nickName }, // New or moved recent at the top
+        ...updatedRecents, // Remaining recents
+      ];
+
+      return {
+        ...state,
+        recents: newRecents, // Update the recents list
+      };
+    }
     case 'IMPORT_TOKEN': {
       return {
         ...state,
@@ -220,6 +239,7 @@ const passwordReducer = (state = initialState, action: any) => {
             balance: action.payload.balance,
             logo: action.payload.logo,
             decimals: action.payload.decimals,
+            tokenAddress: action.payload.tokenAddress,
           },
         ],
       };
@@ -308,6 +328,13 @@ const passwordReducer = (state = initialState, action: any) => {
         connectedDapps: state.connectedDapps.filter(dapp => dapp.dappName !== action.payload.dappName),
       };
     }
+    case 'REMOVE_NETWORK': {
+      console.log('removing network', action.payload);
+      return {
+        ...state,
+        networks: state.networks.filter(network => network.networkName !== action.payload.networkName),
+      };
+    }
     case 'DAPP_DETAILS': {
       return {
         ...state,
@@ -337,6 +364,7 @@ const passwordReducer = (state = initialState, action: any) => {
             amount: action.payload.amount,
             networkFee: action.payload.networkFee,
             transactionId: action.payload.transactionId,
+            currencyName: action.payload.currencyName,
           },
         ],
       };

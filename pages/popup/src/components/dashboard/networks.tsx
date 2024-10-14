@@ -2,14 +2,8 @@ import React, { useState } from 'react';
 import { Box, Button, Divider, List, ListItem, ListItemButton, ListItemText, Modal } from '@mui/material';
 import { connect } from 'react-redux';
 import logoImage from './../../assets/Logo-MaiLabs2.png';
-import { addNetwork, setCertsAndAddress, updateNetworkField } from '@src/Action/passwordAction';
-import {
-  createCsr,
-  getEnrollmentId,
-  getKeyPairFromSeedPhrase,
-  getSeedPhrase,
-  registerAndEnrollUser,
-} from 'kalp-wallet-ts';
+import { addNetwork, removeNetwork, setCertsAndAddress, updateNetworkField } from '@src/Action/passwordAction';
+import { registerAndEnrollUser } from 'kalp-wallet-ts';
 
 const AddNetworkForm = (props: any) => {
   const defaultNetwork = props.networks?.find((network: any) => network.networkName === 'Kalp Testnet') || {
@@ -34,6 +28,10 @@ const AddNetworkForm = (props: any) => {
   const handleFieldChange = (fieldName: string, value: string) => {
     setSelectedNetwork({ ...selectedNetwork, [fieldName]: value });
     setError(null);
+  };
+
+  const handleRemove = () => {
+    props.removeNetwork(selectedNetwork.networkName, selectedNetwork.network);
   };
 
   const handleSubmit = async (event: any) => {
@@ -118,16 +116,26 @@ const AddNetworkForm = (props: any) => {
             {isAddingNewNetwork ? 'Add a New Network' : 'Networks'}
           </h2>
 
-          {!isAddingNewNetwork && (
+          <div>
+            {!isAddingNewNetwork && (
+              <button
+                onClick={handleAddNetworkClick}
+                style={{
+                  background: 'linear-gradient(to right, #EF5F14, #E88947)',
+                }}
+                className="rounded-md px-3 py-2 text-sm font-semibold text-white shadow-sm mr-3">
+                Add Network
+              </button>
+            )}
             <button
-              onClick={handleAddNetworkClick}
+              onClick={handleRemove}
               style={{
                 background: 'linear-gradient(to right, #EF5F14, #E88947)',
               }}
               className="rounded-md px-3 py-2 text-sm font-semibold text-white shadow-sm">
-              Add Network
+              Remove Network
             </button>
-          )}
+          </div>
         </div>
         <Divider className="my-4" />
 
@@ -365,6 +373,7 @@ const mapDispatchToProps = (dispatch: any) => ({
     createCSRKey: string,
     certificates: Array<{ networkName: string; certificate: string }>,
   ) => dispatch(setCertsAndAddress(enrollmentId, pemPrivateKey, pemPublicKey, createCSRKey, certificates)),
+  removeNetwork: (networkName: string, network: string) => dispatch(removeNetwork(networkName, network)),
 });
 
 export default connect(mapStateToProps, mapDispatchToProps)(AddNetworkForm);

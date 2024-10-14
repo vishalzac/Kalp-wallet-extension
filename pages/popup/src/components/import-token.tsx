@@ -17,6 +17,8 @@ import {
   FormControl,
   InputLabel,
   OutlinedInput,
+  CircularProgress,
+  FormHelperText,
 } from '@mui/material';
 import {
   AccountCircle,
@@ -27,13 +29,14 @@ import {
   SettingsOutlined,
   HelpOutlineOutlined,
   LogoutOutlined,
+  KeyboardReturn,
 } from '@mui/icons-material';
 import profileImage from './../assets/profile.png';
 import { useNavigate } from 'react-router-dom';
 import { connect } from 'react-redux';
 import { setIsLoggedIn } from '@src/Action/passwordAction';
 import ArrowBackIosIcon from '@mui/icons-material/ArrowBackIos';
-import { LogoutIcon, ProfileIcon, SearchIcon } from './assets/transactions-list';
+import { DefaultTokenIcon, LogoutIcon, ProfileIcon, SearchIcon } from './assets/transactions-list';
 import giniLogo from './../assets/gini.png';
 import { evaluateTransaction } from 'kalp-wallet-ts';
 interface SearchToken {
@@ -48,6 +51,7 @@ interface Props {
   pemPrivateKey: string;
   network: string;
   networks: Network[];
+  tokens: Token[];
   certsAndKeys: Record<string, { certificate: string }>;
   setIsLoggedIn: (status: boolean) => void;
 }
@@ -60,6 +64,18 @@ interface Network {
   nglChannelName: string;
   isTestNet: boolean;
   rpcURL: string;
+}
+
+interface Token {
+  enrollmentId: string;
+  networkName: string;
+  tokenName: string;
+  numOfTokens: number;
+  currencyName: string;
+  balance: number;
+  decimals: number;
+  logo: string;
+  tokenAddress: string;
 }
 
 interface TabPanelProps {
@@ -97,9 +113,31 @@ const ImportToken: React.FC<Props> = props => {
   const [tokenName, setTokenName] = useState('');
   const [decimals, setDecimals] = useState(0);
   const [balanceOf, setBalanceOf] = useState(0);
-  const [searchTokens, setSearchTokens] = useState(props.searchTokens);
+  const [searchTokens, setSearchTokens] = useState(props.tokens);
   const [cert, setCert] = useState<string>('');
+  const [loading, setLoading] = useState(false); // State to manage loading
+  const [isError, setIsError] = useState(false); // State for error handling
+  const [helperText, setHelperText] = useState('');
 
+  const handleKeyDown = (event: any) => {
+    if (event.key === 'Enter') {
+      setLoading(true); // Start loading when Enter is pressed
+      const tokenExists = props.tokens.some(token => token.tokenAddress === tokenContractAddress);
+
+      if (tokenExists) {
+        setIsError(true);
+        setHelperText('This contract address already exists'); // Error message for existing address
+        setLoading(false);
+      } else {
+        tokenDetails(event.target.value);
+      }
+      // Simulate an API call or any action
+      // setTimeout(() => {
+      //   setLoading(false); // Stop loading after the action is complete
+      //   // Perform the desired action here, e.g., API call
+      // }, 2000); // Simulating a 2-second API call
+    }
+  };
   const gotoConfirmImportToken = () => {
     navigate('/confirm-import-token', {
       state: { tokenName, tokenSymbol, balanceOf, decimals, tokenAddress: tokenContractAddress },
@@ -107,7 +145,7 @@ const ImportToken: React.FC<Props> = props => {
   };
   const handleTokenContractAddressChange = (event: any) => {
     setTokenContractAddress(event.target.value);
-    tokenDetails(event.target.value);
+    // tokenDetails(event.target.value);
   };
 
   const tokenDetails = async (tokenContractAddress: string) => {
@@ -143,6 +181,9 @@ const ImportToken: React.FC<Props> = props => {
           [''],
         );
       } catch (e: any) {
+        setIsError(true);
+        setHelperText('Contract address not found');
+        setLoading(false);
         console.log(e.message);
       }
 
@@ -159,6 +200,10 @@ const ImportToken: React.FC<Props> = props => {
           [''],
         );
       } catch (e: any) {
+        setIsError(true);
+        setHelperText('Contract address not found');
+        setLoading(false);
+
         console.log(e.message);
       }
 
@@ -196,12 +241,19 @@ const ImportToken: React.FC<Props> = props => {
 
       console.log('hello tokendetails', name, symbol);
 
+      if (name !== '' || symbol !== '') {
+        setIsError(false);
+        setHelperText(`Token: ${name} (${symbol})`); // Show token name and symbol
+      }
+
       setTokenName(name);
       setTokenSymbol(symbol);
       setBalanceOf(balance);
       setDecimals(decimals);
     } catch (e: any) {
       console.log(e.message);
+    } finally {
+      setLoading(false);
     }
   };
   const handleTokenSymbolChange = (event: any) => {
@@ -216,21 +268,6 @@ const ImportToken: React.FC<Props> = props => {
     setDecimals(event.target.value);
   };
 
-  const gotoSettings = () => {
-    navigate('/Settings');
-  };
-
-  const gotoUserProfile = () => {
-    navigate('/user-profile');
-  };
-
-  const logout = () => {
-    props.setIsLoggedIn(false);
-    chrome.runtime.sendMessage({
-      msg: 'LOGOUT_WEB',
-    });
-    navigate('/login');
-  };
   const handleBackClick = () => {
     navigate('/home'); // Navigate back to the previous page
   };
@@ -239,7 +276,7 @@ const ImportToken: React.FC<Props> = props => {
   const handleChange = (event: React.SyntheticEvent, newValue: number) => {
     setValue(newValue);
   };
-
+  console.log('props', props);
   const [searchQuery, setSearchQuery] = useState('');
 
   const handleSearchChange = (e: any) => {
@@ -251,7 +288,7 @@ const ImportToken: React.FC<Props> = props => {
   return (
     <div
       className="flex flex-col items-center p-6 w-full bg-white"
-      style={{ padding: '24px 20px', width: '22.5rem', height: '37rem' }}>
+      style={{ padding: '24px 20px', width: '22.5rem', height: '37rem', display: 'flex', flexDirection: 'column' }}>
       {/* User Info */}
       <div className="flex items-center w-full cursor-pointer">
         <div className="flex items-center w-full mb-4">
@@ -332,25 +369,54 @@ const ImportToken: React.FC<Props> = props => {
                 },
               }}
             />
-            {searchTokens.map(token => (
-              <Box
-                // onClick={toggleDrawer(true)}
-                // onClick={() => gotoTransactionResult(status, title, '', transactionId)}
-                className="flex px-2 mt-4 py-4 w-full border rounded-lg border-gray-200 cursor-pointer Clearsans hover:bg-gray-100 transition-colors duration-200">
-                {/* Token Logo */}
-                <img src={giniLogo} alt={token.name} className="w-10 h-10 rounded-full backdrop-blur-[13px]" />
+            <Box
+              className="overflow-y-auto"
+              style={{
+                maxHeight: '400px', // Set a maximum height for the scrollable area
+                width: '100%',
+                marginTop: '1rem',
+                padding: '0 0.5rem',
+              }}>
+              {searchTokens.map((token: Token) =>
+                props.network.toLowerCase() === token.networkName.toLowerCase() ||
+                (token.tokenAddress === 'kalpacc' &&
+                  props.network.toLowerCase() === token.networkName.toLowerCase()) ? (
+                  <Box
+                    // onClick={toggleDrawer(true)}
+                    // onClick={() => gotoTransactionResult(status, title, '', transactionId)}
+                    key={token.tokenAddress} // Ensure to provide a unique key for each token
+                    className="flex px-2 mt-4 py-4 w-full border rounded-lg border-gray-200 cursor-pointer Clearsans hover:bg-gray-100 transition-colors duration-200">
+                    {/* Token Logo */}
+                    {token.tokenAddress === 'kalpacc' ? (
+                      <img
+                        src={giniLogo}
+                        alt={token.tokenAddress}
+                        className="w-10 h-10 rounded-full backdrop-blur-[13px]"
+                      />
+                    ) : token.logo ? (
+                      <img
+                        src={token.logo}
+                        alt={token.tokenAddress}
+                        className="w-10 h-10 rounded-full backdrop-blur-[13px]"
+                      />
+                    ) : (
+                      <div className="w-10 h-10">
+                        <DefaultTokenIcon className="w-10 h-10 rounded-full backdrop-blur-[13px]" />
+                      </div>
+                    )}
 
-                {/* Token Name */}
-                <div className="flex flex-col">
-                  <Box className="flex-1 flex items-center pl-2.5">
-                    <p className="text-slate-800 text-lg font-normal">
-                      {token.name} ({token.symbol})
-                    </p>
-                    <br />
+                    {/* Token Name */}
+                    <div className="flex flex-col">
+                      <Box className="flex-1 flex items-center pl-2.5">
+                        <p className="text-slate-800 text-lg font-normal">
+                          {token.tokenName} ({token.currencyName})
+                        </p>
+                      </Box>
+                    </div>
                   </Box>
-                </div>
-              </Box>
-            ))}
+                ) : null,
+              )}
+            </Box>
           </div>
         </CustomTabPanel>
         <CustomTabPanel value={value} index={1}>
@@ -374,6 +440,18 @@ const ImportToken: React.FC<Props> = props => {
               fullWidth
               value={tokenContractAddress}
               onChange={handleTokenContractAddressChange}
+              onKeyDown={handleKeyDown}
+              endAdornment={
+                <InputAdornment position="end">
+                  <IconButton edge="end" aria-label="enter">
+                    {loading ? (
+                      <CircularProgress size={24} sx={{ color: 'grey' }} /> // Show loading spinner
+                    ) : (
+                      <KeyboardReturn sx={{ color: 'grey' }} /> // Set icon color to grey
+                    )}
+                  </IconButton>
+                </InputAdornment>
+              }
               id="outlined-adornment-password"
               sx={{
                 fontSize: '14px',
@@ -397,6 +475,7 @@ const ImportToken: React.FC<Props> = props => {
                 },
               }}
             />
+            {helperText && <FormHelperText error={isError}>{helperText}</FormHelperText>}
           </FormControl>
 
           <FormControl sx={{ margin: '10px 0', width: '100%' }} variant="outlined">
@@ -533,23 +612,26 @@ const ImportToken: React.FC<Props> = props => {
               }}
             />
           </FormControl>
-          <div className="bg-white w-full flex flex-col items-center bottom-2">
-            <div className="py-4 w-full">
-              <div className="flex mt-4 w-full">
-                <button
-                  type="submit"
-                  onClick={gotoConfirmImportToken}
-                  style={{
-                    background: 'linear-gradient(to right, #EF5F14, #E88947)',
-                  }}
-                  className="flex h-14 items-center mt-4 w-full justify-center rounded-full px-3 py-1.5 text-sm font-semibold leading-6 text-white shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
-                  // disabled={!isValid}
-                >
-                  Next
-                </button>
-              </div>
+          <Box sx={{ marginTop: 'auto', width: '100%' }}>
+            <div className="flex mt-4 w-full">
+              <button
+                type="submit"
+                onClick={gotoConfirmImportToken}
+                style={{
+                  background:
+                    tokenContractAddress === '' || isError
+                      ? 'linear-gradient(to right, #d3d3d3, #d3d3d3)' // Disabled background
+                      : 'linear-gradient(to right, #EF5F14, #E88947)', // Active background
+                }}
+                className={`flex h-14 items-center mt-4 w-full justify-center rounded-full px-3 py-1.5 text-sm font-semibold leading-6 text-white shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${
+                  tokenContractAddress === '' || isError ? 'cursor-not-allowed' : ''
+                }`}
+                disabled={tokenContractAddress === '' || isError} // Disable the button if there's an error or empty token address
+              >
+                Next
+              </button>
             </div>
-          </div>
+          </Box>
         </CustomTabPanel>
       </Box>
     </div>
@@ -570,6 +652,7 @@ const mapStateToProps = (state: any) => {
     pemPrivateKey: state.passwordReducer.pemPrivateKey,
     pemPublicKey: state.passwordReducer.pemPublicKey,
     searchTokens: state.passwordReducer.searchTokens,
+    tokens: state.passwordReducer.tokens,
   };
 };
 

@@ -18,11 +18,12 @@ import { connect } from 'react-redux';
 import { ArrowBackIos, PaidSharp } from '@mui/icons-material';
 import { useLocation, useNavigate } from 'react-router-dom';
 import moment from 'moment';
-import { addSmartContractTransaction, addTransaction } from '@src/Action/passwordAction';
+import { addRecent, addSmartContractTransaction, addTransaction } from '@src/Action/passwordAction';
 import { Global } from '@emotion/react';
 import { VisibilityPassword, VisibilityOffPassword } from './assets/transactions-list';
 import { evaluateTransaction, submitTransaction } from 'kalp-wallet-ts';
 const drawerBleeding = 0;
+import { Buffer } from 'buffer';
 
 interface Network {
   networkName: string;
@@ -40,6 +41,7 @@ interface Props {
   network: string;
   networks: Network[];
   certsAndKeys: Record<string, { certificate: string }>;
+  addRecent: (address: string, nickName: string, icon: string) => void;
   addTransaction: (
     date: string,
     token: string,
@@ -50,6 +52,7 @@ interface Props {
     amount: string,
     transactionId: string,
     networkFee: string,
+    currencyName: string,
   ) => void;
 }
 
@@ -163,48 +166,51 @@ const ConfirmSendToken: React.FC<Props> = props => {
 
     const handleClickShowCurrentPassword = () => setShowCurrentPassword(!showCurrentPassword);
     const SendTokens = async () => {
+      let transactionRes: any;
+
       if (props.password !== currentPassword) {
         setError('Incorrect Password');
         return;
       }
       setLoading(true);
+      try {
+        const privateKeyString = props.pemPrivateKey;
+        const certificate = props.certsAndKeys[props.network]?.certificate;
 
-      const privateKeyString = props.pemPrivateKey;
-      const certificate = props.certsAndKeys[props.network]?.certificate;
+        const network = props.networks.find((network: Network) => network.networkName === props.network);
 
-      const network = props.networks.find((network: Network) => network.networkName === props.network);
+        if (!network) {
+          throw new Error('Network not found');
+        }
 
-      if (!network) {
-        throw new Error('Network not found');
-      }
+        const numericAmount = parseFloat(amount) * Math.pow(10, 18);
+        const makeTransaction = await submitTransaction(
+          network.networkName,
+          network.rpcURL, // Assuming rpcURL is equivalent to nglURL
+          props.enrollmentId,
+          privateKeyString,
+          certificate,
+          network.channelName,
+          'kalpacc',
+          'transfer',
+          [recipientAddress, numericAmount.toString()],
+        );
 
-      const numericAmount = parseFloat(amount) * Math.pow(10, 18);
-      const makeTransaction = await submitTransaction(
-        network.networkName,
-        network.rpcURL, // Assuming rpcURL is equivalent to nglURL
-        props.enrollmentId,
-        privateKeyString,
-        certificate,
-        network.channelName,
-        'kalpacc',
-        'transfer',
-        [recipientAddress, numericAmount.toString()],
-      );
-
-      console.log('make transaction', makeTransaction);
-      props.addTransaction(
-        moment().format(),
-        'GINI',
-        props.enrollmentId,
-        recipientAddress,
-        '',
-        'confirmed',
-        amount,
-        makeTransaction,
-        gasfee,
-      );
-      navigate('/send-tokens', {
-        state: {
+        console.log('make transaction', makeTransaction);
+        props.addTransaction(
+          moment().format(),
+          selectedToken.tokenName,
+          props.enrollmentId,
+          recipientAddress,
+          '',
+          'confirmed',
+          amount,
+          makeTransaction,
+          gasfee,
+          selectedToken.currencyName,
+        );
+        transactionRes = {
+          selectedToken,
           status: 'confirmed',
           totalTokens: amount,
           networkFee: gasfee,
@@ -212,11 +218,57 @@ const ConfirmSendToken: React.FC<Props> = props => {
           to: recipientAddress,
           date: moment().format(),
           transactionId: makeTransaction,
-        },
-      });
+          currencyName: selectedToken.currencyName,
+        };
+      } catch (error: any) {
+        const pattern = /The Token with Id '[^']+' is already minted\./;
+
+        const match = error.message.match(pattern);
+
+        if (match) {
+          const errorMessage = match[0] || 'Transaction failed. Please try again.';
+          setError(errorMessage);
+
+          console.error('Transaction error catch', error.message);
+        } else {
+          console.error('Transaction error catch', error.message);
+        }
+
+        props.addTransaction(
+          moment().format(),
+          selectedToken.tokenName,
+          props.enrollmentId,
+          recipientAddress,
+          '',
+          'failed',
+          amount,
+          'Not Generated',
+          gasfee,
+          selectedToken.currencyName,
+        );
+        transactionRes = {
+          selectedToken,
+          status: 'failed',
+          totalTokens: amount,
+          networkFee: gasfee,
+          from: props.enrollmentId,
+          to: recipientAddress,
+          date: moment().format(),
+          transactionId: 'Not Generated',
+          currencyName: selectedToken.currencyName,
+        };
+      } finally {
+        props.addRecent(recipientAddress, '', '');
+        setTimeout(() => {
+          setLoading(false);
+          navigate('/send-tokens', {
+            state: transactionRes,
+          });
+        }, 2000);
+      }
     };
     return (
-      <div className="p-4 text-center">
+      <div className="py-4 text-center">
         <h2 className="text-slate-800 text-lg font-bold Clearsans">Enter your login password</h2>
         <FormControl sx={{ m: 1, width: '95%' }} variant="outlined">
           <InputLabel
@@ -448,9 +500,10 @@ const ConfirmSendToken: React.FC<Props> = props => {
             <button
               type="submit"
               onClick={toggleDrawer(true)}
+              disabled={!(recipientAddress && amount && gasfee)}
               style={{
                 background:
-                  recipientAddress && amount
+                  recipientAddress && amount && gasfee
                     ? 'linear-gradient(to right, #EF5F14, #E88947)'
                     : 'linear-gradient(to right, #ccc, #ddd)', // Gray gradient when disabled
               }}
@@ -529,5 +582,6 @@ const mapStateToProps = (state: any) => {
 const mapDispatchToProps = {
   addSmartContractTransaction,
   addTransaction,
+  addRecent,
 };
 export default connect(mapStateToProps, mapDispatchToProps)(ConfirmSendToken);

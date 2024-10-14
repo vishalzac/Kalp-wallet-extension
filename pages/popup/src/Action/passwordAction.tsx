@@ -51,6 +51,7 @@ export const addTransaction = (
   amount: any,
   transactionId: any,
   networkFee: any,
+  currencyName: any,
 ) => {
   return {
     type: 'TRANSACTION_DETAILS',
@@ -64,6 +65,7 @@ export const addTransaction = (
       amount: amount,
       transactionId: transactionId,
       networkFee: networkFee,
+      currencyName,
     },
   };
 };
@@ -202,6 +204,14 @@ export const addNetwork = (
   },
 });
 
+export const removeNetwork = (networkName: string, network: string) => ({
+  type: 'REMOVE_NETWORK',
+  payload: {
+    networkName,
+    network,
+  },
+});
+
 export const updateNetworkField = (networkName: string, fieldName: string, newValue: string) => {
   return {
     type: 'UPDATE_NETWORK_FIELD',
@@ -241,6 +251,17 @@ export const addAddress = (enrollmentId: string, nickName: string, icon: string)
     type: 'ADD_ADDRESS',
     payload: {
       enrollmentId,
+      nickName,
+      icon,
+    },
+  };
+};
+
+export const addRecent = (address: string, nickName: string, icon: string) => {
+  return {
+    type: 'ADD_RECENT',
+    payload: {
+      address,
       nickName,
       icon,
     },

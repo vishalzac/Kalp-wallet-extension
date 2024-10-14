@@ -47,6 +47,7 @@ interface Token {
   balance: number;
   decimals: number;
   logo: string;
+  tokenAddress: string;
 }
 
 interface HomeProps {
@@ -256,7 +257,7 @@ const Home: React.FC<HomeProps> = props => {
       }
     } else {
       // If data.currentBalance doesn't exist, look for GINI token in the tokens array
-      const GINIToken = tokens.find(token => token.tokenName === 'GINI' && props.network === token.networkName);
+      const GINIToken = tokens.find(token => token.tokenAddress === 'kalpacc' && props.network === token.networkName);
       if (GINIToken) {
         setDecimals(GINIToken.decimals);
         console.log('GINI decimak', GINIToken.decimals);
@@ -609,16 +610,16 @@ const Home: React.FC<HomeProps> = props => {
       <Box className="p-4 w-full mt-4" sx={{ maxHeight: '300px', overflowY: 'auto' }}>
         {sortedTokens.map((token, index) =>
           props.network.toLowerCase() === token.networkName.toLowerCase() ||
-          (token.tokenName === 'GINI' && props.network.toLowerCase() === token.networkName.toLowerCase()) ? (
+          (token.tokenAddress === 'kalpacc' && props.network.toLowerCase() === token.networkName.toLowerCase()) ? (
             <Box
               key={index}
               onClick={() => handleTokenClick(token)}
               className="flex py-4 items-center border-b border-gray-200 cursor-pointer Clearsans hover:bg-gray-100 transition-colors duration-200">
               {/* Token Logo */}
-              {token.tokenName === 'GINI' ? (
-                <img src={giniLogo} alt={token.tokenName} className="w-8 h-8" />
+              {token.tokenAddress === 'kalpacc' ? (
+                <img src={giniLogo} alt={token.tokenAddress} className="w-8 h-8" />
               ) : token.logo ? (
-                <img src={token.logo} alt={token.tokenName} className="w-8 h-8" />
+                <img src={token.logo} alt={token.tokenAddress} className="w-8 h-8" />
               ) : (
                 <div className="w-8 h-8">
                   <DefaultTokenIcon className="w-8 h-8" />

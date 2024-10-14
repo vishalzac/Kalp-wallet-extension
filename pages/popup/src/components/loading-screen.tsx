@@ -37,8 +37,8 @@ interface LoadingProps {
   notificationLastId: string;
   certsAndKeys: Record<string, { certificate: string }>;
   pemPrivateKey: string;
-  updateTokenBalance: (tokenName: string, balance: number, networkName: string) => void;
-  updateTokenDecimals: (tokenName: string, decimals: number, networkName: string) => void;
+  updateTokenBalance: (tokenAddress: string, balance: number, networkName: string) => void;
+  updateTokenDecimals: (tokenAddress: string, decimals: number, networkName: string) => void;
 }
 
 const LoadingScreen: React.FC<LoadingProps> = props => {
@@ -71,7 +71,7 @@ const LoadingScreen: React.FC<LoadingProps> = props => {
           [],
         );
 
-        props.updateTokenDecimals('GINI', getDecimals, props.network);
+        props.updateTokenDecimals('kalpacc', getDecimals, props.network);
         // Handle the gas fee result (you might want to store it in a state variable)
         console.log('Gas fees:', getDecimals);
         setDecimals(getDecimals); // If you need to store the gas fee in a state
@@ -83,7 +83,7 @@ const LoadingScreen: React.FC<LoadingProps> = props => {
     const fetchBalanceForGini = async () => {
       try {
         const giniDecimals = await fetchDecimals();
-        await fetchBalanceForOtherTokens();
+        fetchBalanceForOtherTokens();
         const url =
           props.network === 'Kalp Stagenet'
             ? 'https://stg-kalp-faucet.p2eppl.com/faucet/getbalance'
@@ -99,7 +99,7 @@ const LoadingScreen: React.FC<LoadingProps> = props => {
           }),
         });
         const data = await response.json();
-        props.updateTokenBalance('GINI', data.balance, props.network);
+        props.updateTokenBalance('kalpacc', data.balance, props.network);
         console.log('Gas decimals:', giniDecimals);
 
         const formattedBalance = Number((data.balance / Math.pow(10, giniDecimals || 0)).toFixed(8));
@@ -124,7 +124,7 @@ const LoadingScreen: React.FC<LoadingProps> = props => {
           }
 
           const promises = props.tokens.map(async (token: Token) => {
-            if (token.tokenAddress !== 'GINI') {
+            if (token.tokenAddress !== 'kalpacc') {
               try {
                 const balance = await evaluateTransaction(
                   network.networkName,
@@ -139,15 +139,15 @@ const LoadingScreen: React.FC<LoadingProps> = props => {
                 );
                 props.updateTokenBalance(token.tokenAddress, balance, props.network);
 
-                return { tokenName: token.tokenName, balance }; // Return token name and balance
+                return { tokenAddress: token.tokenAddress, balance }; // Return token name and balance
               } catch (e: any) {
-                console.log(`Error fetching balance for ${token.tokenName}: ${e.message}`);
+                console.log(`Error fetching balance for ${token.tokenAddress}: ${e.message}`);
                 // return { tokenName: token.tokenName, balance: 0 }; // Fallback to 0 if error occurs
               }
             }
           });
 
-          const results = await Promise.all(promises);
+          const results = Promise.all(promises);
         };
 
         fetchTokenBalances();

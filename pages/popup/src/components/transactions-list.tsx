@@ -32,6 +32,7 @@ interface TransactionItemProps {
   from?: string;
   to?: string;
   networkFee?: string;
+  currencyName?: string;
 }
 
 const TransactionItem: React.FC<TransactionItemProps> = ({
@@ -49,6 +50,7 @@ const TransactionItem: React.FC<TransactionItemProps> = ({
   from,
   to,
   networkFee,
+  currencyName,
 }) => {
   const navigate = useNavigate(); // Initialize useNavigate for navigation
 
@@ -71,6 +73,7 @@ const TransactionItem: React.FC<TransactionItemProps> = ({
         to,
         date,
         transactionId,
+        currencyName,
       };
       navigate('/send-tokens', { state: transactionRes });
     }
@@ -88,7 +91,11 @@ const TransactionItem: React.FC<TransactionItemProps> = ({
         <p className="text-xs text-gray-500 mt-2">
           {moment(`${date}, ${time}`, 'DD/MM/YYYY, HH:mm:ss').format('MMMM D, h:mm A')}
         </p>
-        {amount && <p className="text-xs font-semibold text-gray-700 mt-1">Amount: {amount}</p>}
+        {amount && (
+          <p className="text-xs font-semibold text-gray-700 mt-1">
+            Amount: {amount} {currencyName}
+          </p>
+        )}
       </Box>
       <p className={`text-sm font-medium ${statusColor}`}>{status.charAt(0).toUpperCase() + status.slice(1)}</p>
     </Box>
@@ -107,6 +114,7 @@ interface TransactionsProps {
     contractName?: string;
     transactionId?: string;
     payload?: string;
+    currencyName?: string;
   }>;
 }
 
@@ -203,6 +211,7 @@ const Transactions: React.FC<TransactionsProps> = ({ transactionList }) => {
             from={transaction.from ? transaction.from : undefined}
             to={transaction.to ? transaction.to : undefined}
             networkFee={transaction.networkFee ? transaction.networkFee : undefined}
+            currencyName={transaction.currencyName ? transaction.currencyName : undefined}
           />
         )
       );

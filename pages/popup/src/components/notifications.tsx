@@ -44,6 +44,7 @@ const NotificationItem: React.FC<NotificationItemProps> = ({ icon, title, descri
     navigate('/show-notification', { state: { title, description } });
   };
 
+  console.log('date', date, time);
   return (
     <Box
       onClick={() => {
@@ -89,7 +90,9 @@ const NotificationItem: React.FC<NotificationItemProps> = ({ icon, title, descri
         </p>
 
         {/* Date and time */}
-        <p className="text-[0.8rem] text-gray-500 mt-2">{moment(`${date} ${time}`).format('MMMM D, h:mm A')}</p>
+        <p className="text-[0.8rem] text-gray-500 mt-2">
+          {moment(`${date} ${time}`, 'DD/MM/YYYY hh:mm:ss A').format('MMMM D, h:mm A')}
+        </p>
       </Box>
       {latest && <div className="w-2.5 h-2.5 bg-[#ef5f14] rounded-full"></div>}
     </Box>

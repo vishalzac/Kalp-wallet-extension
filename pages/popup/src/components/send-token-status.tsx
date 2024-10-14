@@ -11,7 +11,45 @@ import {
 } from './assets/brackground-assets';
 import { Select, Space, message } from 'antd';
 import { OrangeCopyIcon } from './assets/transactions-list';
-const SendTokenStatus: React.FC = () => {
+import { setNetwork, updateTokenBalance } from '@src/Action/passwordAction';
+import { evaluateTransaction } from 'kalp-wallet-ts';
+import { connect } from 'react-redux';
+
+interface Network {
+  networkName: string;
+  rpcURL: string;
+  nglURL: string;
+  channelName: string;
+  nglChannelName: string;
+  isTestNet: boolean;
+}
+
+interface Token {
+  enrollmentId: string;
+  networkName: string;
+  tokenName: string;
+  numOfTokens: number;
+  currencyName: string;
+  balance: number;
+  logo: string;
+  tokenAddress: string;
+  decimals: number;
+}
+
+interface Props {
+  network: string;
+  isLoggedIn: boolean;
+  isKYCed: boolean;
+  enrollmentId: string;
+  networks: Network[];
+  tokens: Token[];
+  notificationLastId: string;
+  certsAndKeys: Record<string, { certificate: string }>;
+  pemPrivateKey: string;
+  updateTokenBalance: (tokenAddress: string, balance: number, networkName: string) => void;
+}
+
+const SendTokenStatus: React.FC<Props> = props => {
   const [status, setStatus] = useState('');
   const [totalTokens, setTotalTokens] = useState('');
   const [networkFee, setNetworkFee] = useState('');
@@ -19,6 +57,19 @@ const SendTokenStatus: React.FC = () => {
   const [to, setTo] = useState('');
   const [date, setDate] = useState('');
   const [transactionId, setTransactionId] = useState('');
+  const [currencyName, setCurrencyName] = useState('');
+  const [selectedToken, setSelectedToken] = useState<Token>({
+    enrollmentId: '',
+    networkName: '',
+    tokenName: '',
+    numOfTokens: 0,
+    currencyName: '',
+    balance: 0,
+    logo: '',
+    tokenAddress: '',
+    decimals: 0,
+  });
+
   const trimValue = (value: string, startLength = 10, endLength = 10) => {
     if (value.length > startLength + endLength) {
       return value.substring(0, startLength) + '......' + value.substring(value.length - endLength);
@@ -47,7 +98,93 @@ const SendTokenStatus: React.FC = () => {
     setFrom(data.from);
     setTo(data.to);
     setDate(moment(data.date).format('MMMM D YYYY, HH:mm'));
-  });
+    setCurrencyName(data.currencyName);
+    const fetchBalanceForGini = async () => {
+      try {
+        let giniDecimals = 0;
+        const GINIToken = props.tokens.find(
+          token => token.tokenAddress === 'kalpacc' && props.network === token.networkName,
+        );
+        if (GINIToken) {
+          giniDecimals = GINIToken.decimals;
+          // console.log('GINI decimak', GINIToken.decimals);
+          // setCurrentBalance(Number((GINIToken.balance / Math.pow(10, GINIToken.decimals)).toFixed(8)));
+        }
+
+        fetchBalanceForOtherTokens();
+        const url =
+          props.network === 'Kalp Stagenet'
+            ? 'https://stg-kalp-faucet.p2eppl.com/faucet/getbalance'
+            : 'https://faucet-test.kalp.network/faucet/getbalance';
+
+        const response = await fetch(url, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            enrollmentId: props.enrollmentId,
+          }),
+        });
+        const data = await response.json();
+        props.updateTokenBalance('kalpacc', data.balance, props.network);
+        console.log('Gas decimals:', giniDecimals);
+
+        const formattedBalance = Number((data.balance / Math.pow(10, giniDecimals || 0)).toFixed(8));
+        // setCurrentBalance(formattedBalance);
+
+        // gotoSendToken(formattedBalance);
+      } catch (error) {
+        console.error('Error fetching balance:', error);
+      }
+    };
+
+    const fetchBalanceForOtherTokens = async () => {
+      try {
+        const fetchTokenBalances = async () => {
+          const privateKeyString = props.pemPrivateKey;
+          const certificate = props.certsAndKeys[props.network]?.certificate;
+
+          const network = props.networks.find(network => network.networkName === props.network);
+
+          if (!network) {
+            throw new Error('Network not found');
+          }
+
+          const promises = props.tokens.map(async (token: Token) => {
+            if (token.tokenAddress !== 'kalpacc') {
+              try {
+                const balance = await evaluateTransaction(
+                  network.networkName,
+                  network.rpcURL, // Assuming rpcURL corresponds to nglURL
+                  props.enrollmentId, // Enrollment ID
+                  privateKeyString, // Private key
+                  certificate, // Certificate
+                  network.channelName, // Channel name
+                  token.tokenAddress, // Token contract address
+                  'balanceOf', // Function name to get balance
+                  [props.enrollmentId], // Parameters for 'balanceOf'
+                );
+                props.updateTokenBalance(token.tokenAddress, balance, props.network);
+
+                return { tokenAddress: token.tokenAddress, balance }; // Return token name and balance
+              } catch (e: any) {
+                console.log(`Error fetching balance for ${token.tokenAddress}: ${e.message}`);
+                // return { tokenName: token.tokenName, balance: 0 }; // Fallback to 0 if error occurs
+              }
+            }
+          });
+
+          const results = Promise.all(promises);
+        };
+
+        fetchTokenBalances();
+      } catch (error) {
+        console.error('Error fetching gas fees:', error);
+      }
+    };
+    fetchBalanceForGini();
+  }, []);
 
   const renderStatusIcon = () => {
     switch (status) {
@@ -136,94 +273,126 @@ const SendTokenStatus: React.FC = () => {
   };
   return (
     <>
-      <div className="absolute flex justify-center top-[-3rem]" style={{ width: '22.5rem', height: '37rem' }}>
+      <div className="relative flex justify-center" style={{ width: '22.5rem', height: '37rem' }}>
+        {/* Background Layer */}
         {contextHolder}
         {status === 'confirmed' ? (
-          <SuccessContractBackground />
+          <SuccessContractBackground className="absolute inset-0" />
         ) : status === 'pending' ? (
-          <PendingContractBackground />
+          <PendingContractBackground className="absolute inset-0" />
         ) : (
-          <FailedContractBackground />
+          <FailedContractBackground className="absolute inset-0" />
         )}
-      </div>
-      <div className="clearsans flex flex-col" style={{ padding: '24px 20px', width: '22.5rem', height: '37rem' }}>
-        <Box className="flex items-center mb-4">
-          <Button onClick={gotoDashBoard} sx={{ minWidth: 'auto', padding: 0, marginRight: '1rem' }}>
-            <ArrowBackIosIcon sx={{ fontSize: '1rem', color: '#1A202C' }} />
-          </Button>
-          <p className="text-base font-bold" style={{ color: '#1A202C' }}>
-            Back
-          </p>
-        </Box>
 
-        <div className="clearsans flex flex-col items-center">
-          {renderStatusIcon()}
-          <p
-            className={`text-center text-lg font-medium leading-normal ${status === 'confirmed' ? 'text-[#0cab7c]' : status === 'pending' ? 'text-[#ffa500]' : 'text-[#ff0000]'}`}>
-            {status.charAt(0).toUpperCase() + status.slice(1)}
-          </p>
-          <Card
-            variant="outlined"
-            className="text-sm mt-3 w-full rounded-2xl"
-            style={{ maxWidth: 400, padding: '10px', borderRadius: '0.75rem' }}>
-            <CardContent>
-              <div className="flex w-full justify-between">
-                <p className="text-black text-base font-normal" color="textSecondary">
-                  Total Tokens
-                </p>
-                <p className="text-slate-800 text-lg font-medium" color="textSecondary">
-                  {totalTokens} GINI
-                </p>
-              </div>
-              <div className="flex w-full justify-between">
-                <p className="text-[#767e93] text-base font-normal">Network Fee</p>
-                <p className="text-right text-[#767e93] text-base font-normal">{networkFee} GINI</p>
-              </div>
+        {/* Content Layer */}
+        <div
+          className="clearsans flex flex-col relative"
+          style={{ padding: '24px 20px', width: '22.5rem', height: '37rem' }}>
+          <Box className="flex items-center mb-4">
+            <Button onClick={gotoDashBoard} sx={{ minWidth: 'auto', padding: 0, marginRight: '1rem' }}>
+              <ArrowBackIosIcon sx={{ fontSize: '1rem', color: '#1A202C' }} />
+            </Button>
+            <p className="text-base font-bold" style={{ color: '#1A202C' }}>
+              Back
+            </p>
+          </Box>
 
-              <Divider style={{ margin: '16px 0' }} />
-              <div className="flex w-full justify-between mb-5">
-                <p className="text-[#767e93] text-sm font-normal">From</p>
-                <p className="text-right text-slate-800 text-sm font-normal">{trimValue(from)}</p>
-              </div>
-              <div className="flex w-full justify-between mb-5">
-                <p className="text-[#767e93] text-sm font-normal">To</p>
-                <p className="text-right text-slate-800 text-sm font-normal">{trimValue(to)}</p>
-              </div>
-              <div className="flex w-full justify-between mb-5">
-                <p className="text-[#767e93] text-sm font-normal">Date & Time</p>
-                <p className="text-right text-slate-800 text-sm font-normal">{date}</p>
-              </div>
-
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <p className="text-[#767e93] text-sm font-normal">Transaction ID</p>
-                {/* <ContentCopy
-                  onClick={() => navigator.clipboard.writeText(transactionId)}
-                  style={{ cursor: 'pointer', color: '#fe763f', fontSize: '20px' }}
-                /> */}
-                <div
-                  onClick={handleCopy}
-                  className="cursor-pointer hover:shadow-[0_4px_12px_rgba(0,0,0,0.5)] hover:bg-gray-100 active:bg-gray-700 active:shadow-[0_4px_12px_rgba(0,0,0,0.9)] transition-all duration-300 rounded">
-                  <OrangeCopyIcon />
+          <div className="clearsans flex flex-col items-center">
+            {renderStatusIcon()}
+            <p
+              className={`text-center text-lg font-medium leading-normal ${status === 'confirmed' ? 'text-[#0cab7c]' : status === 'pending' ? 'text-[#ffa500]' : 'text-[#ff0000]'}`}>
+              {status.charAt(0).toUpperCase() + status.slice(1)}
+            </p>
+            <Card
+              variant="outlined"
+              className="text-sm mt-3 w-full rounded-2xl"
+              style={{ maxWidth: 400, padding: '10px', borderRadius: '0.75rem' }}>
+              <CardContent>
+                <div className="flex w-full justify-between">
+                  <p className="text-black text-base font-normal" color="textSecondary">
+                    Total Tokens
+                  </p>
+                  <p className="text-slate-800 text-lg font-medium" color="textSecondary">
+                    {totalTokens} {currencyName}
+                  </p>
                 </div>
-              </div>
-              <p
-                style={{
-                  wordBreak: 'break-all',
-                  display: '-webkit-box',
-                  WebkitLineClamp: 1,
-                  WebkitBoxOrient: 'vertical',
-                  overflow: 'hidden',
-                  textOverflow: 'ellipsis',
-                  marginTop: '0.2rem',
-                }}>
-                {transactionId}
-              </p>
-            </CardContent>
-          </Card>
+                <div className="flex w-full justify-between">
+                  <p className="text-[#767e93] text-base font-normal">Network Fee</p>
+                  <p className="text-right text-[#767e93] text-base font-normal">
+                    {networkFee} {currencyName}
+                  </p>
+                </div>
+
+                <Divider style={{ margin: '16px 0' }} />
+                <div className="flex w-full justify-between mb-5">
+                  <p className="text-[#767e93] text-sm font-normal">From</p>
+                  <p className="text-right text-slate-800 text-sm font-normal">{trimValue(from)}</p>
+                </div>
+                <div className="flex w-full justify-between mb-5">
+                  <p className="text-[#767e93] text-sm font-normal">To</p>
+                  <p className="text-right text-slate-800 text-sm font-normal">{trimValue(to)}</p>
+                </div>
+                <div className="flex w-full justify-between mb-5">
+                  <p className="text-[#767e93] text-sm font-normal">Date & Time</p>
+                  <p className="text-right text-slate-800 text-sm font-normal">{date}</p>
+                </div>
+
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <p className="text-[#767e93] text-sm font-normal">Transaction ID</p>
+                  {/* <ContentCopy
+                onClick={() => navigator.clipboard.writeText(transactionId)}
+                style={{ cursor: 'pointer', color: '#fe763f', fontSize: '20px' }}
+              /> */}
+                  <div
+                    onClick={handleCopy}
+                    className="cursor-pointer hover:shadow-[0_4px_12px_rgba(0,0,0,0.5)] hover:bg-gray-100 active:bg-gray-700 active:shadow-[0_4px_12px_rgba(0,0,0,0.9)] transition-all duration-300 rounded">
+                    <OrangeCopyIcon />
+                  </div>
+                </div>
+                <p
+                  style={{
+                    wordBreak: 'break-all',
+                    display: '-webkit-box',
+                    WebkitLineClamp: 1,
+                    WebkitBoxOrient: 'vertical',
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis',
+                    marginTop: '0.2rem',
+                  }}>
+                  {transactionId}
+                </p>
+              </CardContent>
+            </Card>
+          </div>
         </div>
       </div>
     </>
   );
 };
 
-export default SendTokenStatus;
+const mapStateToProps = (state: any) => {
+  return {
+    password: state.passwordReducer.password,
+    page: state.passwordReducer.page,
+    seedPhrase: state.passwordReducer.seedPhrase,
+    isLoggedIn: state.passwordReducer.isLoggedIn,
+    isSignedUp: state.passwordReducer.isSignedUp,
+    isKYCed: state.passwordReducer.isKYCed,
+    enrollmentId: state.passwordReducer.enrollmentId,
+    network: state.passwordReducer.network,
+    connectedDapps: state.passwordReducer.connectedDapps,
+    networks: state.passwordReducer.networks,
+    certsAndKeys: state.passwordReducer.certsAndKeys,
+    createCSRKey: state.passwordReducer.createCSRKey,
+    pemPrivateKey: state.passwordReducer.pemPrivateKey,
+    tokens: state.passwordReducer.tokens,
+    notificationLastId: state.passwordReducer.notificationLastId,
+  };
+};
+
+const mapDispatchToProps = {
+  setNetwork,
+  updateTokenBalance,
+};
+
+export default connect(mapStateToProps, mapDispatchToProps)(SendTokenStatus);

@@ -1,6 +1,12 @@
-export const FailedContractBackground = () => {
+export const FailedContractBackground: React.FC<{ className?: string }> = ({ className }) => {
   return (
-    <svg width="375" height="249" viewBox="0 0 375 249" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <svg
+      className={className}
+      width="375"
+      height="249"
+      viewBox="0 0 375 249"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg">
       <g opacity="0.3" filter="url(#filter0_f_6180_15867)">
         <ellipse cx="187.5" cy="-0.5" rx="256.5" ry="187.5" fill="url(#paint0_linear_6180_15867)" />
       </g>
@@ -32,9 +38,15 @@ export const FailedContractBackground = () => {
   );
 };
 
-export const SuccessContractBackground = () => {
+export const SuccessContractBackground: React.FC<{ className?: string }> = ({ className }) => {
   return (
-    <svg width="375" height="249" viewBox="0 0 375 249" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <svg
+      className={className}
+      width="375"
+      height="249"
+      viewBox="0 0 375 249"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg">
       <g opacity="0.3" filter="url(#filter0_f_6180_15865)">
         <ellipse cx="187.5" cy="-0.5" rx="256.5" ry="187.5" fill="url(#paint0_linear_6180_15865)" />
       </g>
@@ -66,9 +78,15 @@ export const SuccessContractBackground = () => {
   );
 };
 
-export const PendingContractBackground = () => {
+export const PendingContractBackground: React.FC<{ className?: string }> = ({ className }) => {
   return (
-    <svg width="375" height="249" viewBox="0 0 375 249" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <svg
+      className={className}
+      width="375"
+      height="249"
+      viewBox="0 0 375 249"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg">
       <g opacity="0.3" filter="url(#filter0_f_6180_15866)">
         <ellipse cx="187.5" cy="-0.5" rx="256.5" ry="187.5" fill="url(#paint0_linear_6180_15866)" />
       </g>

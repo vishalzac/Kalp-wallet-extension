@@ -21,6 +21,8 @@ interface Token {
   currencyName: string;
   balance: number;
   logo: string;
+  tokenAddress: string;
+  decimals: number;
 }
 
 interface SendTokenAmountProps {
@@ -45,6 +47,8 @@ const SendTokenAmount: React.FC<SendTokenAmountProps> = props => {
     currencyName: '',
     balance: 0,
     logo: '',
+    tokenAddress: '',
+    decimals: 0,
   });
 
   useEffect(() => {
@@ -80,10 +84,13 @@ const SendTokenAmount: React.FC<SendTokenAmountProps> = props => {
       return;
     }
 
+    console.log('valllam', value);
     setAmount(value);
 
     // Check if amount exceeds current balance
-    if (parseFloat(value) > parseFloat(currentBalance)) {
+    if (
+      parseFloat(value) > parseFloat((selectedToken.balance / Math.pow(10, selectedToken.decimals || 0)).toFixed(8))
+    ) {
       setError(true);
       setAmountError('Amount entered can not be more than current balance.');
     } else {
@@ -92,7 +99,7 @@ const SendTokenAmount: React.FC<SendTokenAmountProps> = props => {
   };
 
   const handleMaxClick = () => {
-    setAmount(currentBalance);
+    setAmount((selectedToken.balance / Math.pow(10, selectedToken.decimals || 0)).toFixed(8));
     setError(false);
   };
 
@@ -141,12 +148,12 @@ const SendTokenAmount: React.FC<SendTokenAmountProps> = props => {
           marginBottom: '0.25rem',
           maxWidth: '100%',
         }}>
-        {selectedToken.tokenName === 'GINI' ? (
+        {selectedToken.tokenAddress === 'kalpacc' ? (
           // Show GINI logo if token is GINI
-          <img src={giniLogo} alt={selectedToken.tokenName} className="w-12 h-12 mr-3" />
+          <img src={giniLogo} alt={selectedToken.tokenAddress} className="w-12 h-12 mr-3" />
         ) : selectedToken.logo ? (
           // Show token logo if it's not an empty string
-          <img src={selectedToken.logo} alt={selectedToken.tokenName} className="w-12 h-12 mr-3" />
+          <img src={selectedToken.logo} alt={selectedToken.tokenAddress} className="w-12 h-12 mr-3" />
         ) : (
           // Show DefaultIcon if no logo is provided
           <div className="w-12 h-12 mr-3">

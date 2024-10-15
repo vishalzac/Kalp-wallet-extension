@@ -82,7 +82,7 @@ const initialState: {
       icon: '',
       name: 'GINI',
       symbol: 'GINI',
-      address: 'kalpacc',
+      address: 'klp-6b616c70616363-cc',
     },
   ],
   recents: [],
@@ -121,7 +121,7 @@ const initialState: {
   tokens: [
     {
       decimals: 0,
-      tokenAddress: 'kalpacc',
+      tokenAddress: 'klp-6b616c70616363-cc',
       enrollmentId: '',
       networkName: 'Kalp Testnet',
       tokenName: 'GINI',
@@ -132,7 +132,7 @@ const initialState: {
     },
     {
       decimals: 0,
-      tokenAddress: 'kalpacc',
+      tokenAddress: 'klp-6b616c70616363-cc',
       enrollmentId: '',
       networkName: 'Kalp Stagenet',
       tokenName: 'GINI',

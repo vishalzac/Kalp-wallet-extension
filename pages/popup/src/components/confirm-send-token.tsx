@@ -64,6 +64,7 @@ interface Token {
   currencyName: string;
   balance: number;
   logo: string;
+  tokenAddress: string;
 }
 
 const ConfirmSendToken: React.FC<Props> = props => {
@@ -82,6 +83,7 @@ const ConfirmSendToken: React.FC<Props> = props => {
     currencyName: '',
     balance: 0,
     logo: '',
+    tokenAddress: '',
   });
 
   useEffect(() => {
@@ -115,7 +117,7 @@ const ConfirmSendToken: React.FC<Props> = props => {
           privateKeyString,
           certificate,
           network.channelName,
-          'kalpacc',
+          'klp-6b616c70616363-cc',
           'GetGasFees',
           [],
         );
@@ -191,7 +193,7 @@ const ConfirmSendToken: React.FC<Props> = props => {
           privateKeyString,
           certificate,
           network.channelName,
-          'kalpacc',
+          selectedToken.tokenAddress,
           'transfer',
           [recipientAddress, numericAmount.toString()],
         );

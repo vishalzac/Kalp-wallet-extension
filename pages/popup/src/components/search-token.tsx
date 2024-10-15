@@ -55,8 +55,10 @@ interface Token {
   currencyName: string;
   balance: number;
   logo: string;
+  decimals: number;
 }
 interface Props {
+  network: string;
   tokens: Token[];
   setIsLoggedIn: (status: boolean) => void;
 }
@@ -159,33 +161,38 @@ const SearchToken: React.FC<Props> = props => {
       </div>
       <Box className="px-4 py-2 w-full mt-2">
         {filteredTokens.length > 0 ? (
-          filteredTokens.map(token => (
-            <Box
-              key={token.enrollmentId}
-              onClick={toggleDrawer(true)}
-              className="flex py-4 border-b border-gray-200 cursor-pointer Clearsans hover:bg-gray-100 transition-colors duration-200">
-              {/* Token Logo */}
-              {token.tokenAddress === 'kalpacc' ? (
-                <img src={giniLogo} alt={token.tokenAddress} className="w-8 h-8" />
-              ) : token.logo ? (
-                <img src={token.logo} alt={token.tokenAddress} className="w-8 h-8" />
-              ) : (
-                <div className="w-8 h-8">
-                  <DefaultTokenIcon className="w-8 h-8" />
-                </div>
-              )}
+          filteredTokens.map(token =>
+            // Ensure the conditions are checked before rendering the token box
+            props.network.toLowerCase() === token.networkName.toLowerCase() ||
+            (token.tokenAddress === 'klp-6b616c70616363-cc' &&
+              props.network.toLowerCase() === token.networkName.toLowerCase()) ? (
+              <Box
+                key={token.enrollmentId}
+                onClick={() => toggleDrawer(true)}
+                className="flex py-4 border-b border-gray-200 cursor-pointer Clearsans hover:bg-gray-100 transition-colors duration-200">
+                {/* Token Logo */}
+                {token.tokenAddress === 'klp-6b616c70616363-cc' ? (
+                  <img src={giniLogo} alt={token.tokenAddress} className="w-8 h-8" />
+                ) : token.logo ? (
+                  <img src={token.logo} alt={token.tokenAddress} className="w-8 h-8" />
+                ) : (
+                  <div className="w-8 h-8">
+                    <DefaultTokenIcon className="w-8 h-8" />
+                  </div>
+                )}
 
-              {/* Token Name */}
-              <Box className="flex-1 flex items-center pl-2.5">
-                <p className="text-black text-sm font-normal">{token.tokenName}</p>
+                {/* Token Name */}
+                <Box className="flex-1 flex items-center pl-2.5">
+                  <p className="text-black text-sm font-normal">{token.tokenName}</p>
+                </Box>
+
+                {/* Token Amount */}
+                <p className="text-slate-800 text-sm font-normal flex items-center">
+                  {Number((token.balance / Math.pow(10, token.decimals)).toFixed(8))} {token.currencyName}
+                </p>
               </Box>
-
-              {/* Token Amount */}
-              <p className="text-slate-800 text-sm font-normal flex items-center">
-                {token.numOfTokens.toFixed(4)} {token.currencyName}
-              </p>
-            </Box>
-          ))
+            ) : null,
+          )
         ) : (
           <p className="text-gray-500">No tokens found</p>
         )}
@@ -249,6 +256,7 @@ const mapStateToProps = (state: any) => {
   return {
     password: state.passwordReducer.password,
     tokens: state.passwordReducer.tokens,
+    network: state.passwordReducer.network,
   };
 };
 

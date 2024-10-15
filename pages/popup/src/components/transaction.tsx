@@ -379,7 +379,7 @@ const CreateTransaction: React.FC<CreateTransactionProps> = props => {
           enrollmentID: props.enrollmentId,
           cert: certificate,
           channelName: network.channelName,
-          chainCodeName: 'kalpacc',
+          chainCodeName: 'klp-6b616c70616363-cc',
           transactionName: 'GetGasFees',
           transactionParams: [],
         };

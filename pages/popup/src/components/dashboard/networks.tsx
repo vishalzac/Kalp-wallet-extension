@@ -3,7 +3,7 @@ import { Box, Button, Divider, List, ListItem, ListItemButton, ListItemText, Mod
 import { connect } from 'react-redux';
 import logoImage from './../../assets/Logo-MaiLabs2.png';
 import { addNetwork, removeNetwork, setCertsAndAddress, updateNetworkField } from '@src/Action/passwordAction';
-import { registerAndEnrollUser } from 'kalp-wallet-ts';
+import { enrollCsr, getSecret, registerAndEnrollUser } from 'kalp-wallet-ts';
 
 const AddNetworkForm = (props: any) => {
   const defaultNetwork = props.networks?.find((network: any) => network.networkName === 'Kalp Testnet') || {
@@ -13,12 +13,15 @@ const AddNetworkForm = (props: any) => {
     channelName: '',
     nglChannelName: '',
   };
+  const [loading, setLoading] = useState(false);
+  const [response, setResponse] = useState<any>(null);
   const [openModal, setOpenModal] = useState(false);
   const [success, setSuccess] = useState(false);
   const handleCloseModal = () => {
     setOpenModal(false);
     setSuccess(false);
     setError(null);
+    setSelectedNetwork(defaultNetwork);
   };
 
   const [selectedNetwork, setSelectedNetwork] = useState(defaultNetwork);
@@ -26,12 +29,43 @@ const AddNetworkForm = (props: any) => {
   const [error, setError] = useState<string | null>(null);
 
   const handleFieldChange = (fieldName: string, value: string) => {
-    setSelectedNetwork({ ...selectedNetwork, [fieldName]: value });
+    const trimmedValue = value.trim(); // Remove leading and trailing spaces
+    setSelectedNetwork({ ...selectedNetwork, [fieldName]: trimmedValue });
     setError(null);
   };
 
   const handleRemove = () => {
     props.removeNetwork(selectedNetwork.networkName, selectedNetwork.network);
+    setSelectedNetwork(defaultNetwork);
+  };
+  const checkUserRegistration = async () => {
+    setLoading(true);
+    setError(null);
+
+    try {
+      const res = await fetch(`${selectedNetwork.nglURL}/pki/isuserregistered`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          enrollmentid: props.enrollmentId,
+          channel: selectedNetwork.nglChannelName,
+        }),
+      });
+
+      if (!res.ok) {
+        throw new Error('Failed to check user registration');
+      }
+
+      const data = await res.json();
+      setResponse(data);
+      return data.isregistered;
+    } catch (err: any) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleSubmit = async (event: any) => {
@@ -46,13 +80,31 @@ const AddNetworkForm = (props: any) => {
 
     try {
       if (isAddingNewNetwork) {
-        const certificate = await registerAndEnrollUser(
-          selectedNetwork.networkName,
-          selectedNetwork.nglURL,
-          selectedNetwork.nglChannelName,
-          props.enrollmentId,
-          props.createCSRKey,
-        );
+        const isRegistered = await checkUserRegistration();
+
+        let certificate;
+        if (isRegistered) {
+          const userSecret = await getSecret(props.enrollmentId);
+
+          // If the user is already registered, just enroll them
+          certificate = await enrollCsr(
+            selectedNetwork.networkName,
+            selectedNetwork.nglURL,
+            selectedNetwork.nglChannelName,
+            props.enrollmentId,
+            userSecret,
+            props.createCSRKey,
+          );
+        } else {
+          // If not registered, register and enroll them
+          certificate = await registerAndEnrollUser(
+            selectedNetwork.networkName,
+            selectedNetwork.nglURL,
+            selectedNetwork.nglChannelName,
+            props.enrollmentId,
+            props.createCSRKey,
+          );
+        }
         props.setCertsAndAddress(props.enrollmentId, props.pemPrivateKey, props.pemPublicKey, props.createCSRKey, [
           { networkName: selectedNetwork.networkName, certificate },
         ]);
@@ -127,14 +179,18 @@ const AddNetworkForm = (props: any) => {
                 Add Network
               </button>
             )}
-            <button
-              onClick={handleRemove}
-              style={{
-                background: 'linear-gradient(to right, #EF5F14, #E88947)',
-              }}
-              className="rounded-md px-3 py-2 text-sm font-semibold text-white shadow-sm">
-              Remove Network
-            </button>
+            {isAddingNewNetwork ||
+            selectedNetwork.networkName === 'Kalp Testnet' ||
+            selectedNetwork.networkName === 'Kalp Mainnet' ? null : (
+              <button
+                onClick={handleRemove}
+                style={{
+                  background: 'linear-gradient(to right, #EF5F14, #E88947)',
+                }}
+                className="rounded-md px-3 py-2 text-sm font-semibold text-white shadow-sm">
+                Remove Network
+              </button>
+            )}
           </div>
         </div>
         <Divider className="my-4" />
@@ -263,7 +319,7 @@ const AddNetworkForm = (props: any) => {
                       </div>
                     </div>
                     <div className="sm:col-span-3">
-                      <label className="block text-sm font-medium leading-6 text-black">Channel Name</label>
+                      <label className="block text-sm font-medium leading-6 text-black">NGL Channel Name</label>
                       <div className="mt-2">
                         <input
                           type="text"

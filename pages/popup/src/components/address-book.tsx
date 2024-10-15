@@ -16,6 +16,7 @@ import {
   InputAdornment,
   Button,
   Skeleton,
+  TextField,
 } from '@mui/material';
 import ArrowForwardIosIcon from '@mui/icons-material/ArrowForwardIos';
 import DeleteIcon from '@mui/icons-material/Delete';
@@ -46,6 +47,8 @@ const AddressBook: React.FC<AddressBookProps> = props => {
   const navigate = useNavigate(); // Initialize useNavigate for navigation
   const dispatch = useDispatch();
   const [addressBook, setAddressBook] = useState([...props.addressBook]);
+  const [searchQuery, setSearchQuery] = useState('');
+  const addresses = addressBook.filter(address => address.nickName.toLowerCase().includes(searchQuery.toLowerCase()));
 
   const handleBackClick = () => {
     navigate('/ProfileSidebar'); // Navigate back to the previous page
@@ -92,6 +95,18 @@ const AddressBook: React.FC<AddressBookProps> = props => {
   useEffect(() => {
     generateRandomAvatar();
   }, []);
+  const handleSearchChange = (e: any) => {
+    const query = e.target.value;
+    setSearchQuery(query);
+    console.log(' hebh', e.target.value);
+  };
+
+  const [showSearch, setShowSearch] = useState(false);
+
+  // Function to toggle the visibility of the div
+  const handleSearchClick = () => {
+    setShowSearch(prevShowSearch => !prevShowSearch); // Toggle the state
+  };
 
   useEffect(() => {
     // Simulate skeletonloading state
@@ -119,18 +134,19 @@ const AddressBook: React.FC<AddressBookProps> = props => {
         </button>
         <div className="flex">
           <IconButton
+            onClick={handleSearchClick}
             style={{
               color: 'black',
               background: '#E7E7E7',
               fontSize: '1.5rem', // Increase the font size for the icons
-              marginRight: '0.75rem',
+              // marginRight: '0.75rem',
               width: '2.5rem', // Adjust the button size
               height: '2.5rem', // Adjust the button size
             }}>
             <SearchIcon />
           </IconButton>
 
-          <IconButton
+          {/* <IconButton
             // onClick={toggleDrawer(true)}
             style={{
               color: 'black',
@@ -140,12 +156,52 @@ const AddressBook: React.FC<AddressBookProps> = props => {
               height: '2.5rem', // Adjust the button size
             }}>
             <FilterIcon />
-          </IconButton>
+          </IconButton> */}
         </div>
       </Box>
+      {showSearch && (
+        <div className="flex justify-center items-center w-full">
+          <TextField
+            value={searchQuery}
+            onChange={handleSearchChange} // This will trigger the search on typing
+            placeholder="Search Tokens"
+            variant="outlined"
+            className="w-full bg-white py-4"
+            InputProps={{
+              startAdornment: (
+                <InputAdornment position="start">
+                  <IconButton>
+                    <SearchIcon />
+                  </IconButton>
+                </InputAdornment>
+              ),
+            }}
+            sx={{
+              '& .MuiOutlinedInput-root': {
+                borderRadius: '8px', // Rounded corners using MUI styles
+                '& fieldset': {
+                  borderColor: '#e7e7e7', // Default border color
+                  borderWidth: '1px', // Ensure border width stays consistent
+                },
+                '&:hover fieldset': {
+                  borderColor: '#e7e7e7', // Border color on hover
+                },
+                '&.Mui-focused fieldset': {
+                  borderColor: '#e7e7e7', // Custom focus border color (no blue)
+                  borderWidth: '1px', // Prevent width change on focus
+                },
+              },
+              '& .MuiInputBase-input': {
+                fontFamily: 'Clearsans', // Custom font family using Tailwind
+                padding: '10px 14px 10px 0',
+              },
+            }}
+          />
+        </div>
+      )}
       <Box className="py-2 w-full mt-2">
-        {addressBook.length > 0 ? (
-          addressBook.map((contact, index) => (
+        {addresses.length > 0 ? (
+          addresses.map((contact, index) => (
             <Box
               key={contact.enrollmentId}
               className="flex px-2 py-4 border-b border-gray-200 cursor-pointer Clearsans hover:bg-gray-100 transition-colors duration-200">

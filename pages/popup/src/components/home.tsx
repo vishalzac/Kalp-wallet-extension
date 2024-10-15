@@ -257,7 +257,9 @@ const Home: React.FC<HomeProps> = props => {
       }
     } else {
       // If data.currentBalance doesn't exist, look for GINI token in the tokens array
-      const GINIToken = tokens.find(token => token.tokenAddress === 'kalpacc' && props.network === token.networkName);
+      const GINIToken = tokens.find(
+        token => token.tokenAddress === 'klp-6b616c70616363-cc' && props.network === token.networkName,
+      );
       if (GINIToken) {
         setDecimals(GINIToken.decimals);
         console.log('GINI decimak', GINIToken.decimals);
@@ -425,35 +427,37 @@ const Home: React.FC<HomeProps> = props => {
                   }}
                 />
               </MenuItem>
-              <MenuItem onClick={() => handleClose('Kalp Stagenet')}>
-                <ListItemIcon>
-                  <svg width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <circle cx="9" cy="9" r="0.75" fill="#0CAB7C" />
-                    <path
-                      d="M12.25 9C12.25 11.0103 11.8415 12.8055 11.2044 14.0797C10.5524 15.3838 9.74412 16 9 16C8.25588 16 7.4476 15.3838 6.79556 14.0797C6.15848 12.8055 5.75 11.0103 5.75 9C5.75 6.98972 6.15848 5.19448 6.79556 3.92031C7.4476 2.61623 8.25588 2 9 2C9.74412 2 10.5524 2.61623 11.2044 3.92031C11.8415 5.19448 12.25 6.98972 12.25 9Z"
-                      stroke="#0CAB7C"
-                    />
-                    <path
-                      d="M10.495 12.0622C8.75409 13.0673 6.99513 13.6112 5.57312 13.6965C4.11773 13.7839 3.17993 13.392 2.80787 12.7476C2.43581 12.1032 2.56533 11.0951 3.36868 9.87834C4.15361 8.68952 5.50409 7.43815 7.24504 6.43301C8.98599 5.42787 10.745 4.884 12.167 4.79865C13.6224 4.71129 14.5602 5.10317 14.9322 5.7476C15.3043 6.39202 15.1748 7.40012 14.3714 8.61685C13.5865 9.80567 12.236 11.057 10.495 12.0622Z"
-                      stroke="#0CAB7C"
-                    />
-                    <path
-                      d="M10.6259 6.18587C8.88495 5.18073 7.12599 4.63686 5.70398 4.55151C4.24859 4.46415 3.31079 4.85603 2.93873 5.50045C2.56667 6.14488 2.69619 7.15298 3.49954 8.3697C4.28446 9.55852 5.63495 10.8099 7.3759 11.815C9.11685 12.8202 10.8758 13.364 12.2978 13.4494C13.7532 13.5368 14.691 13.1449 15.0631 12.5005C15.4351 11.856 15.3056 10.8479 14.5023 9.6312C13.7173 8.44238 12.3669 7.19101 10.6259 6.18587Z"
-                      stroke="#0CAB7C"
-                    />
-                  </svg>
-                </ListItemIcon>
-                <ListItemText
-                  primary="Kalp Stagenet"
-                  primaryTypographyProps={{
-                    style: {
-                      fontFamily:
-                        'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace',
-                      fontSize: '0.875rem',
-                    },
-                  }}
-                />
-              </MenuItem>
+              {props.networks.some(network => network.networkName === 'Kalp Stagenet') && (
+                <MenuItem onClick={() => handleClose('Kalp Stagenet')}>
+                  <ListItemIcon>
+                    <svg width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <circle cx="9" cy="9" r="0.75" fill="#0CAB7C" />
+                      <path
+                        d="M12.25 9C12.25 11.0103 11.8415 12.8055 11.2044 14.0797C10.5524 15.3838 9.74412 16 9 16C8.25588 16 7.4476 15.3838 6.79556 14.0797C6.15848 12.8055 5.75 11.0103 5.75 9C5.75 6.98972 6.15848 5.19448 6.79556 3.92031C7.4476 2.61623 8.25588 2 9 2C9.74412 2 10.5524 2.61623 11.2044 3.92031C11.8415 5.19448 12.25 6.98972 12.25 9Z"
+                        stroke="#0CAB7C"
+                      />
+                      <path
+                        d="M10.495 12.0622C8.75409 13.0673 6.99513 13.6112 5.57312 13.6965C4.11773 13.7839 3.17993 13.392 2.80787 12.7476C2.43581 12.1032 2.56533 11.0951 3.36868 9.87834C4.15361 8.68952 5.50409 7.43815 7.24504 6.43301C8.98599 5.42787 10.745 4.884 12.167 4.79865C13.6224 4.71129 14.5602 5.10317 14.9322 5.7476C15.3043 6.39202 15.1748 7.40012 14.3714 8.61685C13.5865 9.80567 12.236 11.057 10.495 12.0622Z"
+                        stroke="#0CAB7C"
+                      />
+                      <path
+                        d="M10.6259 6.18587C8.88495 5.18073 7.12599 4.63686 5.70398 4.55151C4.24859 4.46415 3.31079 4.85603 2.93873 5.50045C2.56667 6.14488 2.69619 7.15298 3.49954 8.3697C4.28446 9.55852 5.63495 10.8099 7.3759 11.815C9.11685 12.8202 10.8758 13.364 12.2978 13.4494C13.7532 13.5368 14.691 13.1449 15.0631 12.5005C15.4351 11.856 15.3056 10.8479 14.5023 9.6312C13.7173 8.44238 12.3669 7.19101 10.6259 6.18587Z"
+                        stroke="#0CAB7C"
+                      />
+                    </svg>
+                  </ListItemIcon>
+                  <ListItemText
+                    primary="Kalp Stagenet"
+                    primaryTypographyProps={{
+                      style: {
+                        fontFamily:
+                          'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace',
+                        fontSize: '0.875rem',
+                      },
+                    }}
+                  />
+                </MenuItem>
+              )}
               {props.networks
                 .filter(network => network.networkName !== 'Kalp Testnet' && network.networkName !== 'Kalp Stagenet')
                 .map((network, index) => (
@@ -610,13 +614,14 @@ const Home: React.FC<HomeProps> = props => {
       <Box className="p-4 w-full mt-4" sx={{ maxHeight: '300px', overflowY: 'auto' }}>
         {sortedTokens.map((token, index) =>
           props.network.toLowerCase() === token.networkName.toLowerCase() ||
-          (token.tokenAddress === 'kalpacc' && props.network.toLowerCase() === token.networkName.toLowerCase()) ? (
+          (token.tokenAddress === 'klp-6b616c70616363-cc' &&
+            props.network.toLowerCase() === token.networkName.toLowerCase()) ? (
             <Box
               key={index}
               onClick={() => handleTokenClick(token)}
               className="flex py-4 items-center border-b border-gray-200 cursor-pointer Clearsans hover:bg-gray-100 transition-colors duration-200">
               {/* Token Logo */}
-              {token.tokenAddress === 'kalpacc' ? (
+              {token.tokenAddress === 'klp-6b616c70616363-cc' ? (
                 <img src={giniLogo} alt={token.tokenAddress} className="w-8 h-8" />
               ) : token.logo ? (
                 <img src={token.logo} alt={token.tokenAddress} className="w-8 h-8" />
@@ -636,7 +641,7 @@ const Home: React.FC<HomeProps> = props => {
                 <Skeleton variant="text" width="60%" height={35} />
               ) : (
                 <p className="text-slate-800 text-sm font-normal flex items-center">
-                  {Number((token.balance / Math.pow(10, 18)).toFixed(8))} {token.currencyName}
+                  {Number((token.balance / Math.pow(10, token.decimals)).toFixed(8))} {token.currencyName}
                 </p>
               )}
             </Box>

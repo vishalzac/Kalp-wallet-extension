@@ -148,7 +148,7 @@ const SendTokenAmount: React.FC<SendTokenAmountProps> = props => {
           marginBottom: '0.25rem',
           maxWidth: '100%',
         }}>
-        {selectedToken.tokenAddress === 'kalpacc' ? (
+        {selectedToken.tokenAddress === 'klp-6b616c70616363-cc' ? (
           // Show GINI logo if token is GINI
           <img src={giniLogo} alt={selectedToken.tokenAddress} className="w-12 h-12 mr-3" />
         ) : selectedToken.logo ? (

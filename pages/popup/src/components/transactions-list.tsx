@@ -55,12 +55,14 @@ const TransactionItem: React.FC<TransactionItemProps> = ({
   const navigate = useNavigate(); // Initialize useNavigate for navigation
 
   const gotoTransactionResult = (status: string, contractName: string, payloadHash: string, transactionId: string) => {
+    const createdTime = moment(`${date}, ${time}`, 'DD/MM/YYYY, HH:mm:ss A').format('MMMM D, h:mm A');
     if (type === 'contract') {
       const transactionRes = {
         status,
         contractName,
         payloadHash,
         transactionId,
+        createdTime,
         fromExtension: true,
       };
       navigate('/transaction-result', { state: transactionRes });
@@ -71,7 +73,7 @@ const TransactionItem: React.FC<TransactionItemProps> = ({
         networkFee,
         from,
         to,
-        date,
+        createdTime,
         transactionId,
         currencyName,
       };
@@ -89,7 +91,7 @@ const TransactionItem: React.FC<TransactionItemProps> = ({
       <Box className="flex-1">
         <p className="font-normal text-base">{title}</p>
         <p className="text-xs text-gray-500 mt-2">
-          {moment(`${date}, ${time}`, 'DD/MM/YYYY, HH:mm:ss').format('MMMM D, h:mm A')}
+          {moment(`${date}, ${time}`, 'DD/MM/YYYY, HH:mm:ss A').format('MMMM D, h:mm A')}
         </p>
         {amount && (
           <p className="text-xs font-semibold text-gray-700 mt-1">
@@ -120,6 +122,11 @@ interface TransactionsProps {
 
 const Transactions: React.FC<TransactionsProps> = ({ transactionList }) => {
   const navigate = useNavigate(); // Initialize useNavigate for navigation
+  console.log('transactiollist :', transactionList);
+  const [currentBalance, setCurrentBalance] = useState(0);
+  const gotoSearchToken = () => {
+    navigate('/search-transaction', { state: { currentBalance } });
+  };
 
   const handleBackClick = () => {
     navigate('/home'); // Navigate back to the previous page
@@ -151,9 +158,34 @@ const Transactions: React.FC<TransactionsProps> = ({ transactionList }) => {
       return dateB.valueOf() - dateA.valueOf();
     });
   });
-  const renderTransactions = (transactions: any[]) => {
-    // Sort the transactions by 'createdTime'
-    const sortedTransactions = transactions.sort(
+  type FilterStatus = 'Success' | 'Failed' | 'Pending' | '';
+  const [currentFilter, setCurrentFilter] = useState<FilterStatus>('');
+  const handleFilterChange = (filter: FilterStatus) => {
+    setCurrentFilter(filter);
+    console.log('Current Filter:', filter);
+  };
+
+  const renderTransactions = (transactions: any[], filterStatus: string = '') => {
+    console.log('filterStatus:', filterStatus);
+
+    let filteredTransactions;
+
+    if (filterStatus.toLowerCase() === 'success') {
+      // If the filter status is 'success', show only confirmed transactions
+      console.log('Its sucess');
+      filteredTransactions = transactions.filter(transaction => transaction.status.toLowerCase() === 'confirmed');
+    } else if (filterStatus) {
+      // If there is a filter status but it's not 'success', filter by that status
+      filteredTransactions = transactions.filter(
+        transaction => transaction.status.toLowerCase() === filterStatus.toLowerCase(),
+      );
+    } else {
+      console.log('NO filter');
+      filteredTransactions = transactions;
+    }
+
+    // Sort the filtered transactions by 'createdTime'
+    const sortedTransactions = filteredTransactions.sort(
       (a, b) => new Date(b.createdTime).getTime() - new Date(a.createdTime).getTime(),
     );
 
@@ -220,14 +252,6 @@ const Transactions: React.FC<TransactionsProps> = ({ transactionList }) => {
 
   const [status, setStatus] = useState('Pending');
 
-  const handleStatusChange = (event: any) => {
-    setStatus(event.target.value);
-  };
-  const handleFilterChange = (status: any) => {
-    console.log(`Filter selected: ${status}`);
-    // Implement your filter logic based on the selected status
-  };
-
   const [isOpen, setIsOpen] = useState(false);
 
   const toggleDropdown = () => {
@@ -279,6 +303,7 @@ const Transactions: React.FC<TransactionsProps> = ({ transactionList }) => {
 
         <div>
           <IconButton
+            onClick={gotoSearchToken}
             style={{
               color: 'black',
               background: '#E7E7E7',
@@ -310,7 +335,7 @@ const Transactions: React.FC<TransactionsProps> = ({ transactionList }) => {
             <p className="text-center mt-4">No Transactions Available</p>
           </Box>
         ) : (
-          renderTransactions(transactionList)
+          renderTransactions(transactionList, currentFilter)
         )}
       </Box>
       <Global
@@ -392,42 +417,39 @@ const Transactions: React.FC<TransactionsProps> = ({ transactionList }) => {
                   aria-labelledby="menu-button">
                   <div className="py-1" role="none">
                     {/* Pending Filter */}
-                    <a
-                      href="#"
-                      className="block px-4 py-2 text-sm text-gray-700"
+                    <button
+                      className="block px-4 py-2 text-sm text-black rounded cursor-pointer"
                       role="menuitem"
                       onClick={() => handleFilterChange('Pending')}>
                       Pending
-                    </a>
+                    </button>
 
                     {/* Failed Filter */}
-                    <a
-                      href="#"
-                      className="block px-4 py-2 text-sm text-gray-700"
+                    <button
+                      className="block px-4 py-2 text-sm text-black rounded cursor-pointer"
                       role="menuitem"
                       onClick={() => handleFilterChange('Failed')}>
                       Failed
-                    </a>
+                    </button>
 
                     {/* Success Filter */}
-                    <a
-                      href="#"
-                      className="block px-4 py-2 text-sm text-gray-700"
+                    <button
+                      className="block px-4 py-2 text-sm text-black rounded cursor-pointer"
                       role="menuitem"
                       onClick={() => handleFilterChange('Success')}>
                       Success
-                    </a>
+                    </button>
                   </div>
                 </div>
               )}
             </div>
           </div>
-          <Divider />
+          {/* <Divider /> */}
           {/* Date Section */}
-          <div className="flex items-center justify-between mt-4">
+          {/* <div className="flex items-center justify-between mt-4">
             <label className="text-lg text-gray-900">Date</label>
             <div className="bg-orange-100 text-orange-500 px-4 py-1 rounded-full">09 Mar - 18 Mar</div>
-          </div>
+          </div> */}
         </div>
       </SwipeableDrawer>
     </Box>

@@ -11,6 +11,7 @@ const ConfirmationScreen: React.FC = () => {
   const [payloadHash, setPayloadHash] = useState('');
   const [transactionId, setTransactionId] = useState('');
   const [fromExtension, setFromExtension] = useState(false);
+  const [date, setDate] = useState('');
   const location = useLocation();
   const navigate = useNavigate();
   const gotoDashBoard = () => {
@@ -19,6 +20,7 @@ const ConfirmationScreen: React.FC = () => {
   useEffect(() => {
     const data = location.state;
     console.log(data);
+    setDate(data.createdTime);
     setStatus(data.status);
     setPayloadHash(data.payloadHash);
     setContractName(data.contractName);
@@ -154,7 +156,7 @@ const ConfirmationScreen: React.FC = () => {
               <p className="font-semibold" color="textSecondary">
                 Date & Time
               </p>
-              <p>{moment().format('MMMM D YYYY, HH:mm')}</p>
+              <p>{date}</p>
               <Divider style={{ margin: '16px 0' }} />
               {/* 
             <div>

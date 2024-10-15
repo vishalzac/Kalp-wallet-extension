@@ -50,6 +50,7 @@ import DownloadWallet from './components/dashboard/download-wallet';
 import ShowNotification from './components/show-notification';
 import { Card } from '@mui/material';
 import LoadingScreen from './components/loading-screen';
+import SearchTransaction from './components/search-transaction';
 
 const Popup = () => {
   const theme = useStorage(exampleThemeStorage);
@@ -90,13 +91,8 @@ const Popup = () => {
           <Route path="/dash/import-wallet" element={<ImportWallet />} />
           <Route path="/dash/home" element={<HomeDash />} />
           <Route path="/dash/Settings" element={<AddNetworkForm />} />
-          <Route path="/import-wallet" element={<Login />} />
-          <Route path="/secure-wallet" element={<SecureWallet />} />
-          <Route path="/confirm-seed-phrase" element={<ConfirmSeedphrase />} />
-          <Route path="/complete-kyc" element={<CompleteKyc />} />
-          <Route path="/kyc-verification" element={<KycVerified />} />
-          <Route path="dash/pin-wallet" element={<PinWallet />} />
-          <Route path="dash/login" element={<DashLogin />} />
+          <Route path="/dash/pin-wallet" element={<PinWallet />} />
+          <Route path="/dash/login" element={<DashLogin />} />
           <Route path="/dash/profile" element={<DashProfile />} />
           <Route path="/dash/import-wallet-success" element={<ImportWalletSuccess />} />
           <Route path="/dash/download-wallet" element={<DownloadWallet />} />
@@ -121,6 +117,7 @@ const Popup = () => {
             <Route path="/Settings" element={<Settings />} />
             <Route path="/view-seedphrase" element={<ViewSeedphrase />} />
             <Route path="/dash/account-ready" element={<AccountLoggedin />} />
+            <Route path="/search-transaction" element={<SearchTransaction />} />
             <Route path="/send-tokens" element={<SendTokenStatus />} />
             <Route path="/connected-dapps" element={<ConnectedDapps />} />
             <Route path="/connection-details" element={<ConnectedDappScreen />} />

@@ -118,6 +118,16 @@ const ImportToken: React.FC<Props> = props => {
   const [loading, setLoading] = useState(false); // State to manage loading
   const [isError, setIsError] = useState(false); // State for error handling
   const [helperText, setHelperText] = useState('');
+  const [searchQuery, setSearchQuery] = useState('');
+  const filteredTokens = searchTokens.filter(token =>
+    token.tokenName.toLowerCase().includes(searchQuery.toLowerCase()),
+  );
+
+  const handleSearchChange = (e: any) => {
+    const query = e.target.value;
+    setSearchQuery(query);
+    console.log(' hebh', e.target.value);
+  };
 
   const handleKeyDown = (event: any) => {
     if (event.key === 'Enter') {
@@ -277,13 +287,6 @@ const ImportToken: React.FC<Props> = props => {
     setValue(newValue);
   };
   console.log('props', props);
-  const [searchQuery, setSearchQuery] = useState('');
-
-  const handleSearchChange = (e: any) => {
-    const query = e.target.value;
-    setSearchQuery(query);
-    console.log(' hebh', e.target.value);
-  };
 
   return (
     <div
@@ -377,9 +380,9 @@ const ImportToken: React.FC<Props> = props => {
                 marginTop: '1rem',
                 padding: '0 0.5rem',
               }}>
-              {searchTokens.map((token: Token) =>
+              {filteredTokens.map((token: Token) =>
                 props.network.toLowerCase() === token.networkName.toLowerCase() ||
-                (token.tokenAddress === 'kalpacc' &&
+                (token.tokenAddress === 'klp-6b616c70616363-cc' &&
                   props.network.toLowerCase() === token.networkName.toLowerCase()) ? (
                   <Box
                     // onClick={toggleDrawer(true)}
@@ -387,7 +390,7 @@ const ImportToken: React.FC<Props> = props => {
                     key={token.tokenAddress} // Ensure to provide a unique key for each token
                     className="flex px-2 mt-4 py-4 w-full border rounded-lg border-gray-200 cursor-pointer Clearsans hover:bg-gray-100 transition-colors duration-200">
                     {/* Token Logo */}
-                    {token.tokenAddress === 'kalpacc' ? (
+                    {token.tokenAddress === 'klp-6b616c70616363-cc' ? (
                       <img
                         src={giniLogo}
                         alt={token.tokenAddress}

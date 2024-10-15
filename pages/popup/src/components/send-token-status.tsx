@@ -97,13 +97,13 @@ const SendTokenStatus: React.FC<Props> = props => {
     setTransactionId(data.transactionId);
     setFrom(data.from);
     setTo(data.to);
-    setDate(moment(data.date).format('MMMM D YYYY, HH:mm'));
+    setDate(data.createdTime);
     setCurrencyName(data.currencyName);
     const fetchBalanceForGini = async () => {
       try {
         let giniDecimals = 0;
         const GINIToken = props.tokens.find(
-          token => token.tokenAddress === 'kalpacc' && props.network === token.networkName,
+          token => token.tokenAddress === 'klp-6b616c70616363-cc' && props.network === token.networkName,
         );
         if (GINIToken) {
           giniDecimals = GINIToken.decimals;
@@ -127,7 +127,7 @@ const SendTokenStatus: React.FC<Props> = props => {
           }),
         });
         const data = await response.json();
-        props.updateTokenBalance('kalpacc', data.balance, props.network);
+        props.updateTokenBalance('klp-6b616c70616363-cc', data.balance, props.network);
         console.log('Gas decimals:', giniDecimals);
 
         const formattedBalance = Number((data.balance / Math.pow(10, giniDecimals || 0)).toFixed(8));
@@ -152,7 +152,7 @@ const SendTokenStatus: React.FC<Props> = props => {
           }
 
           const promises = props.tokens.map(async (token: Token) => {
-            if (token.tokenAddress !== 'kalpacc') {
+            if (token.tokenAddress !== 'klp-6b616c70616363-cc') {
               try {
                 const balance = await evaluateTransaction(
                   network.networkName,

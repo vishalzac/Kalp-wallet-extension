@@ -66,12 +66,12 @@ const LoadingScreen: React.FC<LoadingProps> = props => {
           privateKeyString,
           certificate,
           network.channelName,
-          'kalpacc',
+          'klp-6b616c70616363-cc',
           'Decimals',
           [],
         );
 
-        props.updateTokenDecimals('kalpacc', getDecimals, props.network);
+        props.updateTokenDecimals('klp-6b616c70616363-cc', getDecimals, props.network);
         // Handle the gas fee result (you might want to store it in a state variable)
         console.log('Gas fees:', getDecimals);
         setDecimals(getDecimals); // If you need to store the gas fee in a state
@@ -99,7 +99,7 @@ const LoadingScreen: React.FC<LoadingProps> = props => {
           }),
         });
         const data = await response.json();
-        props.updateTokenBalance('kalpacc', data.balance, props.network);
+        props.updateTokenBalance('klp-6b616c70616363-cc', data.balance, props.network);
         console.log('Gas decimals:', giniDecimals);
 
         const formattedBalance = Number((data.balance / Math.pow(10, giniDecimals || 0)).toFixed(8));
@@ -124,7 +124,7 @@ const LoadingScreen: React.FC<LoadingProps> = props => {
           }
 
           const promises = props.tokens.map(async (token: Token) => {
-            if (token.tokenAddress !== 'kalpacc') {
+            if (token.tokenAddress !== 'klp-6b616c70616363-cc') {
               try {
                 const balance = await evaluateTransaction(
                   network.networkName,

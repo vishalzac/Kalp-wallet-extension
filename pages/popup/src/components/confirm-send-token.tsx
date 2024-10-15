@@ -65,6 +65,7 @@ interface Token {
   balance: number;
   logo: string;
   tokenAddress: string;
+  decimals: number;
 }
 
 const ConfirmSendToken: React.FC<Props> = props => {
@@ -83,6 +84,7 @@ const ConfirmSendToken: React.FC<Props> = props => {
     currencyName: '',
     balance: 0,
     logo: '',
+    decimals: 0,
     tokenAddress: '',
   });
 
@@ -100,6 +102,7 @@ const ConfirmSendToken: React.FC<Props> = props => {
           setAmount(data.amount);
         }
 
+        console.log('selected tokn jnajdn', selectedToken, data);
         const privateKeyString = props.pemPrivateKey;
         const certificate = props.certsAndKeys[props.network]?.certificate;
 
@@ -109,24 +112,60 @@ const ConfirmSendToken: React.FC<Props> = props => {
           throw new Error('Network not found');
         }
 
-        // Call the async function evaluateTransaction
-        const getGasFee = await evaluateTransaction(
-          network.networkName,
-          network.rpcURL, // Assuming rpcURL is equivalent to nglURL
-          props.enrollmentId,
-          privateKeyString,
-          certificate,
-          network.channelName,
-          'klp-6b616c70616363-cc',
-          'GetGasFees',
-          [],
-        );
+        if (data.selectedToken.tokenAddress === 'klp-6b616c70616363-cc') {
+          // Call the async function evaluateTransaction
+          const getGasFee = await evaluateTransaction(
+            network.networkName,
+            network.rpcURL, // Assuming rpcURL is equivalent to nglURL
+            props.enrollmentId,
+            privateKeyString,
+            certificate,
+            network.channelName,
+            'klp-6b616c70616363-cc',
+            'GetGasFees',
+            [],
+          );
+          console.log('Gas fees:', getGasFee);
+          const formattedFees = (getGasFee / Math.pow(10, data.selectedToken.decimals)).toFixed(8);
+          setskeletonGasLoading(false);
+          setGasfee(formattedFees); // If you need to store the gas fee in a state
+        } else {
+          const message = {
+            enrollmentID: props.enrollmentId,
+            cert: certificate,
+            channelName: network.channelName,
+            chainCodeName: data.selectedToken.tokenAddress,
+            transactionName: 'GetGasFees',
+            transactionParams: [],
+          };
 
+          const response = await fetch(`${network.rpcURL}/gas-estimate`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(message),
+          });
+          const responseData = await response.json();
+          console.log('responseData', responseData);
+
+          // Check if response contains the estimatedGasFees
+          if (responseData.success && responseData.estimatedGasFees) {
+            // Convert the gas fees from wei (or whatever smallest unit is used) to the standard value (ETH)
+            const estimatedGasFeesInETH = parseFloat(responseData.estimatedGasFees) / Math.pow(10, 18);
+
+            // Format it to 8 decimal places
+            const formattedGasFees = estimatedGasFeesInETH.toFixed(8);
+
+            // Optionally log or handle this gas fee
+            console.log('Estimated Gas Fees:', formattedGasFees);
+
+            // Set the state with formatted gas fees
+            setskeletonGasLoading(false); // Assuming you have loading states
+            setGasfee(formattedGasFees); // Assuming setGasfee is your state setter
+          } else {
+            console.error('Error: Invalid response or gas fees missing');
+          }
+        }
         // Handle the gas fee result (you might want to store it in a state variable)
-        console.log('Gas fees:', getGasFee);
-        const formattedFees = (getGasFee / Math.pow(10, 18)).toFixed(8);
-        setskeletonGasLoading(false);
-        setGasfee(formattedFees); // If you need to store the gas fee in a state
       } catch (error) {
         console.error('Error fetching gas fees:', error);
       }

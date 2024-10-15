@@ -128,6 +128,21 @@ const Transactions: React.FC<TransactionsProps> = ({ transactionList }) => {
     navigate('/search-transaction', { state: { currentBalance } });
   };
 
+  //filter button change
+  const [anchorEl, setAnchorEl] = useState(null);
+  const [selectedFilter, setSelectedFilter] = useState('Filter');
+
+  const handleClick = (event: { currentTarget: React.SetStateAction<null> }) => {
+    setAnchorEl(event.currentTarget);
+  };
+
+  const handleClose = (filter: React.SetStateAction<string>) => {
+    setAnchorEl(null);
+    if (filter) {
+      setSelectedFilter(filter); // Update the button text based on the selected filter
+    }
+  };
+
   const handleBackClick = () => {
     navigate('/home'); // Navigate back to the previous page
   };
@@ -162,6 +177,17 @@ const Transactions: React.FC<TransactionsProps> = ({ transactionList }) => {
   const [currentFilter, setCurrentFilter] = useState<FilterStatus>('');
   const handleFilterChange = (filter: FilterStatus) => {
     setCurrentFilter(filter);
+    console.log('FIlter : ', filter);
+    if (filter === 'Pending') {
+      handleClose('Pending');
+    } else if (filter === 'Failed') {
+      handleClose('Failed');
+    } else if (filter === 'Success') {
+      handleClose('Success');
+    }
+
+    setIsOpen(false); // Close the dropdown box
+    toggleDrawer(false)();
     console.log('Current Filter:', filter);
   };
 
@@ -381,7 +407,7 @@ const Transactions: React.FC<TransactionsProps> = ({ transactionList }) => {
         }}>
         <div className="p-4">
           {/* Filters Title */}
-          <h3 className="text-lg font-semibold text-gray-900">Filters</h3>
+          <h3 className="text-lg font-semibold text-gray-900">Filters: </h3>
 
           {/* Status Section */}
           <div className="flex items-center justify-between mt-4">
@@ -395,7 +421,7 @@ const Transactions: React.FC<TransactionsProps> = ({ transactionList }) => {
                   id="menu-button"
                   aria-expanded={isOpen}
                   aria-haspopup="true">
-                  Filters
+                  {selectedFilter}
                   <svg
                     className="-mr-1 h-5 w-5 text-gray-400"
                     viewBox="0 0 20 20"

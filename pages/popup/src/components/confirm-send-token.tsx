@@ -53,6 +53,7 @@ interface Props {
     transactionId: string,
     networkFee: string,
     currencyName: string,
+    network: string,
   ) => void;
 }
 
@@ -128,6 +129,8 @@ const ConfirmSendToken: React.FC<Props> = props => {
           console.log('Gas fees:', getGasFee);
           const formattedFees = (getGasFee / Math.pow(10, data.selectedToken.decimals)).toFixed(8);
           setskeletonGasLoading(false);
+          handleAmountChange(formattedFees, data.amount, data.currentBalance);
+
           setGasfee(formattedFees); // If you need to store the gas fee in a state
         } else {
           const message = {
@@ -157,7 +160,7 @@ const ConfirmSendToken: React.FC<Props> = props => {
 
             // Optionally log or handle this gas fee
             console.log('Estimated Gas Fees:', formattedGasFees);
-
+            handleAmountChange(formattedGasFees, data.amount, data.currentBalance);
             // Set the state with formatted gas fees
             setskeletonGasLoading(false); // Assuming you have loading states
             setGasfee(formattedGasFees); // Assuming setGasfee is your state setter
@@ -249,6 +252,7 @@ const ConfirmSendToken: React.FC<Props> = props => {
           makeTransaction,
           gasfee,
           selectedToken.currencyName,
+          props.network,
         );
         transactionRes = {
           selectedToken,
@@ -257,7 +261,7 @@ const ConfirmSendToken: React.FC<Props> = props => {
           networkFee: gasfee,
           from: props.enrollmentId,
           to: recipientAddress,
-          date: moment().format(),
+          createdTime: moment().format('MMMM D, h:mm A'),
           transactionId: makeTransaction,
           currencyName: selectedToken.currencyName,
         };
@@ -286,6 +290,7 @@ const ConfirmSendToken: React.FC<Props> = props => {
           'Not Generated',
           gasfee,
           selectedToken.currencyName,
+          props.network,
         );
         transactionRes = {
           selectedToken,
@@ -294,7 +299,7 @@ const ConfirmSendToken: React.FC<Props> = props => {
           networkFee: gasfee,
           from: props.enrollmentId,
           to: recipientAddress,
-          date: moment().format(),
+          createdTime: moment().format('MMMM D, h:mm A'),
           transactionId: 'Not Generated',
           currencyName: selectedToken.currencyName,
         };
@@ -397,6 +402,19 @@ const ConfirmSendToken: React.FC<Props> = props => {
         </div>
       </div>
     );
+  };
+
+  const [errorMsg, setErrorMsg] = useState('');
+
+  // Function to handle amount input change
+  const handleAmountChange = (gasfee: any, amount: any, currentBalance: any) => {
+    console.log('ghe,ml,m', gasfee, amount, currentBalance);
+    // Check if the total (amount to send + gas fees) exceeds the current balance
+    if (parseFloat(amount) + parseFloat(gasfee) >= currentBalance) {
+      setErrorMsg('Insufficient balance. Amount to send plus gas fees exceeds your current balance.');
+    } else {
+      setErrorMsg(''); // Clear the error message
+    }
   };
 
   return (
@@ -530,6 +548,7 @@ const ConfirmSendToken: React.FC<Props> = props => {
             )}
           </div>
         </Box>
+        {errorMsg && <div className="error-message bg-red-100 text-red-600 p-2 rounded-md">{errorMsg}</div>}
         <Box sx={{ marginTop: 'auto', width: '100%' }}>
           <div className="flex mt-4 w-full justify-between">
             <button

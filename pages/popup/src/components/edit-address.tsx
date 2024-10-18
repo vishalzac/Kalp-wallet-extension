@@ -92,6 +92,12 @@ const EditAddress: React.FC<EditAddressProps> = props => {
     const nickName = event.target.value;
     setNickName(nickName);
   };
+  const trimValue = (value: string, startLength = 6, endLength = 8) => {
+    if (value.length > startLength + endLength) {
+      return value.substring(0, startLength) + '......' + value.substring(value.length - endLength);
+    }
+    return value;
+  };
 
   return (
     <div className="flex flex-col items-start p-4" style={{ padding: '24px 15px', width: '22.5rem', height: '37rem' }}>
@@ -114,7 +120,7 @@ const EditAddress: React.FC<EditAddressProps> = props => {
             className="cursor-pointer hover:outline hover:outline-2 hover:outline-gray-500 w-2/5 h-auto"
           />
         )}
-        <p className="text-lg font-bold my-1">{nickName}</p>
+        <p className="text-lg font-bold my-1">{nickName!.length > 15 ? trimValue(nickName!) : nickName}</p>
       </div>
       <p className="text-sm font-bold my-1">Enter Public ID</p>
       <FormControl sx={{ my: 1, width: '100%' }} variant="outlined">

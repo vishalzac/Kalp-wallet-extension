@@ -58,6 +58,7 @@ interface CreateTransactionProps {
     status: string,
     payloadHash: string,
     transactionId: string,
+    network: string,
   ) => void;
   dappToken: string;
 }
@@ -186,6 +187,7 @@ const CreateTransaction: React.FC<CreateTransactionProps> = props => {
         'confirmed',
         transactionRes.payloadHash,
         makeTransaction,
+        props.network,
       );
     } catch (error: any) {
       const pattern = /The Token with Id '[^']+' is already minted\./;
@@ -228,11 +230,15 @@ const CreateTransaction: React.FC<CreateTransactionProps> = props => {
         'failed',
         transactionRes.payloadHash,
         'Not Generated',
+        props.network,
       );
     } finally {
       setTimeout(() => {
         setLoading(false);
         navigate('/transaction-result', { state: transactionRes });
+        setTimeout(() => {
+          performActionsAndClose();
+        }, 2000);
       }, 2000);
     }
   };
@@ -330,7 +336,7 @@ const CreateTransaction: React.FC<CreateTransactionProps> = props => {
           const balance = await setringData(channelName1, chainCodeName1, transactionNameBalance, transactionParams);
           console.log(`setringData :${balance}`);
           sendResponse?.(balance);
-          performActionsAndClose();
+          // performActionsAndClose();
         };
         run();
         return true;

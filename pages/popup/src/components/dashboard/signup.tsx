@@ -24,8 +24,9 @@ const WalletSetup = () => {
     <div className="h-screen flex flex-col">
       <NavBar />
 
-      <div className="flex items-center h-full justify-center bg-gray-100">
-        <div className="flex w-full h-full bg-white">
+      <div
+        className={`flex items-center ${currentComponent !== 'importWallet' ? 'h-full' : ''} justify-center bg-gray-100`}>
+        <div className={`flex w-full ${currentComponent !== 'importWallet' ? 'h-full' : ''} bg-white`}>
           <div className="flex-1 basis-7/12 flex flex-col justify-center p-8" style={{ backgroundColor: '#FBF5F1' }}>
             <div className="w-3/4 mx-auto">
               <Box className="flex items-start mb-7">

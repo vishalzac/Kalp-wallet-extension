@@ -26,7 +26,7 @@ interface Token {
 }
 const ReceiveToken: React.FC<ReceiveTokenProps> = props => {
   const [network, setNetwork] = useState(props.network);
-  const [enrollmentID, setEnrollmentID] = useState('');
+  const [enrollmentID, setEnrollmentID] = useState(props.enrollmentId);
   const [messageApi, contextHolder] = message.useMessage();
   const handleCopy = () => {
     navigator.clipboard.writeText(enrollmentID).then(() => {

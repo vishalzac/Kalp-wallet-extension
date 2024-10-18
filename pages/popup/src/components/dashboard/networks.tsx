@@ -43,7 +43,7 @@ const AddNetworkForm = (props: any) => {
     setError(null);
 
     try {
-      const res = await fetch(`${selectedNetwork.nglURL}/pki/isuserregistered`, {
+      const res = await fetch(`https://stg-userreg-gov.p2eppl.com/pki/isuserregistered`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

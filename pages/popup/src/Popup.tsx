@@ -2,7 +2,7 @@ import '@src/Popup.css';
 import { useStorage, withErrorBoundary, withSuspense } from '@extension/shared';
 import { exampleThemeStorage } from '@extension/storage';
 import type { ComponentPropsWithoutRef } from 'react';
-import { HashRouter as Router, Route, Routes } from 'react-router-dom';
+import { HashRouter as Router, Route, Routes, useLocation } from 'react-router-dom';
 import Login from './components/login';
 import ConfirmSeedphrase from './components/dashboard/confirm-seedphrase';
 import Congratulations from './components/dashboard/congratulations';
@@ -51,8 +51,17 @@ import ShowNotification from './components/show-notification';
 import { Card } from '@mui/material';
 import LoadingScreen from './components/loading-screen';
 import SearchTransaction from './components/search-transaction';
+import ForgotPassword from './components/dashboard/forgot-password';
 
 const Popup = () => {
+  return (
+    <Router>
+      <WrappedApp />
+    </Router>
+  );
+};
+
+const WrappedApp = () => {
   const theme = useStorage(exampleThemeStorage);
   const isLight = theme === 'light';
   const logo = isLight ? 'popup/logo_vertical.svg' : 'popup/logo_vertical_dark.svg';
@@ -78,10 +87,14 @@ const Popup = () => {
     transactionId: '0xabcdef1234567890',
     dappToken: 'token123',
   };
+  const location = useLocation();
 
+  // Check if the current route starts with "/dash"
+  const isDashRoute = location.pathname.startsWith('/dash');
+  console.log('bahbjnd', location);
   return (
-    <Router>
-      <div className={`clearsans`}>
+    <div className={`clearsans`}>
+      {isDashRoute ? (
         <Routes>
           <Route path="/dash/wallet-setup" element={<WalletSetup />} />
           <Route path="/dash/create-wallet" element={<CreateWallet />} />
@@ -96,48 +109,50 @@ const Popup = () => {
           <Route path="/dash/profile" element={<DashProfile />} />
           <Route path="/dash/import-wallet-success" element={<ImportWalletSuccess />} />
           <Route path="/dash/download-wallet" element={<DownloadWallet />} />
+          <Route path="/dash/forgot-password" element={<ForgotPassword />} />
         </Routes>
-      </div>
-      <div className="clearsans flex justify-center h-screen items-center">
-        <Card variant="outlined" className={`w-[22.5rem] h-[37rem]`} sx={{ borderRadius: '10px' }}>
-          <Routes>
-            <Route path="/" element={<Home />} />
-            <Route path="/home" element={<Home />} />
-            <Route path="/login" element={<Login />} />
-            <Route path="/connect-dapp" element={<ConnectDapp />} />
-            <Route path="/connecting-dapp" element={<ConnectingDapp />} />
-            <Route path="/create-transaction" element={<CreateTransaction {...dummyTransactionData} />} />
-            <Route path="/kyc-form" element={<KycForm />} />
-            <Route path="/send-token" element={<SendToken />} />
-            <Route path="/receive-token" element={<ReceiveToken />} />
-            <Route path="/confirm-send-token" element={<ConfirmSendToken />} />
-            <Route path="/transactions" element={<TransactionsList />} />
-            <Route path="/transaction-result" element={<ConfirmationScreen />} />
-            <Route path="/ProfileSidebar" element={<ProfileSidebar />} />
-            <Route path="/Settings" element={<Settings />} />
-            <Route path="/view-seedphrase" element={<ViewSeedphrase />} />
-            <Route path="/dash/account-ready" element={<AccountLoggedin />} />
-            <Route path="/search-transaction" element={<SearchTransaction />} />
-            <Route path="/send-tokens" element={<SendTokenStatus />} />
-            <Route path="/connected-dapps" element={<ConnectedDapps />} />
-            <Route path="/connection-details" element={<ConnectedDappScreen />} />
-            <Route path="/user-profile" element={<UserProfile />} />
-            <Route path="/notifications" element={<Notifications />} />
-            <Route path="/change-password" element={<ChangePassword />} />
-            <Route path="/import-token" element={<ImportToken />} />
-            <Route path="/search-token" element={<SearchToken />} />
-            <Route path="/address-book" element={<AddressBook />} />
-            <Route path="/send-token-amount" element={<SendTokenAmount />} />
-            <Route path="/confirm-import-token" element={<ConfirmImportToken />} />
-            <Route path="/import-token-success" element={<ImportTokenSuccess />} />
-            <Route path="/add-address" element={<AddAddress />} />
-            <Route path="/edit-address" element={<EditAddress />} />
-            <Route path="/show-notification" element={<ShowNotification />} />
-            <Route path="/loading-screen" element={<LoadingScreen />} />
-          </Routes>
-        </Card>
-      </div>
-    </Router>
+      ) : (
+        <div className="clearsans flex justify-center h-screen items-center">
+          <Card variant="outlined" className={`w-[22.5rem] h-[37rem]`} sx={{ borderRadius: '10px' }}>
+            <Routes>
+              <Route path="/" element={<Home />} />
+              <Route path="/home" element={<Home />} />
+              <Route path="/login" element={<Login />} />
+              <Route path="/connect-dapp" element={<ConnectDapp />} />
+              <Route path="/connecting-dapp" element={<ConnectingDapp />} />
+              <Route path="/create-transaction" element={<CreateTransaction {...dummyTransactionData} />} />
+              <Route path="/kyc-form" element={<KycForm />} />
+              <Route path="/send-token" element={<SendToken />} />
+              <Route path="/receive-token" element={<ReceiveToken />} />
+              <Route path="/confirm-send-token" element={<ConfirmSendToken />} />
+              <Route path="/transactions" element={<TransactionsList />} />
+              <Route path="/transaction-result" element={<ConfirmationScreen />} />
+              <Route path="/ProfileSidebar" element={<ProfileSidebar />} />
+              <Route path="/Settings" element={<Settings />} />
+              <Route path="/view-seedphrase" element={<ViewSeedphrase />} />
+              <Route path="/dash/account-ready" element={<AccountLoggedin />} />
+              <Route path="/search-transaction" element={<SearchTransaction />} />
+              <Route path="/send-tokens" element={<SendTokenStatus />} />
+              <Route path="/connected-dapps" element={<ConnectedDapps />} />
+              <Route path="/connection-details" element={<ConnectedDappScreen />} />
+              <Route path="/user-profile" element={<UserProfile />} />
+              <Route path="/notifications" element={<Notifications />} />
+              <Route path="/change-password" element={<ChangePassword />} />
+              <Route path="/import-token" element={<ImportToken />} />
+              <Route path="/search-token" element={<SearchToken />} />
+              <Route path="/address-book" element={<AddressBook />} />
+              <Route path="/send-token-amount" element={<SendTokenAmount />} />
+              <Route path="/confirm-import-token" element={<ConfirmImportToken />} />
+              <Route path="/import-token-success" element={<ImportTokenSuccess />} />
+              <Route path="/add-address" element={<AddAddress />} />
+              <Route path="/edit-address" element={<EditAddress />} />
+              <Route path="/show-notification" element={<ShowNotification />} />
+              <Route path="/loading-screen" element={<LoadingScreen />} />
+            </Routes>
+          </Card>
+        </div>
+      )}
+    </div>
   );
 };
 

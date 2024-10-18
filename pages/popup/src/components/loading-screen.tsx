@@ -14,6 +14,7 @@ interface Network {
   channelName: string;
   nglChannelName: string;
   isTestNet: boolean;
+  defaultTokenAddress: string;
 }
 
 interface Token {
@@ -47,118 +48,56 @@ const LoadingScreen: React.FC<LoadingProps> = props => {
   console.log('props', props);
   const [decimals, setDecimals] = useState(0);
   useEffect(() => {
-    const fetchDecimals = async () => {
-      try {
+    const fetchBalanceForToken = async () => {
+      props.networks.forEach(network => {
+        console.log('network', network);
         const privateKeyString = props.pemPrivateKey;
-        const certificate = props.certsAndKeys[props.network]?.certificate;
+        const certificate = props.certsAndKeys[network.networkName]?.certificate;
 
-        const network = props.networks.find(network => network.networkName === props.network);
-
-        if (!network) {
-          throw new Error('Network not found');
-        }
-
-        // Call the async function evaluateTransaction
-        const getDecimals = await evaluateTransaction(
-          network.networkName,
-          network.rpcURL, // Assuming rpcURL is equivalent to nglURL
-          props.enrollmentId,
-          privateKeyString,
-          certificate,
-          network.channelName,
-          'klp-6b616c70616363-cc',
-          'Decimals',
-          [],
-        );
-
-        props.updateTokenDecimals('klp-6b616c70616363-cc', getDecimals, props.network);
-        // Handle the gas fee result (you might want to store it in a state variable)
-        console.log('Gas fees:', getDecimals);
-        setDecimals(getDecimals); // If you need to store the gas fee in a state
-        return getDecimals;
-      } catch (error) {
-        console.error('Error fetching gas fees:', error);
-      }
-    };
-    const fetchBalanceForGini = async () => {
-      try {
-        const giniDecimals = await fetchDecimals();
-        fetchBalanceForOtherTokens();
-        const url =
-          props.network === 'Kalp Stagenet'
-            ? 'https://stg-kalp-faucet.p2eppl.com/faucet/getbalance'
-            : 'https://faucet-test.kalp.network/faucet/getbalance';
-
-        const response = await fetch(url, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({
-            enrollmentId: props.enrollmentId,
-          }),
-        });
-        const data = await response.json();
-        props.updateTokenBalance('klp-6b616c70616363-cc', data.balance, props.network);
-        console.log('Gas decimals:', giniDecimals);
-
-        const formattedBalance = Number((data.balance / Math.pow(10, giniDecimals || 0)).toFixed(8));
-        setCurrentBalance(formattedBalance);
-
-        gotoSendToken(formattedBalance);
-      } catch (error) {
-        console.error('Error fetching balance:', error);
-      }
-    };
-
-    const fetchBalanceForOtherTokens = async () => {
-      try {
-        const fetchTokenBalances = async () => {
-          const privateKeyString = props.pemPrivateKey;
-          const certificate = props.certsAndKeys[props.network]?.certificate;
-
-          const network = props.networks.find(network => network.networkName === props.network);
-
-          if (!network) {
-            throw new Error('Network not found');
-          }
-
-          const promises = props.tokens.map(async (token: Token) => {
-            if (token.tokenAddress !== 'klp-6b616c70616363-cc') {
-              try {
-                const balance = await evaluateTransaction(
-                  network.networkName,
-                  network.rpcURL, // Assuming rpcURL corresponds to nglURL
-                  props.enrollmentId, // Enrollment ID
-                  privateKeyString, // Private key
-                  certificate, // Certificate
-                  network.channelName, // Channel name
-                  token.tokenAddress, // Token contract address
-                  'balanceOf', // Function name to get balance
-                  [props.enrollmentId], // Parameters for 'balanceOf'
-                );
-                props.updateTokenBalance(token.tokenAddress, balance, props.network);
-
-                return { tokenAddress: token.tokenAddress, balance }; // Return token name and balance
-              } catch (e: any) {
-                console.log(`Error fetching balance for ${token.tokenAddress}: ${e.message}`);
-                // return { tokenName: token.tokenName, balance: 0 }; // Fallback to 0 if error occurs
-              }
+        props.tokens.forEach(async token => {
+          if (token.networkName === network.networkName) {
+            console.log('network with token', network, token);
+            let decimals;
+            try {
+              decimals = await evaluateTransaction(
+                network.networkName,
+                network.rpcURL, // Assuming rpcURL is equivalent to nglURL
+                props.enrollmentId,
+                privateKeyString,
+                certificate,
+                network.channelName,
+                token.tokenAddress,
+                'Decimals',
+                [],
+              );
+            } catch (error) {
+              console.error(`Error fetching decimals for token ${token.tokenName}:`, error);
+              decimals = 0; // Use fallback value of 0 if fetching decimals fails
             }
-          });
-
-          const results = Promise.all(promises);
-        };
-
-        fetchTokenBalances();
-      } catch (error) {
-        console.error('Error fetching balance:', error);
-      }
+            props.updateTokenDecimals(token.tokenAddress, decimals, network.networkName);
+            const balance = await evaluateTransaction(
+              network.networkName,
+              network.rpcURL, // Assuming rpcURL corresponds to nglURL
+              props.enrollmentId, // Enrollment ID
+              privateKeyString, // Private key
+              certificate, // Certificate
+              network.channelName, // Channel name
+              token.tokenAddress, // Token contract address
+              'balanceOf', // Function name to get balance
+              [props.enrollmentId], // Parameters for 'balanceOf'
+            );
+            props.updateTokenBalance(token.tokenAddress, balance, network.networkName);
+            const formattedBalance = Number((balance / Math.pow(10, decimals || 0)).toFixed(8));
+            setCurrentBalance(formattedBalance);
+            gotoSendToken(formattedBalance, decimals);
+          }
+        });
+      });
     };
 
-    fetchBalanceForGini();
+    fetchBalanceForToken();
   }, [props.network]);
-  const gotoSendToken = (formattedBalance: number) => {
+  const gotoSendToken = (formattedBalance: number, decimals: number) => {
     console.log('formateeted balance', formattedBalance);
     navigate('/home', { state: { currentBalance: formattedBalance, decimals } }); // Pass selected token details
   };

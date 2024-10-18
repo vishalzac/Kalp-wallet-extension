@@ -132,7 +132,9 @@ const ImportToken: React.FC<Props> = props => {
   const handleKeyDown = (event: any) => {
     if (event.key === 'Enter') {
       setLoading(true); // Start loading when Enter is pressed
-      const tokenExists = props.tokens.some(token => token.tokenAddress === tokenContractAddress);
+      const tokenExists = props.tokens.some(
+        token => token.tokenAddress === tokenContractAddress && token.networkName === props.network,
+      );
 
       if (tokenExists) {
         setIsError(true);
@@ -148,6 +150,21 @@ const ImportToken: React.FC<Props> = props => {
       // }, 2000); // Simulating a 2-second API call
     }
   };
+
+  const checkContract = (event: any) => {
+    setLoading(true); // Start loading when Enter is pressed
+    const tokenExists = props.tokens.some(
+      token => token.tokenAddress === tokenContractAddress && token.networkName === props.network,
+    );
+
+    if (tokenExists) {
+      setIsError(true);
+      setHelperText('This contract address already exists'); // Error message for existing address
+      setLoading(false);
+    } else {
+      tokenDetails(event.target.value);
+    }
+  };
   const gotoConfirmImportToken = () => {
     navigate('/confirm-import-token', {
       state: { tokenName, tokenSymbol, balanceOf, decimals, tokenAddress: tokenContractAddress },
@@ -157,7 +174,7 @@ const ImportToken: React.FC<Props> = props => {
     setTokenContractAddress(event.target.value);
     // tokenDetails(event.target.value);
   };
-
+  const [verified, setVerified] = useState(false);
   const tokenDetails = async (tokenContractAddress: string) => {
     try {
       console.log('hello tokendetails', tokenContractAddress);
@@ -252,6 +269,7 @@ const ImportToken: React.FC<Props> = props => {
       console.log('hello tokendetails', name, symbol);
 
       if (name !== '' || symbol !== '') {
+        setVerified(true);
         setIsError(false);
         setHelperText(`Token: ${name} (${symbol})`); // Show token name and symbol
       }
@@ -446,7 +464,7 @@ const ImportToken: React.FC<Props> = props => {
               onKeyDown={handleKeyDown}
               endAdornment={
                 <InputAdornment position="end">
-                  <IconButton edge="end" aria-label="enter">
+                  <IconButton onClick={checkContract} edge="end" aria-label="enter">
                     {loading ? (
                       <CircularProgress size={24} sx={{ color: 'grey' }} /> // Show loading spinner
                     ) : (
@@ -622,14 +640,14 @@ const ImportToken: React.FC<Props> = props => {
                 onClick={gotoConfirmImportToken}
                 style={{
                   background:
-                    tokenContractAddress === '' || isError
+                    tokenContractAddress === '' || isError || !verified
                       ? 'linear-gradient(to right, #d3d3d3, #d3d3d3)' // Disabled background
                       : 'linear-gradient(to right, #EF5F14, #E88947)', // Active background
                 }}
                 className={`flex h-14 items-center mt-4 w-full justify-center rounded-full px-3 py-1.5 text-sm font-semibold leading-6 text-white shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${
-                  tokenContractAddress === '' || isError ? 'cursor-not-allowed' : ''
+                  tokenContractAddress === '' || isError || !verified ? 'cursor-not-allowed' : ''
                 }`}
-                disabled={tokenContractAddress === '' || isError} // Disable the button if there's an error or empty token address
+                disabled={tokenContractAddress === '' || isError || !verified} // Disable the button if there's an error or empty token address
               >
                 Next
               </button>

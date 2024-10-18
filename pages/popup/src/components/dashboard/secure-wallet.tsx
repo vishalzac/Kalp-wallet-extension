@@ -97,7 +97,7 @@ const SecureWallet: React.FC<Props> = (props: Props) => {
       type: 'SEEDPHRASE_REVEALED',
       data: true,
     });
-    navigate('/confirm-seed-phrase');
+    navigate('/dash/confirm-seed-phrase');
   };
 
   return (

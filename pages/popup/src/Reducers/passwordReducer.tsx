@@ -35,6 +35,7 @@ const initialState: {
     channelName: string;
     nglChannelName: string;
     isTestNet: boolean;
+    defaultTokenAddress: string;
   }[];
   recents: {
     address: string;
@@ -107,6 +108,7 @@ const initialState: {
       nglChannelName: 'kalpstagenet',
       channelName: 'kalp',
       isTestNet: true,
+      defaultTokenAddress: 'klp-6b616c70616363-cc',
     },
     {
       networkName: 'Kalp Testnet',
@@ -116,12 +118,13 @@ const initialState: {
       channelName: 'kalptantra',
       nglChannelName: 'prod-test-mainnet',
       isTestNet: true,
+      defaultTokenAddress: 'kalpacc',
     },
   ],
   tokens: [
     {
       decimals: 0,
-      tokenAddress: 'klp-6b616c70616363-cc',
+      tokenAddress: 'kalpacc',
       enrollmentId: '',
       networkName: 'Kalp Testnet',
       tokenName: 'GINI',
@@ -365,6 +368,7 @@ const passwordReducer = (state = initialState, action: any) => {
             networkFee: action.payload.networkFee,
             transactionId: action.payload.transactionId,
             currencyName: action.payload.currencyName,
+            network: action.payload.network,
           },
         ],
       };
@@ -380,6 +384,7 @@ const passwordReducer = (state = initialState, action: any) => {
             status: action.payload.status,
             transactionId: action.payload.transactionId,
             payload: action.payload.payload,
+            network: action.payload.network,
           },
         ],
       };

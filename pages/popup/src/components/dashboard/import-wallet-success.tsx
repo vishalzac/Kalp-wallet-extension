@@ -15,7 +15,7 @@ const ImportWalletSuccess: React.FC = () => {
       data: true,
     });
     // navigate('/dash/download-wallet')
-    navigate('/home');
+    navigate('/loading-screen');
   };
 
   return (

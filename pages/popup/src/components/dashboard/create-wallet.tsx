@@ -252,23 +252,25 @@ const CreatePassword: React.FC<CreatePasswordProps> = props => {
                   </InputAdornment>
                 }
               />
-              <Box ml={2}>
-                <p style={{ fontSize: '14px', color: '#767E93', fontFamily: 'ClearSans' }}>
-                  Password strength:{' '}
-                  <p
-                    style={{
-                      display: 'inline',
-                      fontFamily: 'ClearSans',
-                      fontSize: '14px',
-                      color: getStrengthColor(strength),
-                    }}>
-                    {getStrengthLabel(strength)}
+              {password && (
+                <Box ml={2}>
+                  <p style={{ fontSize: '14px', color: '#767E93', fontFamily: 'ClearSans' }}>
+                    Password strength:{' '}
+                    <p
+                      style={{
+                        display: 'inline',
+                        fontFamily: 'ClearSans',
+                        fontSize: '14px',
+                        color: getStrengthColor(strength),
+                      }}>
+                      {getStrengthLabel(strength)}
+                    </p>
                   </p>
-                </p>
-              </Box>
+                </Box>
+              )}
             </FormControl>
 
-            <FormControl sx={{ m: 1, width: '95%' }} variant="outlined">
+            <FormControl sx={{ m: 1, mt: 2, width: '95%' }} variant="outlined">
               <InputLabel
                 htmlFor="outlined-adornment-password"
                 sx={{

@@ -112,25 +112,30 @@ const SendTokenStatus: React.FC<Props> = props => {
         }
 
         fetchBalanceForOtherTokens();
-        const url =
-          props.network === 'Kalp Stagenet'
-            ? 'https://stg-kalp-faucet.p2eppl.com/faucet/getbalance'
-            : 'https://faucet-test.kalp.network/faucet/getbalance';
+        const privateKeyString = props.pemPrivateKey;
+        const certificate = props.certsAndKeys[props.network]?.certificate;
 
-        const response = await fetch(url, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({
-            enrollmentId: props.enrollmentId,
-          }),
-        });
-        const data = await response.json();
-        props.updateTokenBalance('klp-6b616c70616363-cc', data.balance, props.network);
+        const network = props.networks.find(network => network.networkName === props.network);
+
+        if (!network) {
+          throw new Error('Network not found');
+        }
+
+        const balance = await evaluateTransaction(
+          network.networkName,
+          network.rpcURL, // Assuming rpcURL corresponds to nglURL
+          props.enrollmentId, // Enrollment ID
+          privateKeyString, // Private key
+          certificate, // Certificate
+          network.channelName, // Channel name
+          'klp-6b616c70616363-cc', // Token contract address
+          'balanceOf', // Function name to get balance
+          [props.enrollmentId], // Parameters for 'balanceOf'
+        );
+        props.updateTokenBalance('klp-6b616c70616363-cc', balance, props.network);
         console.log('Gas decimals:', giniDecimals);
 
-        const formattedBalance = Number((data.balance / Math.pow(10, giniDecimals || 0)).toFixed(8));
+        const formattedBalance = Number((balance / Math.pow(10, giniDecimals || 0)).toFixed(8));
         // setCurrentBalance(formattedBalance);
 
         // gotoSendToken(formattedBalance);

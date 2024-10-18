@@ -40,7 +40,11 @@ const Login: React.FC<Props> = props => {
       msg: 'LOGIN_WEB',
     });
     props.setIsLoggedIn(true);
-    navigate('/home');
+    navigate('/loading-screen');
+  };
+
+  const gotoForgotPassword = (event: any) => {
+    navigate('/dash/forgot-password');
   };
 
   const [anchorEl, setAnchorEl] = useState(null);
@@ -150,6 +154,12 @@ const Login: React.FC<Props> = props => {
             </button>
           </Box>
         </form>
+
+        <div
+          onClick={gotoForgotPassword}
+          className="text-[#ef5f14] text-sm font-bold leading-normal text-center mt-6 cursor-pointer">
+          Forgot Password?
+        </div>
       </div>
     </>
   );

@@ -36,6 +36,7 @@ interface Network {
   channelName: string;
   nglChannelName: string;
   isTestNet: boolean;
+  defaultTokenAddress: string;
 }
 
 interface Token {
@@ -68,7 +69,7 @@ interface HomeProps {
 const Home: React.FC<HomeProps> = props => {
   console.log('seephrase props', props);
   const { window } = props;
-
+  const [defaultTokenAddress, setDefaultTokenAddress] = useState('');
   const navigate = useNavigate();
   useEffect(() => {
     if (!props.isLoggedIn) {
@@ -255,45 +256,29 @@ const Home: React.FC<HomeProps> = props => {
         setCurrentBalance(data.currentBalance);
         setDecimals(data.decimals);
       }
+      const network = props.networks.find(network => network.networkName === props.network);
+      console.log('network', props.network, network, network?.defaultTokenAddress);
+
+      const token = props.tokens.find(
+        token => token.networkName === props.network && token.tokenAddress === network?.defaultTokenAddress,
+      );
+      console.log('token', token);
+      setDefaultTokenAddress(network?.defaultTokenAddress || '');
+      console.log('njsnjda', network?.defaultTokenAddress);
+      setCurrentBalance(Number(((token?.balance || 0) / Math.pow(10, token?.decimals || 0)).toFixed(8)));
     } else {
       // If data.currentBalance doesn't exist, look for GINI token in the tokens array
-      const GINIToken = tokens.find(
-        token => token.tokenAddress === 'klp-6b616c70616363-cc' && props.network === token.networkName,
+      const network = props.networks.find(network => network.networkName === props.network);
+      console.log('network', props.network, network, network?.defaultTokenAddress);
+
+      const token = props.tokens.find(
+        token => token.networkName === props.network && token.tokenAddress === network?.defaultTokenAddress,
       );
-      if (GINIToken) {
-        setDecimals(GINIToken.decimals);
-        console.log('GINI decimak', GINIToken.decimals);
-        setCurrentBalance(Number((GINIToken.balance / Math.pow(10, GINIToken.decimals)).toFixed(8)));
-      }
+      console.log('token', token);
+      setDefaultTokenAddress(network?.defaultTokenAddress || '');
+      console.log('njsnjda', network?.defaultTokenAddress);
+      setCurrentBalance(Number(((token?.balance || 0) / Math.pow(10, token?.decimals || 0)).toFixed(8)));
     }
-    // const fetchBalanceForGINI = async () => {
-    //   try {
-    //     const url =
-    //       props.network === 'Kalp Stagenet'
-    //         ? 'https://stg-kalp-faucet.p2eppl.com/faucet/getbalance'
-    //         : 'https://faucet-test.kalp.network/faucet/getbalance';
-
-    //     const response = await fetch(url, {
-    //       method: 'POST',
-    //       headers: {
-    //         'Content-Type': 'application/json',
-    //       },
-    //       body: JSON.stringify({
-    //         enrollmentId: props.enrollmentId,
-    //       }),
-    //     });
-    //     const data = await response.json();
-    //     props.updateTokenBalance('GINI', data.balance);
-    //     const formattedBalance = Number((data.balance / Math.pow(10, 18)).toFixed(8));
-
-    //     setskeletonMainBalanceLoading(false);
-    //     setCurrentBalance(formattedBalance);
-    //   } catch (error) {
-    //     console.error('Error fetching balance:', error);
-    //   }
-    // };
-
-    // fetchBalanceForGINI();
   }); // Add props.network as a dependency
   const [selectedToken, setSelectedToken] = useState<Token | null>(null);
 
@@ -509,6 +494,7 @@ const Home: React.FC<HomeProps> = props => {
             {/* Copy Icon aligned to the right */}
             <IconButton
               sx={{
+                padding: '4px',
                 color: 'black',
                 background: '#E7E7E7',
                 fontSize: '1.5rem',
@@ -524,7 +510,7 @@ const Home: React.FC<HomeProps> = props => {
                 e.stopPropagation(); // Prevent triggering the parent click event
                 handleDelete();
               }}>
-              <OrangeCopyIcon />
+              <OrangeCopyIcon className="w-8 h-8" />
             </IconButton>
           </Box>
 
@@ -621,7 +607,7 @@ const Home: React.FC<HomeProps> = props => {
               onClick={() => handleTokenClick(token)}
               className="flex py-4 items-center border-b border-gray-200 cursor-pointer Clearsans hover:bg-gray-100 transition-colors duration-200">
               {/* Token Logo */}
-              {token.tokenAddress === 'klp-6b616c70616363-cc' ? (
+              {defaultTokenAddress === token.tokenAddress ? (
                 <img src={giniLogo} alt={token.tokenAddress} className="w-8 h-8" />
               ) : token.logo ? (
                 <img src={token.logo} alt={token.tokenAddress} className="w-8 h-8" />

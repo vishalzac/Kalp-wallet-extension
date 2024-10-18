@@ -6,6 +6,7 @@ import CheckCircleOutlineOutlinedIcon from '@mui/icons-material/CheckCircleOutli
 import { Alert, Box, Skeleton } from '@mui/material';
 import { Warning } from '@mui/icons-material';
 import moment from 'moment';
+import { DefaultTokenIcon } from './assets/transactions-list';
 
 interface Props {
   addDapp: (name: string, icon: string, url: string, connectedTime: string) => void;
@@ -78,7 +79,13 @@ const ConnectDapp: React.FC<Props> = props => {
       ) : (
         <div className="w-full bg-white flex justify-center flex-col items-center">
           <div className="w-1/5 text-white p-4 flex items-center">
-            <img src={dappIcon} alt="Logo" style={{ width: '90%', height: 'auto' }} />
+            {dappIcon ? (
+              <img src={dappIcon} alt="Logo" style={{ width: '90%', height: 'auto' }} />
+            ) : (
+              <div className="w-12 h-12">
+                <DefaultTokenIcon className="w-12 h-12" />
+              </div>
+            )}
           </div>
           <div className="w-4/5 flex flex-col items-center">
             <p>{dappName}</p>

@@ -397,7 +397,7 @@ const Settings: React.FC<SettingsProps> = props => {
         <Box className="w-12 h-1.5 bg-[#afb4c0] rounded-[100px] mx-auto my-3"></Box>
 
         {!showNewComponent ? (
-          <>
+          <div className="p-4">
             <p className="mt-3 text-center text-slate-800 text-lg font-bold Clearsans">
               Are you sure you want to permanently remove your wallet
             </p>
@@ -427,7 +427,7 @@ const Settings: React.FC<SettingsProps> = props => {
                 </div>
               </div>
             </div>
-          </>
+          </div>
         ) : (
           <NewComponent />
         )}

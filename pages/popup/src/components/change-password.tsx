@@ -337,20 +337,23 @@ const ChangePassword: React.FC<ChangePasswordProps> = props => {
               </InputAdornment>
             }
           />
-          <Box ml={2}>
-            <p style={{ fontSize: '14px', color: '#767E93', fontFamily: 'ClearSans' }}>
-              Password strength:{' '}
-              <p
-                style={{
-                  display: 'inline',
-                  fontFamily: 'ClearSans',
-                  fontSize: '14px',
-                  color: getStrengthColor(strength),
-                }}>
-                {getStrengthLabel(strength)}
+
+          {newPassword && (
+            <Box ml={2}>
+              <p style={{ fontSize: '14px', color: '#767E93', fontFamily: 'ClearSans' }}>
+                Password strength:{' '}
+                <span
+                  style={{
+                    display: 'inline',
+                    fontFamily: 'ClearSans',
+                    fontSize: '14px',
+                    color: getStrengthColor(strength),
+                  }}>
+                  {getStrengthLabel(strength)}
+                </span>
               </p>
-            </p>
-          </Box>
+            </Box>
+          )}
         </FormControl>
 
         <FormControl sx={{ m: 1, width: '95%' }} variant="outlined">
@@ -458,7 +461,13 @@ const ChangePassword: React.FC<ChangePasswordProps> = props => {
             I understand that Kalp Wallet cannot recover this password for me.
           </span>
           <span className="text-[#767e93] text-sm font-normal font-['Clear Sans'] underline"> </span>
-          <span className="text-[#ef5f14] text-sm font-normal font-['Clear Sans'] underline">Learn more</span>
+          <a
+            href="https://example.com/Learn-more"
+            target="_blank"
+            style={{ color: '#EF5F14', textDecoration: 'underline' }}
+            className="font-semibold leading-6">
+            Learn more
+          </a>
         </div>
         <Box className="flex justify-center">
           <button

@@ -13,6 +13,8 @@ import {
   Skeleton,
 } from '@mui/material';
 import profileImage from './../assets/profile.png';
+import boyImage from './../assets/boy.png';
+import girlImage from './../assets/girl.png';
 import { connect } from 'react-redux';
 import { EditOutlined, PaidSharp } from '@mui/icons-material';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -112,9 +114,6 @@ const SendToken: React.FC<SendTokenProps> = props => {
   };
   const [recents, setRecents] = useState(props.recents);
 
-  const avatars = [
-    'https://s3-alpha-sig.figma.com/img/b877/d600/7d66510404de5d7b89ded598fd4bd864?Expires=1728864000&Key-Pair-Id=APKAQ4GOSFWCVNEHN3O4&Signature=TETrYD-YeczJ6zHUCzn-Fcdde5~n01VuQQ~6mLW~IYqPFA1OEsXeKSY-gHfO67f8of9RatnUuc59V44~hqRMUuMBzIieBie4KTJZ0oU8zdiPOOQEjsmrQPyBw7hgL9Nn4KfbIO5GTN0L3ULDK5ZK3~z4XNNmiRchDNVTmvTDyWZ~vDtlzE0XBvJwyLiVB08yvnH5wMJaWRHDlCXQTXgO61jYUp5Mj6P-QhmGndLimKfwXG3bPQDbL9486MtzjOWE9ROvcVmw4s-vkmcjNs0ZYqnBNUankvfgt~AIA3-bddmjuM1~BB8Qq7lQysHhvZ~A71-2x7XvTOjgRrXAO0STbA__',
-  ];
   const handleAmountChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const value = event.target.value;
 
@@ -138,7 +137,13 @@ const SendToken: React.FC<SendTokenProps> = props => {
     setError(false);
   };
 
-  const [currentAvatar, setCurrentAvatar] = useState('');
+  const getRandomAvatar = () => {
+    const avatars = [boyImage, girlImage];
+    const randomIndex = Math.floor(Math.random() * avatars.length);
+    return avatars[randomIndex];
+  };
+
+  const currentAvatar = getRandomAvatar();
 
   const [searchQuery, setSearchQuery] = useState('');
 
@@ -152,25 +157,10 @@ const SendToken: React.FC<SendTokenProps> = props => {
     contact.nickName.toLowerCase().includes(searchQuery.toLowerCase()),
   );
   // Random avatar generator ensuring no consecutive repeats
-  const generateRandomAvatar = () => {
-    let randomIndex;
-    let newAvatar;
 
-    // Ensure the new avatar is not the same as the current one
-    do {
-      randomIndex = Math.floor(Math.random() * avatars.length);
-      newAvatar = avatars[randomIndex];
-    } while (newAvatar === currentAvatar);
-
-    setCurrentAvatar(newAvatar);
-  };
   const filteredContacts = addressBook.filter(contact =>
     contact.nickName.toLowerCase().includes(searchQuery.toLowerCase()),
   );
-
-  useEffect(() => {
-    generateRandomAvatar();
-  }, []);
 
   const gotoConfirmationScreen = () => {
     if (!error && !isRecipientSameAsEnrollment) {
@@ -284,12 +274,16 @@ const SendToken: React.FC<SendTokenProps> = props => {
               {/* Token Name */}
               <div className="flex flex-col">
                 <Box className="flex-1 flex items-center pl-2.5">
-                  <p className="text-slate-800 text-sm font-medium leading-tight">{recent.nickName}</p>
+                  <p className="text-slate-800 text-sm font-medium leading-tight">
+                    {recent.nickName!.length > 15 ? trimValue(recent.nickName!) : recent.nickName}
+                  </p>
                   <br />
                 </Box>
 
                 <Box className="flex-1 flex items-center pl-2.5">
-                  <p className="text-[#767e93] text-xs font-normal leading-normal">{recent.address}</p>
+                  <p className="text-[#767e93] text-xs font-normal leading-normal">
+                    {recent.address.length > 15 ? trimValue(recent.address) : recent.address}
+                  </p>
                 </Box>
               </div>
             </Box>

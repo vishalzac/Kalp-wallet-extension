@@ -26,7 +26,9 @@ import { useNavigate } from 'react-router-dom';
 import { connect, useDispatch } from 'react-redux';
 import { deleteAddress, resetAppState } from '@src/Action/passwordAction';
 import { Global } from '@emotion/react';
-import { FilterIcon, SearchIcon, VisibilityOffPassword, VisibilityPassword } from './assets/transactions-list';
+import boyImage from './../assets/boy.png';
+import girlImage from './../assets/girl.png';
+import { FilterIcon, SearchIcon } from './assets/transactions-list';
 const drawerBleeding = 56;
 
 interface AddressBook {
@@ -49,6 +51,13 @@ const AddressBook: React.FC<AddressBookProps> = props => {
   const [addressBook, setAddressBook] = useState([...props.addressBook]);
   const [searchQuery, setSearchQuery] = useState('');
   const addresses = addressBook.filter(address => address.nickName.toLowerCase().includes(searchQuery.toLowerCase()));
+  const getRandomAvatar = () => {
+    const avatars = [boyImage, girlImage];
+    const randomIndex = Math.floor(Math.random() * avatars.length);
+    return avatars[randomIndex];
+  };
+
+  const currentAvatar = getRandomAvatar();
 
   const handleBackClick = () => {
     navigate('/ProfileSidebar'); // Navigate back to the previous page
@@ -68,33 +77,13 @@ const AddressBook: React.FC<AddressBookProps> = props => {
   };
   const [skeletonLoading, setskeletonLoading] = useState(true);
 
-  const avatars = [
-    'https://s3-alpha-sig.figma.com/img/b877/d600/7d66510404de5d7b89ded598fd4bd864?Expires=1728864000&Key-Pair-Id=APKAQ4GOSFWCVNEHN3O4&Signature=TETrYD-YeczJ6zHUCzn-Fcdde5~n01VuQQ~6mLW~IYqPFA1OEsXeKSY-gHfO67f8of9RatnUuc59V44~hqRMUuMBzIieBie4KTJZ0oU8zdiPOOQEjsmrQPyBw7hgL9Nn4KfbIO5GTN0L3ULDK5ZK3~z4XNNmiRchDNVTmvTDyWZ~vDtlzE0XBvJwyLiVB08yvnH5wMJaWRHDlCXQTXgO61jYUp5Mj6P-QhmGndLimKfwXG3bPQDbL9486MtzjOWE9ROvcVmw4s-vkmcjNs0ZYqnBNUankvfgt~AIA3-bddmjuM1~BB8Qq7lQysHhvZ~A71-2x7XvTOjgRrXAO0STbA__',
-  ];
-  const [currentAvatar, setCurrentAvatar] = useState('');
-
-  // Random avatar generator ensuring no consecutive repeats
-  const generateRandomAvatar = () => {
-    let randomIndex;
-    let newAvatar;
-
-    // Ensure the new avatar is not the same as the current one
-    do {
-      randomIndex = Math.floor(Math.random() * avatars.length);
-      newAvatar = avatars[randomIndex];
-    } while (newAvatar === currentAvatar);
-
-    setCurrentAvatar(newAvatar);
-  };
   const trimValue = (value: string, startLength = 6, endLength = 8) => {
     if (value.length > startLength + endLength) {
       return value.substring(0, startLength) + '......' + value.substring(value.length - endLength);
     }
     return value;
   };
-  useEffect(() => {
-    generateRandomAvatar();
-  }, []);
+
   const handleSearchChange = (e: any) => {
     const query = e.target.value;
     setSearchQuery(query);
@@ -164,7 +153,7 @@ const AddressBook: React.FC<AddressBookProps> = props => {
           <TextField
             value={searchQuery}
             onChange={handleSearchChange} // This will trigger the search on typing
-            placeholder="Search Tokens"
+            placeholder="Search Addresses"
             variant="outlined"
             className="w-full bg-white py-4"
             InputProps={{
@@ -217,7 +206,9 @@ const AddressBook: React.FC<AddressBookProps> = props => {
 
               <div className="flex flex-col flex-1">
                 <Box className="flex-1 flex items-center pl-2.5">
-                  <p className="text-slate-800 text-[0.95rem] font-medium leading-tight">{contact.nickName}</p>
+                  <p className="text-slate-800 text-[0.95rem] font-medium leading-tight">
+                    {contact.nickName!.length > 15 ? trimValue(contact.nickName!) : contact.nickName}
+                  </p>
                 </Box>
 
                 <Box className="flex-1 flex items-center pl-2.5">

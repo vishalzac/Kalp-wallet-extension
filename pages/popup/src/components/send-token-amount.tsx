@@ -55,6 +55,7 @@ const SendTokenAmount: React.FC<SendTokenAmountProps> = props => {
     const data = location.state;
     setSelectedToken(data.selectedToken);
     setRecipientAddress(data.recipientAddress);
+    setCurrentBalance((data.selectedToken.balance / Math.pow(10, data.selectedToken.decimals || 0)).toFixed(8));
   }, [location.state]);
 
   console.log(selectedToken);
@@ -112,6 +113,7 @@ const SendTokenAmount: React.FC<SendTokenAmountProps> = props => {
           selectedToken,
           amount,
           recipientAddress,
+          currentBalance,
         },
       });
     }

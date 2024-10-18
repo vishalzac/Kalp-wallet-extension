@@ -25,7 +25,6 @@ import { useNavigate } from 'react-router-dom';
 import { connect, useDispatch } from 'react-redux';
 import { addAddress, resetAppState } from '@src/Action/passwordAction';
 import { Global } from '@emotion/react';
-import { FilterIcon, SearchIcon, VisibilityOffPassword, VisibilityPassword } from './assets/transactions-list';
 const drawerBleeding = 56;
 
 interface AddressBook {

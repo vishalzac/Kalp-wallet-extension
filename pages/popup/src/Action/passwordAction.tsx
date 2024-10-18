@@ -52,6 +52,7 @@ export const addTransaction = (
   transactionId: any,
   networkFee: any,
   currencyName: any,
+  network: string,
 ) => {
   return {
     type: 'TRANSACTION_DETAILS',
@@ -66,6 +67,7 @@ export const addTransaction = (
       transactionId: transactionId,
       networkFee: networkFee,
       currencyName,
+      network,
     },
   };
 };
@@ -76,6 +78,7 @@ export const addSmartContractTransaction = (
   status: any,
   payload: any,
   transactionId: any,
+  network: any,
 ) => {
   return {
     type: 'SMART_CONTRACT_TRANSACTION_DETAILS',
@@ -85,6 +88,7 @@ export const addSmartContractTransaction = (
       status: status,
       transactionId: transactionId,
       payload: payload,
+      network,
     },
   };
 };

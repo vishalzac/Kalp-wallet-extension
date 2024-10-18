@@ -33,6 +33,7 @@ interface TransactionItemProps {
   to?: string;
   networkFee?: string;
   currencyName?: string;
+  network: string;
 }
 
 const TransactionItem: React.FC<TransactionItemProps> = ({
@@ -51,6 +52,7 @@ const TransactionItem: React.FC<TransactionItemProps> = ({
   to,
   networkFee,
   currencyName,
+  network,
 }) => {
   const navigate = useNavigate(); // Initialize useNavigate for navigation
 
@@ -105,6 +107,7 @@ const TransactionItem: React.FC<TransactionItemProps> = ({
 };
 
 interface TransactionsProps {
+  network: string;
   transactionList: Array<{
     createdTime: string;
     token?: string;
@@ -117,10 +120,11 @@ interface TransactionsProps {
     transactionId?: string;
     payload?: string;
     currencyName?: string;
+    network: string;
   }>;
 }
 
-const Transactions: React.FC<TransactionsProps> = ({ transactionList }) => {
+const Transactions: React.FC<TransactionsProps> = ({ network, transactionList }) => {
   const navigate = useNavigate(); // Initialize useNavigate for navigation
   console.log('transactiollist :', transactionList);
   const [currentBalance, setCurrentBalance] = useState(0);
@@ -192,7 +196,7 @@ const Transactions: React.FC<TransactionsProps> = ({ transactionList }) => {
   };
 
   const renderTransactions = (transactions: any[], filterStatus: string = '') => {
-    console.log('filterStatus:', filterStatus);
+    console.log('filterStatus:', filterStatus, transactions);
 
     let filteredTransactions;
 
@@ -215,65 +219,75 @@ const Transactions: React.FC<TransactionsProps> = ({ transactionList }) => {
       (a, b) => new Date(b.createdTime).getTime() - new Date(a.createdTime).getTime(),
     );
 
-    return sortedTransactions.map((transaction, index) => {
-      let statusColor = '';
-      let background = '';
-      let icon: React.FC<React.SVGProps<SVGSVGElement>> | null = null;
-      let title = '';
-      let subtitle = '';
+    return sortedTransactions.length === 0 ? (
+      <Box className="flex flex-col items-center justify-center" sx={{ height: '100%' }}>
+        <NoTransactionAvailable />
+        <p className="text-center mt-4">No Transactions Available</p>
+      </Box>
+    ) : (
+      sortedTransactions.map((transaction, index) => {
+        let statusColor = '';
+        let background = '';
+        let icon: React.FC<React.SVGProps<SVGSVGElement>> | null = null;
+        let title = '';
+        let subtitle = '';
 
-      switch (transaction.status.toLowerCase()) {
-        case 'confirmed':
-          statusColor = 'text-[#109c5b]';
-          background = '#edffec';
-          icon = confirmedContract;
-          break;
-        case 'pending':
-          statusColor = 'text-[#ffa500]';
-          background = '#fdfded';
-          icon = pendingContract;
-          break;
-        case 'failed':
-          statusColor = 'text-[#ff0000]';
-          background = '#fff6f0';
-          icon = failedContract;
-          break;
-        default:
-          icon = null;
-          break;
-      }
+        switch (transaction.status.toLowerCase()) {
+          case 'confirmed':
+            statusColor = 'text-[#109c5b]';
+            background = '#edffec';
+            icon = confirmedContract;
+            break;
+          case 'pending':
+            statusColor = 'text-[#ffa500]';
+            background = '#fdfded';
+            icon = pendingContract;
+            break;
+          case 'failed':
+            statusColor = 'text-[#ff0000]';
+            background = '#fff6f0';
+            icon = failedContract;
+            break;
+          default:
+            icon = null;
+            break;
+        }
 
-      if (transaction.token) {
-        title = transaction.token;
-        subtitle = `${transaction.from} → ${transaction.to}`;
-      } else if (transaction.contractName) {
-        title = transaction.contractName;
-        subtitle = `Transaction ID: ${transaction.transactionId}`;
-      }
+        if (transaction.token) {
+          title = transaction.token;
+          subtitle = `${transaction.from} → ${transaction.to}`;
+        } else if (transaction.contractName) {
+          title = transaction.contractName;
+          subtitle = `Transaction ID: ${transaction.transactionId}`;
+        }
 
-      return (
-        icon && (
-          <TransactionItem
-            key={index}
-            icon={icon}
-            background={background}
-            title={title}
-            subtitle={subtitle}
-            date={new Date(transaction.createdTime).toLocaleDateString()}
-            time={new Date(transaction.createdTime).toLocaleTimeString()}
-            status={transaction.status}
-            statusColor={statusColor}
-            amount={transaction.token ? transaction.amount : undefined}
-            transactionId={transaction.transactionId}
-            type={transaction.type}
-            from={transaction.from ? transaction.from : undefined}
-            to={transaction.to ? transaction.to : undefined}
-            networkFee={transaction.networkFee ? transaction.networkFee : undefined}
-            currencyName={transaction.currencyName ? transaction.currencyName : undefined}
-          />
-        )
-      );
-    });
+        // Render the TransactionItem only if the network matches and icon exists
+        return (
+          transaction.network === network &&
+          icon && (
+            <TransactionItem
+              key={index}
+              icon={icon}
+              background={background}
+              title={title}
+              subtitle={subtitle}
+              date={new Date(transaction.createdTime).toLocaleDateString()}
+              time={new Date(transaction.createdTime).toLocaleTimeString()}
+              status={transaction.status}
+              statusColor={statusColor}
+              amount={transaction.token ? transaction.amount : undefined}
+              transactionId={transaction.transactionId}
+              type={transaction.type}
+              from={transaction.from ? transaction.from : undefined}
+              to={transaction.to ? transaction.to : undefined}
+              networkFee={transaction.networkFee ? transaction.networkFee : undefined}
+              currencyName={transaction.currencyName ? transaction.currencyName : undefined}
+              network={transaction.network}
+            />
+          )
+        );
+      })
+    );
   };
 
   const [status, setStatus] = useState('Pending');
@@ -484,6 +498,7 @@ const Transactions: React.FC<TransactionsProps> = ({ transactionList }) => {
 
 const mapStateToProps = (state: any) => {
   return {
+    network: state.passwordReducer.network,
     transactionList: [
       ...state.passwordReducer.transactionList,
       ...state.passwordReducer.smartContractTransactions.map((tx: any) => ({

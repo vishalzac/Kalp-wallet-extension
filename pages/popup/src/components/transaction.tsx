@@ -13,6 +13,7 @@ import { ContentCopy } from '@mui/icons-material';
 import { message } from 'antd';
 import { Network, submitTransaction, evaluateTransaction } from 'kalp-wallet-ts';
 import moment from 'moment';
+import { DefaultTokenIcon } from './assets/transactions-list';
 interface TabRootSlotProps {
   selected?: boolean;
   disabled?: boolean;
@@ -31,6 +32,7 @@ interface TransactionResult {
   contractName: string;
   payloadHash: string;
   transactionId: string;
+  createdTime: string;
 }
 
 interface Network {
@@ -171,6 +173,7 @@ const CreateTransaction: React.FC<CreateTransactionProps> = props => {
         contractName: chainCodeName,
         payloadHash: Buffer.from(JSON.stringify(makeTransaction), 'utf8').toString('hex'),
         transactionId: makeTransaction,
+        createdTime: moment().format(),
       };
 
       chrome.runtime.sendMessage({
@@ -214,6 +217,7 @@ const CreateTransaction: React.FC<CreateTransactionProps> = props => {
         contractName: chainCodeName,
         payloadHash: Buffer.from(JSON.stringify(extractErrorMessage(error.message)), 'utf8').toString('hex'),
         transactionId: 'Not Generated',
+        createdTime: moment().format(),
       };
 
       chrome.runtime.sendMessage({
@@ -236,9 +240,9 @@ const CreateTransaction: React.FC<CreateTransactionProps> = props => {
       setTimeout(() => {
         setLoading(false);
         navigate('/transaction-result', { state: transactionRes });
-        setTimeout(() => {
-          performActionsAndClose();
-        }, 2000);
+        // setTimeout(() => {
+        //   performActionsAndClose();
+        // }, 5000);
       }, 2000);
     }
   };
@@ -336,7 +340,7 @@ const CreateTransaction: React.FC<CreateTransactionProps> = props => {
           const balance = await setringData(channelName1, chainCodeName1, transactionNameBalance, transactionParams);
           console.log(`setringData :${balance}`);
           sendResponse?.(balance);
-          // performActionsAndClose();
+          performActionsAndClose();
         };
         run();
         return true;
@@ -465,7 +469,22 @@ const CreateTransaction: React.FC<CreateTransactionProps> = props => {
                     <p className="text-right text-slate-800 text-base font-normal mr-2">
                       {dappURL.length > 15 ? `${dappURL.slice(0, 15)}...` : dappURL}
                     </p>
-                    <img src={dappIcon} alt="Logo" style={{ width: '25px', height: 'auto' }} className="rounded-full" />
+                    {dappIcon.includes('localhost') ? (
+                      <div className="w-7 h-7">
+                        <DefaultTokenIcon className="w-7 h-7" />
+                      </div>
+                    ) : dappIcon ? (
+                      <img
+                        src={dappIcon}
+                        alt="Logo"
+                        style={{ width: '25px', height: 'auto' }}
+                        className="rounded-full"
+                      />
+                    ) : (
+                      <div className="w-7 h-7">
+                        <DefaultTokenIcon className="w-7 h-7" />
+                      </div>
+                    )}
                   </div>
                 </div>
               )}

@@ -79,7 +79,11 @@ const ConnectDapp: React.FC<Props> = props => {
       ) : (
         <div className="w-full bg-white flex justify-center flex-col items-center">
           <div className="w-1/5 text-white p-4 flex items-center">
-            {dappIcon ? (
+            {dappIcon.includes('localhost') ? (
+              <div className="w-12 h-12">
+                <DefaultTokenIcon className="w-12 h-12" />
+              </div>
+            ) : dappIcon ? (
               <img src={dappIcon} alt="Logo" style={{ width: '90%', height: 'auto' }} />
             ) : (
               <div className="w-12 h-12">

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Avatar,
   Typography,
@@ -64,6 +64,7 @@ interface Network {
   nglChannelName: string;
   isTestNet: boolean;
   rpcURL: string;
+  defaultTokenAddress: string;
 }
 
 interface Token {
@@ -122,6 +123,14 @@ const ImportToken: React.FC<Props> = props => {
   const filteredTokens = searchTokens.filter(token =>
     token.tokenName.toLowerCase().includes(searchQuery.toLowerCase()),
   );
+  const [defaultTokenAddress, setDefaultTokenAddress] = useState('');
+
+  useEffect(() => {
+    const network = props.networks.find(network => network.networkName === props.network);
+    console.log('network', props.network, network, network?.defaultTokenAddress);
+
+    setDefaultTokenAddress(network?.defaultTokenAddress || '');
+  }, []);
 
   const handleSearchChange = (e: any) => {
     const query = e.target.value;
@@ -174,6 +183,7 @@ const ImportToken: React.FC<Props> = props => {
     setTokenContractAddress(event.target.value);
     // tokenDetails(event.target.value);
   };
+  const [isDisabled, setIsDisabled] = React.useState(false); // New state to control disabled input
   const [verified, setVerified] = useState(false);
   const tokenDetails = async (tokenContractAddress: string) => {
     try {
@@ -269,6 +279,7 @@ const ImportToken: React.FC<Props> = props => {
       console.log('hello tokendetails', name, symbol);
 
       if (name !== '' || symbol !== '') {
+        setIsDisabled(true);
         setVerified(true);
         setIsError(false);
         setHelperText(`Token: ${name} (${symbol})`); // Show token name and symbol
@@ -408,7 +419,7 @@ const ImportToken: React.FC<Props> = props => {
                     key={token.tokenAddress} // Ensure to provide a unique key for each token
                     className="flex px-2 mt-4 py-4 w-full border rounded-lg border-gray-200 cursor-pointer Clearsans hover:bg-gray-100 transition-colors duration-200">
                     {/* Token Logo */}
-                    {token.tokenAddress === 'klp-6b616c70616363-cc' ? (
+                    {defaultTokenAddress === token.tokenAddress ? (
                       <img
                         src={giniLogo}
                         alt={token.tokenAddress}
@@ -515,6 +526,7 @@ const ImportToken: React.FC<Props> = props => {
               Token Symbol
             </InputLabel>
             <OutlinedInput
+              disabled={isDisabled}
               label="Token Symbol"
               fullWidth
               value={tokenSymbol}
@@ -560,6 +572,7 @@ const ImportToken: React.FC<Props> = props => {
               Name
             </InputLabel>
             <OutlinedInput
+              disabled={isDisabled}
               label="Name"
               fullWidth
               value={tokenName}
@@ -605,6 +618,7 @@ const ImportToken: React.FC<Props> = props => {
               Decimals
             </InputLabel>
             <OutlinedInput
+              disabled={isDisabled}
               label="Decimals"
               fullWidth
               value={decimals}

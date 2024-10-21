@@ -324,7 +324,7 @@ const Transactions: React.FC<TransactionsProps> = ({ network, transactionList })
     <Box
       className="Clearsans"
       sx={{
-        padding: '1.5rem 1.5rem 0rem 1.5rem',
+        padding: '1.5rem 1rem 0rem 1rem',
         width: '22.5rem',
         height: '37rem',
         margin: 'auto',
@@ -368,7 +368,9 @@ const Transactions: React.FC<TransactionsProps> = ({ network, transactionList })
           </IconButton>
         </div>
       </Box>
-      <Box className="w-full bg-white" sx={{ flexGrow: 1 }}>
+      <Box
+        className="w-full bg-white"
+        sx={{ flexGrow: 1, height: '100%', maxHeight: '31rem', padding: '10px', overflowY: 'auto' }}>
         {transactionList.length === 0 ? (
           <Box className="flex flex-col items-center justify-center" sx={{ height: '100%' }}>
             <NoTransactionAvailable />
@@ -378,6 +380,7 @@ const Transactions: React.FC<TransactionsProps> = ({ network, transactionList })
           renderTransactions(transactionList, currentFilter)
         )}
       </Box>
+
       <Global
         styles={{
           '.MuiDrawer-root > .MuiPaper-root': {

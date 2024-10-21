@@ -22,7 +22,7 @@ chrome.action.onClicked.addListener(tab => {
     } else if (result.SCREEN_STATE === 'PASSWORD_DONE') {
       chrome.tabs.create({ url: 'popup/index.html#/dash/secure-wallet' });
     } else if (result.SCREEN_STATE === 'SEEDPHRASE_REVEALED') {
-      chrome.tabs.create({ url: 'popup/index.html#/secure-wallet' });
+      chrome.tabs.create({ url: 'popup/index.html#/dash/secure-wallet' });
     } else if (result.SCREEN_STATE === 'SEEDPHRASE_CONFIRMED') {
       chrome.action.setPopup({ popup: 'popup/index.html#/loading-screen' });
     } else if (result.SCREEN_STATE === 'ACCOUNT_UP') {
@@ -112,84 +112,89 @@ function connectToWalletBackgroundListener(kalpWallet: KalpWallet): void {
   chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
     chrome.storage.local.get(['connectedDapps'], function (result) {
       connectedDapps = result.connectedDapps || [];
-      console.log('Initial connectedDapps', connectedDapps);
-    });
-    if (request.type === EVENT_LISTNER_TOPIC.SEND_TO_BACKGROUND_JS) {
-      kalpWallet.ConnectToWallet(request.message);
-      kalpWallet.DisconnectWallet(request.message.dappName);
-    } else if (request.type === EVENT_LISTNER_TOPIC.SEND_TO_BACKGROUND_JS_GET_ENROLLMENT_ID) {
-      const result = connectedDapps.length > 0 && connectedDapps.some(item => item.dappURL === request.message.dappURL);
-      console.log('result for enrolllment', result);
-      if (!result) {
-        chrome.tabs.query({}, tabs => {
-          tabs.forEach(tab => {
-            chrome.tabs.sendMessage(tab.id ?? -1, {
-              type: `ENROLLMENT_ID_FROM_BACKGROUND_JS:${request.message.dappToken}`,
-              message: 'Dapp should be connected to wallet.',
-            });
-          });
-        });
-      } else {
-        // const enrollmentid = kalpWallet.GetEnrollmentId();
-        kalpWallet
-          .GetEnrollmentId()
-          .then((enrollmentId: any) => {
-            console.log('enrollmentId', enrollmentId);
-            chrome.tabs.query({}, tabs => {
-              tabs.forEach(tab => {
-                chrome.tabs.sendMessage(tab.id ?? -1, {
-                  type: `ENROLLMENT_ID_FROM_BACKGROUND_JS:${request.message.dappToken}`,
-                  message: enrollmentId,
-                });
+      console.log('Initial connectedDapps', connectedDapps, request);
+
+      if (request.type === EVENT_LISTNER_TOPIC.SEND_TO_BACKGROUND_JS) {
+        kalpWallet.ConnectToWallet(request.message);
+        kalpWallet.DisconnectWallet(request.message.dappName);
+      } else if (request.type === EVENT_LISTNER_TOPIC.SEND_TO_BACKGROUND_JS_GET_ENROLLMENT_ID) {
+        const result =
+          connectedDapps.length > 0 && connectedDapps.some(item => item.dappURL === request.message.dappURL);
+        console.log('result for enrolllment', result);
+        if (!result) {
+          chrome.tabs.query({}, tabs => {
+            tabs.forEach(tab => {
+              chrome.tabs.sendMessage(tab.id ?? -1, {
+                type: `ENROLLMENT_ID_FROM_BACKGROUND_JS:${request.message.dappToken}`,
+                message: 'Dapp should be connected to wallet.',
               });
             });
-            sendResponse(enrollmentId);
-          })
-          .catch((error: any) => {
-            console.error('Error retrieving enrollment ID:', error);
-            sendResponse(`Error retrieving enrollment ID: ${error}`);
           });
-      }
-    } else if (request.type === EVENT_LISTNER_TOPIC.SEND_TO_BACKGROUND_JS_WRITE_TRANSACTION) {
-      const result = connectedDapps.length > 0 && connectedDapps.some(item => item.dappURL === request.message.dappURL);
-      if (!result) {
-        chrome.tabs.query({}, tabs => {
-          tabs.forEach(tab => {
-            chrome.tabs.sendMessage(tab.id ?? -1, {
-              type: `TRANSACTION_ID_FROM_BACKGROUND_JS:${request.message.dappToken}`,
-              message: 'Dapp should be connected to wallet.',
+        } else {
+          // const enrollmentid = kalpWallet.GetEnrollmentId();
+          kalpWallet
+            .GetEnrollmentId()
+            .then((enrollmentId: any) => {
+              console.log('enrollmentId', enrollmentId);
+              chrome.tabs.query({}, tabs => {
+                tabs.forEach(tab => {
+                  chrome.tabs.sendMessage(tab.id ?? -1, {
+                    type: `ENROLLMENT_ID_FROM_BACKGROUND_JS:${request.message.dappToken}`,
+                    message: enrollmentId,
+                  });
+                });
+              });
+              sendResponse(enrollmentId);
+            })
+            .catch((error: any) => {
+              console.error('Error retrieving enrollment ID:', error);
+              sendResponse(`Error retrieving enrollment ID: ${error}`);
             });
-          });
-        });
-      } else {
-        if (walletExtensionWindow && !walletExtensionWindow.closed) {
-          chrome.windows.remove(walletExtensionWindow.id, () => {
-            // sendResponse({ success: true });
-          });
         }
-        setTimeout(() => {
-          const transactionId = kalpWallet.WriteTransaction(request.message);
-          sendResponse(transactionId);
-        }, 1000);
-      }
-    } else if (request.type === EVENT_LISTNER_TOPIC.SEND_TO_BACKGROUND_JS_READ_TRANSACTION) {
-      const result = connectedDapps.length > 0 && connectedDapps.some(item => item.dappURL === request.message.dappURL);
-      console.log('result for read transaction', result);
-
-      if (!result) {
-        chrome.tabs.query({}, tabs => {
-          tabs.forEach(tab => {
-            chrome.tabs.sendMessage(tab.id ?? -1, {
-              type: `READ_FROM_BACKGROUND_JS:${request.message.dappToken}`,
-              message: 'Dapp should be connected to wallet.',
+      } else if (request.type === EVENT_LISTNER_TOPIC.SEND_TO_BACKGROUND_JS_WRITE_TRANSACTION) {
+        const result =
+          connectedDapps.length > 0 && connectedDapps.some(item => item.dappURL === request.message.dappURL);
+        console.log('helllo', result);
+        if (!result) {
+          chrome.tabs.query({}, tabs => {
+            tabs.forEach(tab => {
+              chrome.tabs.sendMessage(tab.id ?? -1, {
+                type: `TRANSACTION_ID_FROM_BACKGROUND_JS:${request.message.dappToken}`,
+                message: 'Dapp should be connected to wallet.',
+              });
             });
           });
-        });
-      } else {
-        const transaction = kalpWallet.ReadTransaction(request.message);
-        sendResponse(transaction);
+        } else {
+          //  if (walletExtensionWindow && !walletExtensionWindow?.closed) {
+          //     chrome.windows.remove(walletExtensionWindow?.id, () => {
+          //       // sendResponse({ success: true });
+          //     });
+          //   }
+          setTimeout(() => {
+            const transactionId = kalpWallet.WriteTransaction(request.message);
+            sendResponse(transactionId);
+          }, 1000);
+        }
+      } else if (request.type === EVENT_LISTNER_TOPIC.SEND_TO_BACKGROUND_JS_READ_TRANSACTION) {
+        const result =
+          connectedDapps.length > 0 && connectedDapps.some(item => item.dappURL === request.message.dappURL);
+        console.log('result for read transaction', result);
+
+        if (!result) {
+          chrome.tabs.query({}, tabs => {
+            tabs.forEach(tab => {
+              chrome.tabs.sendMessage(tab.id ?? -1, {
+                type: `READ_FROM_BACKGROUND_JS:${request.message.dappToken}`,
+                message: 'Dapp should be connected to wallet.',
+              });
+            });
+          });
+        } else {
+          const transaction = kalpWallet.ReadTransaction(request.message);
+          sendResponse(transaction);
+        }
       }
-    }
+    });
   });
 }
 
@@ -324,11 +329,8 @@ function GetEnrollmentId() {
 
 function WriteTransaction(message: any) {
   let ispopup = false;
-  if (walletExtensionWindow && !walletExtensionWindow.closed) {
-    chrome.windows.update(walletExtensionWindow.id, { focused: true });
-  } else {
-    ispopup = Popup(message);
-  }
+
+  ispopup = Popup(message);
   const dappToken = message.dappToken;
   let transactionType = message;
   const channelName = transactionType.methodArgs[0];

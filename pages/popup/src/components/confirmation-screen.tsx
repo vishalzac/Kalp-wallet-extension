@@ -4,6 +4,11 @@ import moment from 'moment';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { ContentCopy } from '@mui/icons-material';
 import ArrowBackIosIcon from '@mui/icons-material/ArrowBackIos';
+import {
+  FailedContractBackground,
+  PendingContractBackground,
+  SuccessContractBackground,
+} from './assets/brackground-assets';
 
 const ConfirmationScreen: React.FC = () => {
   const [status, setStatus] = useState('');
@@ -121,8 +126,8 @@ const ConfirmationScreen: React.FC = () => {
   return (
     <>
       <div
-        className="clearsans flex flex-col"
-        style={{ padding: '24px 20px', width: '22.5rem', height: '37rem', display: 'flex', flexDirection: 'column' }}>
+        className="relative clearsans flex flex-col"
+        style={{ padding: '24px 20px', width: '22.5rem', height: '37rem' }}>
         {fromExtension && (
           <Box className="flex items-center mb-4">
             <Button onClick={handleBackClick} sx={{ minWidth: 'auto', padding: 0, marginRight: '1rem' }}>
@@ -133,6 +138,14 @@ const ConfirmationScreen: React.FC = () => {
             </p>
           </Box>
         )}
+        {status === 'confirmed' ? (
+          <SuccessContractBackground className="absolute inset-0" />
+        ) : status === 'pending' ? (
+          <PendingContractBackground className="absolute inset-0" />
+        ) : (
+          <FailedContractBackground className="absolute inset-0" />
+        )}
+
         <div className="clearsans flex flex-col items-center">
           {renderStatusIcon()}
           <p
@@ -144,42 +157,42 @@ const ConfirmationScreen: React.FC = () => {
             className="text-sm mt-3 w-full rounded-2xl"
             style={{ maxWidth: 400, padding: '10px', borderRadius: '0.75rem' }}>
             <CardContent>
-              <div className="flex w-full justify-between">
-                <p className="font-semibold" color="textSecondary">
+              <div className="flex w-full justify-between mb-5">
+                <p className="text-black text-lg font-normal" color="textSecondary">
                   Contract Name
                 </p>
-                <p>{contractName.toUpperCase()}</p>
+                <p className="text-slate-800 text-lg font-normal">{contractName.toUpperCase()}</p>
               </div>
 
-              <Divider style={{ margin: '16px 0' }} />
+              {/* <Divider style={{ margin: '16px 0' }} /> */}
 
-              <p className="font-semibold" color="textSecondary">
+              <p className="text-[#767e93] text-base font-normal mb-5" color="textSecondary">
                 Date & Time
               </p>
               <p>{date}</p>
-              <Divider style={{ margin: '16px 0' }} />
-              {/* 
-            <div>
-              <p className="font-semibold" color="textSecondary">
-                Payload Hash
-              </p>
-              <p
-                style={{
-                  wordBreak: 'break-all',
-                  display: '-webkit-box',
-                  WebkitLineClamp: 2,
-                  WebkitBoxOrient: 'vertical',
-                  overflow: 'hidden',
-                  textOverflow: 'ellipsis',
-                }}>
-                {payloadHash}
-              </p>
-            </div> */}
+              {/* <Divider style={{ margin: '16px 0' }} /> */}
+
+              <div className="flex w-full justify-between mb-5">
+                <p className="text-[#767e93] text-base font-normal" color="textSecondary">
+                  Payload Hash
+                </p>
+                <p
+                  style={{
+                    wordBreak: 'break-all',
+                    display: '-webkit-box',
+                    WebkitLineClamp: 2,
+                    WebkitBoxOrient: 'vertical',
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis',
+                  }}>
+                  {payloadHash}
+                </p>
+              </div>
 
               {/* <Divider style={{ margin: '16px 0' }} /> */}
 
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <p className="font-semibold" color="textSecondary">
+                <p className="text-[#767e93] text-base font-normal" color="textSecondary">
                   Transaction ID
                 </p>
                 <ContentCopy
@@ -202,7 +215,7 @@ const ConfirmationScreen: React.FC = () => {
             </CardContent>
           </Card>
         </div>
-        <Box sx={{ marginTop: 'auto', width: '100%' }}>
+        {/* <Box sx={{ marginTop: 'auto', width: '100%' }}>
           <div className="flex mt-4 w-full">
             <button
               onClick={gotoDashBoard}
@@ -214,7 +227,7 @@ const ConfirmationScreen: React.FC = () => {
               View on dashboard
             </button>
           </div>
-        </Box>
+        </Box> */}
       </div>
     </>
   );

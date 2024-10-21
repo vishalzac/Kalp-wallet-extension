@@ -200,7 +200,35 @@ const ImportWallet: React.FC<ImportWalletProps> = props => {
     newValues[index] = event.target.value;
     setSeedphrase(newValues);
   };
+  const [error, setError] = useState<string | null>(null);
 
+  const checkUserRegistration = async (nglURL: string, enrollmentId: string, nglChannelName: string) => {
+    setLoading(true);
+    setError(null);
+
+    try {
+      const res = await fetch(`${nglURL}/pki/isuserregistered`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          enrollmentid: enrollmentId,
+          channel: nglChannelName,
+        }),
+      });
+
+      if (!res.ok) {
+        throw new Error('User is not registered');
+      }
+
+      const data = await res.json();
+      return data.isregistered;
+    } catch (err: any) {
+      setError(err.message);
+      setLoading(false);
+    }
+  };
   //   const [seedphrase, setSeedphrase] = useState(''); // State for seedphrase input
   const [message, setMessage] = useState(''); // State for error message
   const handleSubmitSeedPhrase = async () => {
@@ -231,6 +259,11 @@ const ImportWallet: React.FC<ImportWalletProps> = props => {
 
       const certificates = await Promise.all(
         props.networks.map(async (network: any) => {
+          const isUserRegistered = await checkUserRegistration(network.nglURL, enrollmentID, network.nglChannelName);
+          if (!isUserRegistered) {
+            return null;
+          }
+
           const certificate = await enrollCsr(
             network.networkName,
             network.nglURL,
@@ -386,23 +419,25 @@ const ImportWallet: React.FC<ImportWalletProps> = props => {
                   </InputAdornment>
                 }
               />
-              <Box ml={2}>
-                <p style={{ fontSize: '14px', color: '#767E93', fontFamily: 'ClearSans' }}>
-                  Password strength:{' '}
-                  <p
-                    style={{
-                      display: 'inline',
-                      fontFamily: 'ClearSans',
-                      fontSize: '14px',
-                      color: getStrengthColor(strength),
-                    }}>
-                    {getStrengthLabel(strength)}
+              {password && (
+                <Box ml={2}>
+                  <p style={{ fontSize: '14px', color: '#767E93', fontFamily: 'ClearSans' }}>
+                    Password strength:{' '}
+                    <p
+                      style={{
+                        display: 'inline',
+                        fontFamily: 'ClearSans',
+                        fontSize: '14px',
+                        color: getStrengthColor(strength),
+                      }}>
+                      {getStrengthLabel(strength)}
+                    </p>
                   </p>
-                </p>
-              </Box>
+                </Box>
+              )}
             </FormControl>
 
-            <FormControl sx={{ my: 1, width: '100%' }} variant="outlined">
+            <FormControl sx={{ my: 1, mt: 2, width: '100%' }} variant="outlined">
               <InputLabel
                 htmlFor="outlined-adornment-password"
                 sx={{
@@ -518,6 +553,8 @@ const ImportWallet: React.FC<ImportWalletProps> = props => {
                   }}></div>
               </div>
             </Popper>
+
+            {error && <div className="text-red-600 text-center font-bold text-sm">{error}</div>}
 
             <p className="text-gray-500 mt-4 text-center text-sm font-normal font-['Clear Sans'] leading-normal">
               This password will unlock your Kalp Wallet only on this device.

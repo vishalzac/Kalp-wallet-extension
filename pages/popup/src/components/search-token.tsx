@@ -82,9 +82,11 @@ const SearchToken: React.FC<Props> = props => {
   const handleBackClick = () => {
     navigate('/home'); // Navigate back to the previous page
   };
+  const [isBalanceHidden, setIsBalanceHidden] = useState(false);
 
   const [open, setOpen] = React.useState(false);
   const toggleDrawer = (newOpen: boolean) => () => {
+    console.log('hebhe');
     setOpen(newOpen);
   };
   const container = typeof window !== undefined ? () => window.document.body : undefined;
@@ -257,6 +259,7 @@ const mapStateToProps = (state: any) => {
     password: state.passwordReducer.password,
     tokens: state.passwordReducer.tokens,
     network: state.passwordReducer.network,
+    // isBalanceHidden: state.passwordReducer.isBalanceHidden
   };
 };
 

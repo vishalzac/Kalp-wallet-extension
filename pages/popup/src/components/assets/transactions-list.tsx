@@ -177,16 +177,16 @@ export const VisibilityPassword: React.FC<{ className?: string }> = ({ className
       <path
         d="M12.1213 5.87998C12.6836 6.44321 12.9995 7.20658 12.9995 8.00248C12.9995 8.79838 12.6836 9.56176 12.1213 10.125C11.558 10.6873 10.7947 11.0032 9.99875 11.0032C9.20285 11.0032 8.43947 10.6873 7.87625 10.125C7.3139 9.56176 6.99805 8.79838 6.99805 8.00248C6.99805 7.20658 7.3139 6.44321 7.87625 5.87998C8.15487 5.60105 8.48573 5.37978 8.84993 5.2288C9.21412 5.07783 9.6045 5.00012 9.99875 5.00012C10.393 5.00012 10.7834 5.07783 11.1476 5.2288C11.5118 5.37978 11.8426 5.60105 12.1213 5.87998"
         stroke="currentColor"
-        stroke-width="1.5"
-        stroke-linecap="round"
-        stroke-linejoin="round"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
       />
       <path
         d="M1 8C1 7.341 1.152 6.689 1.446 6.088C2.961 2.991 6.309 1 10 1C13.691 1 17.039 2.991 18.554 6.088C18.848 6.689 19 7.341 19 8C19 8.659 18.848 9.311 18.554 9.912C17.039 13.009 13.691 15 10 15C6.309 15 2.961 13.009 1.446 9.912C1.15344 9.31703 1.00088 8.66301 1 8V8Z"
         stroke="currentColor"
-        stroke-width="1.5"
-        stroke-linecap="round"
-        stroke-linejoin="round"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
       />
     </svg>
   );

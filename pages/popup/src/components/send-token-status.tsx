@@ -79,7 +79,7 @@ const SendTokenStatus: React.FC<Props> = props => {
   const location = useLocation();
   const navigate = useNavigate();
   const gotoDashBoard = () => {
-    navigate('/home'); // Navigate to the /about route
+    navigate('/transactions'); // Navigate to the /about route
   };
   const [messageApi, contextHolder] = message.useMessage();
   const handleCopy = () => {

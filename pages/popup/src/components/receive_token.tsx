@@ -105,6 +105,7 @@ const ReceiveToken: React.FC<ReceiveTokenProps> = props => {
       />
       <Box className="w-full h-[33rem]">
         {/* Grey Bar */}
+        {contextHolder}
         <Box className="w-12 h-1.5 bg-[#afb4c0] rounded-[100px] mx-auto my-3"></Box>
         <div className="text-slate-800 text-lg font-bold font-['Clear Sans'] pt-3 pl-8">Receive</div>
 

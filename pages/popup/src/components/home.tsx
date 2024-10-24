@@ -623,7 +623,9 @@ const Home: React.FC<HomeProps> = props => {
               </Box>
 
               {/* Token Amount */}
-              {skeletonMainBalanceLoading ? (
+              {isBalanceHidden ? (
+                <span className="tracking-widest text-lg">*****</span>
+              ) : skeletonMainBalanceLoading ? (
                 <Skeleton variant="text" width="60%" height={35} />
               ) : (
                 <p className="text-slate-800 text-sm font-normal flex items-center">

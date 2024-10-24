@@ -8,7 +8,7 @@ import {
   SwipeableDrawer,
   styled,
 } from '@mui/material';
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import unloclWallet from './../assets/Logo-MaiLabs2.png';
 import login from './../assets/login.png';
 import { Studio } from './assets/pin-wallet';
@@ -17,8 +17,10 @@ import { connect } from 'react-redux';
 import { setIsLoggedIn } from '@src/Action/passwordAction';
 import { Visibility, VisibilityOff } from '@mui/icons-material';
 import { VisibilityOffPassword, VisibilityPassword } from './assets/transactions-list';
+import moment from 'moment';
 interface Props {
   password: string;
+  isLoggedIn: boolean;
   setIsLoggedIn: (status: boolean) => void;
 }
 
@@ -36,11 +38,20 @@ const Login: React.FC<Props> = props => {
       setError('Passwords do not match');
       return;
     }
-    chrome.runtime.sendMessage({
-      msg: 'LOGIN_WEB',
-    });
+    console.log('props loggedin 1', props, moment().format('YYYY-MM-DD HH:mm:ss.SSS'));
     props.setIsLoggedIn(true);
-    navigate('/loading-screen');
+
+    setTimeout(() => {
+      console.log('props set timeout', props, moment().format('YYYY-MM-DD HH:mm:ss.SSS'));
+      console.log('props loggedin 2', props, moment().format('YYYY-MM-DD HH:mm:ss.SSS'));
+    }, 2000);
+
+    setTimeout(() => {
+      chrome.runtime.sendMessage({
+        msg: 'LOGIN_WEB',
+      });
+      navigate('/loading-screen');
+    }, 5000);
   };
 
   const gotoForgotPassword = (event: any) => {
@@ -65,11 +76,19 @@ const Login: React.FC<Props> = props => {
     // setStrength(calculateStrength(newPassword));
   };
 
+  useEffect(() => {
+    console.log('props in login', props);
+    if (props.isLoggedIn) {
+      navigate('/loading-screen');
+    }
+  }, []);
   return (
     <>
-      <div className="flex flex-col justify-center p-4" style={{ width: '22.5rem', height: '37rem' }}>
+      <div
+        className="flex flex-col justify-center p-4"
+        style={{ width: '22.5rem', height: '37rem', display: 'flex', flexDirection: 'column' }}>
         <div className="sm:mx-auto sm:w-full sm:max-w-sm">
-          <Box className="flex flex-col justify-center items-center">
+          <Box className="flex flex-col justify-center items-center mt-12">
             {/* <img src={login} alt="Logo" style={{ height: 'auto' }} /> */}
             <img src={unloclWallet} alt="Logo" style={{ height: 'auto', width: '25%' }} />
             <div className="text-[#ef5f14] text-xl font-bold">KALP Wallet</div>
@@ -160,6 +179,12 @@ const Login: React.FC<Props> = props => {
           className="text-[#ef5f14] text-sm font-bold leading-normal text-center mt-6 cursor-pointer">
           Forgot Password?
         </div>
+        <Box sx={{ marginTop: 'auto', width: '100%' }}>
+          <div className="flex items-center w-full justify-center">
+            <h2 className="text-end text-xs leading-9 tracking-tight text-black mr-2">Powered By</h2>
+            <Studio />
+          </div>
+        </Box>
       </div>
     </>
   );
@@ -168,6 +193,7 @@ const Login: React.FC<Props> = props => {
 const mapStateToProps = (state: any) => {
   return {
     password: state.passwordReducer.password,
+    isLoggedIn: state.passwordReducer.isLoggedIn,
   };
 };
 

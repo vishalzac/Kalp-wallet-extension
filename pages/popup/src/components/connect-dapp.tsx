@@ -78,7 +78,7 @@ const ConnectDapp: React.FC<Props> = props => {
         <DappCardSkeleton />
       ) : (
         <div className="w-full bg-white flex justify-center flex-col items-center">
-          <div className="w-1/5 text-white p-4 flex items-center">
+          <div className="w-full text-white py-4 justify-center flex items-center">
             {dappIcon.includes('localhost') ? (
               <div className="w-12 h-12">
                 <DefaultTokenIcon className="w-12 h-12" />

@@ -3,6 +3,7 @@ import { useLocation } from 'react-router-dom';
 import { connect } from 'react-redux';
 import { setIsLoggedIn } from '@src/Action/passwordAction';
 import logoImage from './../assets/b73f6b385374afcce606a9af455e8eca.png';
+import { DefaultTokenIcon } from './assets/transactions-list';
 
 const ConnectingDapp: React.FC = props => {
   const [dappIcon, setDappIcon] = useState('');
@@ -51,7 +52,17 @@ const ConnectingDapp: React.FC = props => {
     <>
       <div className="w-full bg-white flex">
         <div className="w-1/5 text-white p-4 flex items-center">
-          <img src={dappIcon} alt="Logo" style={{ width: '90%', height: 'auto' }} />
+          {dappIcon.includes('localhost') ? (
+            <div className="w-12 h-12">
+              <DefaultTokenIcon className="w-12 h-12" />
+            </div>
+          ) : dappIcon ? (
+            <img src={dappIcon} alt="Logo" style={{ width: '90%', height: 'auto' }} />
+          ) : (
+            <div className="w-12 h-12">
+              <DefaultTokenIcon className="w-12 h-12" />
+            </div>
+          )}
         </div>
         <div className="w-4/5 p-4 flex flex-col">
           <p>{dappName}</p>
@@ -64,7 +75,17 @@ const ConnectingDapp: React.FC = props => {
           <h1 className="text-4xl font-semibold">Connecting...</h1>
           <div className="flex items-center justify-center space-x-4 mt-8">
             <div className="flex items-center justify-center w-16 h-16 bg-gray-100 rounded-full">
-              <img src={dappIcon} alt="First Icon" className="w-8 h-8" />
+              {dappIcon.includes('localhost') ? (
+                <div className="w-8 h-8">
+                  <DefaultTokenIcon className="w-8 h-8" />
+                </div>
+              ) : dappIcon ? (
+                <img src={dappIcon} alt="Logo" className="w-8 h-8" />
+              ) : (
+                <div className="w-8 h-8">
+                  <DefaultTokenIcon className="w-8 h-8" />
+                </div>
+              )}
             </div>
 
             <div className="flex items-center justify-center space-x-1">

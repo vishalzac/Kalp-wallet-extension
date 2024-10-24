@@ -309,7 +309,7 @@ const ImportWallet: React.FC<ImportWalletProps> = props => {
       <div className="flex justify-between w-full my-4 items-center">
         <p className="text-slate-800 text-lg font-bold font-['Clear Sans'] leading-7">Enter Seed Phrase</p>
         <IconButton sx={{ color: 'black' }} onClick={toggleSeedphraseVisibility}>
-          {showSeedphrase ? <VisibilityOffPassword /> : <VisibilityPassword />}
+          {showSeedphrase ? <VisibilityPassword /> : <VisibilityOffPassword />}
         </IconButton>
       </div>
       <Alert sx={{ fontFamily: 'Clearsans' }} severity="info">
@@ -414,7 +414,7 @@ const ImportWallet: React.FC<ImportWalletProps> = props => {
                       onClick={handleClickShowPassword}
                       edge="end"
                       sx={{ color: 'black' }}>
-                      {showPassword ? <VisibilityOffPassword /> : <VisibilityPassword />}
+                      {showPassword ? <VisibilityPassword /> : <VisibilityOffPassword />}
                     </IconButton>
                   </InputAdornment>
                 }
@@ -482,7 +482,7 @@ const ImportWallet: React.FC<ImportWalletProps> = props => {
                       onClick={handleClickShowConfirmPassword}
                       edge="end"
                       sx={{ color: 'black' }}>
-                      {showConfirmPassword ? <VisibilityOffPassword /> : <VisibilityPassword />}
+                      {showConfirmPassword ? <VisibilityPassword /> : <VisibilityOffPassword />}
                     </IconButton>
                   </InputAdornment>
                 }

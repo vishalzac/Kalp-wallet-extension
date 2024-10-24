@@ -2,7 +2,7 @@ import '@src/Popup.css';
 import { useStorage, withErrorBoundary, withSuspense } from '@extension/shared';
 import { exampleThemeStorage } from '@extension/storage';
 import type { ComponentPropsWithoutRef } from 'react';
-import { HashRouter as Router, Route, Routes, useLocation } from 'react-router-dom';
+import { HashRouter as Router, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import Login from './components/login';
 import ConfirmSeedphrase from './components/dashboard/confirm-seedphrase';
 import Congratulations from './components/dashboard/congratulations';
@@ -52,6 +52,9 @@ import { Card } from '@mui/material';
 import LoadingScreen from './components/loading-screen';
 import SearchTransaction from './components/search-transaction';
 import ForgotPassword from './components/dashboard/forgot-password';
+import PasswordUpdate from './components/dashboard/password-update';
+import SomethingWentWrong from './components/something-went-wrong';
+import moment from 'moment';
 
 const Popup = () => {
   return (
@@ -65,7 +68,17 @@ const WrappedApp = () => {
   const theme = useStorage(exampleThemeStorage);
   const isLight = theme === 'light';
   const logo = isLight ? 'popup/logo_vertical.svg' : 'popup/logo_vertical_dark.svg';
+  const navigate = useNavigate();
+  chrome.runtime.onMessage.addListener(function (message, sender, sendResponse) {
+    console.log('hello home', message.msg);
+    if (message.msg === 'LOGOUT_WEB') {
+      navigate('/login');
+    } else if (message.msg === 'LOGIN_WEB') {
+      console.log('loading-screen', message.msg, moment().format('YYYY-MM-DD HH:mm:ss.SSS'));
 
+      navigate('/loading-screen');
+    }
+  });
   const injectContentScript = async () => {
     const [tab] = await chrome.tabs.query({ currentWindow: true, active: true });
 
@@ -110,6 +123,7 @@ const WrappedApp = () => {
           <Route path="/dash/import-wallet-success" element={<ImportWalletSuccess />} />
           <Route path="/dash/download-wallet" element={<DownloadWallet />} />
           <Route path="/dash/forgot-password" element={<ForgotPassword />} />
+          <Route path="/dash/password-update" element={<PasswordUpdate />} />
         </Routes>
       ) : (
         <div className="clearsans flex justify-center h-screen items-center">
@@ -118,6 +132,7 @@ const WrappedApp = () => {
               <Route path="/" element={<Home />} />
               <Route path="/home" element={<Home />} />
               <Route path="/login" element={<Login />} />
+              <Route path="/something-went-wrong" element={<SomethingWentWrong />} />
               <Route path="/connect-dapp" element={<ConnectDapp />} />
               <Route path="/connecting-dapp" element={<ConnectingDapp />} />
               <Route path="/create-transaction" element={<CreateTransaction {...dummyTransactionData} />} />

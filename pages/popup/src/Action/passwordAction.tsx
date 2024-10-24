@@ -142,6 +142,13 @@ export const setIsLoggedIn = (isLoggedIn: any) => {
   };
 };
 
+export const getIsLoggedIn = () => {
+  return {
+    type: 'GET_LOGGEDIN_DETAILS',
+    payload: {},
+  };
+};
+
 export const setConfirmSeedPhrase = (page: any) => {
   return {
     type: 'CONFIRM_SEEDPHRASE_DETAILS',

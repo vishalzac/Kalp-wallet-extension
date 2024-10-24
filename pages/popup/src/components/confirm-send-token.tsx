@@ -22,6 +22,8 @@ import { addRecent, addSmartContractTransaction, addTransaction } from '@src/Act
 import { Global } from '@emotion/react';
 import { VisibilityPassword, VisibilityOffPassword } from './assets/transactions-list';
 import { evaluateTransaction, submitTransaction } from 'kalp-wallet-ts';
+import boyImage from './../assets/boy.png';
+
 const drawerBleeding = 0;
 import { Buffer } from 'buffer';
 
@@ -495,9 +497,7 @@ const ConfirmSendToken: React.FC<Props> = props => {
               maxWidth: '100%',
             }}>
             <Avatar
-              src={
-                'https://s3-alpha-sig.figma.com/img/c8f3/748b/e2f7034059709f0a03e6b0c90245f516?Expires=1728864000&Key-Pair-Id=APKAQ4GOSFWCVNEHN3O4&Signature=HH3Wv9nyLvFSUEcHQ1hvxExd8KBvyBj9KtUNAATYJo~FLWvazXSG5KmcMxPVMfDF1qe4S86P2mc37nTFUgaTjG7iK9kBC7TUjyrwJV8MpoaUhXMZSicuxWD-1kbqMQHdmQHUmNEVuAE-Sbgt8GQRMYItDQjRKsgnjxQhuYVXzhWw9OGvM48dsYswFsFgjiX89nXWWqwOKqN7bFcJfbdpWo~oKpLy9b2MYss39HHDNEPOeYA74x4sSHvcO0RUjSAu9XqV2~hws-qDMMWWXRdDjLY4CC3pGgexVPH~V7O5xp~piSFmrWwvM8dtVyqedVD7vM849alfpAWj5keJpi5aPQ__'
-              } // Replace with the actual logo URL
+              src={boyImage} // Replace with the actual logo URL
               alt=""
               sx={{ width: 35, height: 35, marginRight: '0.75rem' }}
             />
@@ -531,7 +531,7 @@ const ConfirmSendToken: React.FC<Props> = props => {
           <div className="flex justify-between w-full">
             <p className="text-black text-base font-normal">Total Tokens</p>
 
-            <p className="text-slate-800 text-lg font-medium">
+            <p className="text-slate-800 w-7/12 text-lg font-medium word-break break-all">
               {amount} {selectedToken.currencyName}
             </p>
           </div>
@@ -542,7 +542,7 @@ const ConfirmSendToken: React.FC<Props> = props => {
             {skeletonGasLoading ? (
               <Skeleton variant="text" width="60%" height={35} />
             ) : (
-              <p className="text-[#767e93] text-lg font-medium">
+              <p className="text-[#767e93] w-7/12 text-lg font-medium word-break break-all">
                 {gasfee} {selectedToken.currencyName}
               </p>
             )}

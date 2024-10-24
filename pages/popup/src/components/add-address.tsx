@@ -54,8 +54,26 @@ const AddAddress: React.FC<AddAddressProps> = props => {
     'https://s3-alpha-sig.figma.com/img/b877/d600/7d66510404de5d7b89ded598fd4bd864?Expires=1728864000&Key-Pair-Id=APKAQ4GOSFWCVNEHN3O4&Signature=TETrYD-YeczJ6zHUCzn-Fcdde5~n01VuQQ~6mLW~IYqPFA1OEsXeKSY-gHfO67f8of9RatnUuc59V44~hqRMUuMBzIieBie4KTJZ0oU8zdiPOOQEjsmrQPyBw7hgL9Nn4KfbIO5GTN0L3ULDK5ZK3~z4XNNmiRchDNVTmvTDyWZ~vDtlzE0XBvJwyLiVB08yvnH5wMJaWRHDlCXQTXgO61jYUp5Mj6P-QhmGndLimKfwXG3bPQDbL9486MtzjOWE9ROvcVmw4s-vkmcjNs0ZYqnBNUankvfgt~AIA3-bddmjuM1~BB8Qq7lQysHhvZ~A71-2x7XvTOjgRrXAO0STbA__',
   ];
   const [currentAvatar, setCurrentAvatar] = useState('');
+  const [error, setError] = useState('');
+  const [searchQuery, setSearchQuery] = useState('');
 
   const submit = () => {
+    const enrollmentExists = addressBook.some(entry => entry.enrollmentId === address);
+
+    // Log the filtered addresses
+
+    // Check if Public ID is exactly 40 characters
+    if (address.length !== 40) {
+      setError('Public ID must be exactly 40 characters long.');
+      return;
+    }
+
+    // Throw an error if the enrollmentId already exists
+    if (enrollmentExists) {
+      setError('Enrollment ID already exists. Please use a unique Public ID.');
+      return;
+    }
+
     console.log('Address', address, nickName);
     props.addAddress(address, nickName, currentAvatar);
     navigate('/address-book');
@@ -192,6 +210,11 @@ const AddAddress: React.FC<AddAddressProps> = props => {
           }}
         />
       </FormControl>
+      {error && (
+        <p className="flex justify-center font-bold w-full text-sm text-center" style={{ color: 'red' }}>
+          {error}
+        </p>
+      )}
       <Box sx={{ marginTop: 'auto', width: '100%' }}>
         <div className="flex mt-4 w-full">
           <button

@@ -6,6 +6,7 @@ import WalletSetupButtons from './wallet-setup';
 import CreatePassword from './create-wallet';
 import ImportWallet from './import-wallet';
 import NavBar from './nav';
+import { Studio } from '../assets/pin-wallet';
 
 const WalletSetup = () => {
   const navigate = useNavigate();

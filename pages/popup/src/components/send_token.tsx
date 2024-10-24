@@ -95,10 +95,14 @@ const SendToken: React.FC<SendTokenProps> = props => {
 
   const handleAddressChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const value = event.target.value;
+    console.log('value rece', value);
     setRecipientAddress(value);
 
     // Check if recipient address matches enrollmentId
-    if (value === props.enrollmentId) {
+    if (value.length !== 40) {
+      setRecipientAddresserror('Address must be exactly 40 characters long');
+      setIsRecipientSameAsEnrollment(true);
+    } else if (value === props.enrollmentId) {
       setRecipientAddresserror('Recipient address cannot be the same as the enrollment ID.');
       setIsRecipientSameAsEnrollment(true);
     } else {
@@ -289,8 +293,8 @@ const SendToken: React.FC<SendTokenProps> = props => {
             </Box>
           ))}
         </Box>
-        <div className="bg-white w-full flex flex-col items-center">
-          <div className="py-4 w-full">
+        <Box className="bg-white w-full flex flex-col items-center" sx={{ position: 'absolute', bottom: 0, left: 0 }}>
+          <div className="p-4 w-full">
             <div className="flex mt-2 w-full" onClick={toggleDrawer(true)}>
               <button
                 type="submit"
@@ -307,7 +311,7 @@ const SendToken: React.FC<SendTokenProps> = props => {
               </button>
             </div>
           </div>
-        </div>
+        </Box>
       </Box>
 
       <Global
@@ -468,7 +472,10 @@ const SendToken: React.FC<SendTokenProps> = props => {
                       onClick={() => {
                         console.log(contact.enrollmentId);
                         setRecipientAddress(contact.enrollmentId); // First, set the recipient address
-                        console.log(1);
+                        console.log(1, recipientAddresserror, isRecipientSameAsEnrollment);
+
+                        setRecipientAddresserror('');
+                        setIsRecipientSameAsEnrollment(false);
                         setOpenAddressBook(false);
                         toggleAddressDrawer(false); // Then, close the drawer
                         console.log(2);
@@ -515,6 +522,9 @@ const SendToken: React.FC<SendTokenProps> = props => {
                   console.log(contact.enrollmentId);
                   setRecipientAddress(contact.enrollmentId); // First, set the recipient address
                   console.log(1);
+
+                  setRecipientAddresserror('');
+                  setIsRecipientSameAsEnrollment(false);
                   setOpenAddressBook(false);
                   toggleAddressDrawer(false); // Then, close the drawer
                   console.log(2); // Then, close the drawer

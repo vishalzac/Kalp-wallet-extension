@@ -138,51 +138,53 @@ const ImportToken: React.FC<Props> = props => {
     console.log(' hebh', e.target.value);
   };
 
+  const handleTokenContractAddressChange = (event: any) => {
+    setTokenContractAddress(event.target.value);
+    setIsError(false); // Reset error state when the input changes
+    setHelperText(''); // Clear helper text when input changes
+    setVerified(false); // Reset verification state when input changes
+  };
+
+  // Check contract on Enter key press or button click
   const handleKeyDown = (event: any) => {
     if (event.key === 'Enter') {
-      setLoading(true); // Start loading when Enter is pressed
-      const tokenExists = props.tokens.some(
-        token => token.tokenAddress === tokenContractAddress && token.networkName === props.network,
-      );
-
-      if (tokenExists) {
-        setIsError(true);
-        setHelperText('This contract address already exists'); // Error message for existing address
-        setLoading(false);
-      } else {
-        tokenDetails(event.target.value);
-      }
-      // Simulate an API call or any action
-      // setTimeout(() => {
-      //   setLoading(false); // Stop loading after the action is complete
-      //   // Perform the desired action here, e.g., API call
-      // }, 2000); // Simulating a 2-second API call
+      checkContract();
     }
   };
 
-  const checkContract = (event: any) => {
-    setLoading(true); // Start loading when Enter is pressed
+  const checkContract = () => {
+    setLoading(true);
     const tokenExists = props.tokens.some(
       token => token.tokenAddress === tokenContractAddress && token.networkName === props.network,
     );
 
     if (tokenExists) {
       setIsError(true);
-      setHelperText('This contract address already exists'); // Error message for existing address
+      setHelperText('This contract address already exists');
       setLoading(false);
     } else {
-      tokenDetails(event.target.value);
+      // Simulate token details fetch or verification
+      tokenDetails(tokenContractAddress)
+        .then(() => {
+          setVerified(true); // Set as verified if successful
+          setLoading(false);
+        })
+        .catch(() => {
+          setIsError(true);
+          setHelperText('Contract verification failed'); // Error message for failure
+          setVerified(false);
+          setLoading(false);
+        });
     }
   };
+
+  // Navigate to confirm token import page
   const gotoConfirmImportToken = () => {
     navigate('/confirm-import-token', {
       state: { tokenName, tokenSymbol, balanceOf, decimals, tokenAddress: tokenContractAddress },
     });
   };
-  const handleTokenContractAddressChange = (event: any) => {
-    setTokenContractAddress(event.target.value);
-    // tokenDetails(event.target.value);
-  };
+
   const [isDisabled, setIsDisabled] = React.useState(false); // New state to control disabled input
   const [verified, setVerified] = useState(false);
   const tokenDetails = async (tokenContractAddress: string) => {
@@ -409,44 +411,48 @@ const ImportToken: React.FC<Props> = props => {
                 marginTop: '1rem',
                 padding: '0 0.5rem',
               }}>
-              {filteredTokens.map((token: Token) =>
-                props.network.toLowerCase() === token.networkName.toLowerCase() ||
-                (token.tokenAddress === 'klp-6b616c70616363-cc' &&
-                  props.network.toLowerCase() === token.networkName.toLowerCase()) ? (
-                  <Box
-                    // onClick={toggleDrawer(true)}
-                    // onClick={() => gotoTransactionResult(status, title, '', transactionId)}
-                    key={token.tokenAddress} // Ensure to provide a unique key for each token
-                    className="flex px-2 mt-4 py-4 w-full border rounded-lg border-gray-200 cursor-pointer Clearsans hover:bg-gray-100 transition-colors duration-200">
-                    {/* Token Logo */}
-                    {defaultTokenAddress === token.tokenAddress ? (
-                      <img
-                        src={giniLogo}
-                        alt={token.tokenAddress}
-                        className="w-10 h-10 rounded-full backdrop-blur-[13px]"
-                      />
-                    ) : token.logo ? (
-                      <img
-                        src={token.logo}
-                        alt={token.tokenAddress}
-                        className="w-10 h-10 rounded-full backdrop-blur-[13px]"
-                      />
-                    ) : (
-                      <div className="w-10 h-10">
-                        <DefaultTokenIcon className="w-10 h-10 rounded-full backdrop-blur-[13px]" />
-                      </div>
-                    )}
+              {filteredTokens.length === 0 ? (
+                <p className="text-gray-500 w-full flex justify-center text-base">No Results found</p>
+              ) : (
+                filteredTokens.map((token: Token) =>
+                  props.network.toLowerCase() === token.networkName.toLowerCase() ||
+                  (token.tokenAddress === 'klp-6b616c70616363-cc' &&
+                    props.network.toLowerCase() === token.networkName.toLowerCase()) ? (
+                    <Box
+                      // onClick={toggleDrawer(true)}
+                      // onClick={() => gotoTransactionResult(status, title, '', transactionId)}
+                      key={token.tokenAddress} // Ensure to provide a unique key for each token
+                      className="flex px-2 mt-4 py-4 w-full border rounded-lg border-gray-200 cursor-pointer Clearsans hover:bg-gray-100 transition-colors duration-200">
+                      {/* Token Logo */}
+                      {defaultTokenAddress === token.tokenAddress ? (
+                        <img
+                          src={giniLogo}
+                          alt={token.tokenAddress}
+                          className="w-10 h-10 rounded-full backdrop-blur-[13px]"
+                        />
+                      ) : token.logo ? (
+                        <img
+                          src={token.logo}
+                          alt={token.tokenAddress}
+                          className="w-10 h-10 rounded-full backdrop-blur-[13px]"
+                        />
+                      ) : (
+                        <div className="w-10 h-10">
+                          <DefaultTokenIcon className="w-10 h-10 rounded-full backdrop-blur-[13px]" />
+                        </div>
+                      )}
 
-                    {/* Token Name */}
-                    <div className="flex flex-col">
-                      <Box className="flex-1 flex items-center pl-2.5">
-                        <p className="text-slate-800 text-lg font-normal">
-                          {token.tokenName} ({token.currencyName})
-                        </p>
-                      </Box>
-                    </div>
-                  </Box>
-                ) : null,
+                      {/* Token Name */}
+                      <div className="flex flex-col">
+                        <Box className="flex-1 flex items-center pl-2.5">
+                          <p className="text-slate-800 text-lg font-normal">
+                            {token.tokenName} ({token.currencyName})
+                          </p>
+                        </Box>
+                      </div>
+                    </Box>
+                  ) : null,
+                )
               )}
             </Box>
           </div>
@@ -526,7 +532,7 @@ const ImportToken: React.FC<Props> = props => {
               Token Symbol
             </InputLabel>
             <OutlinedInput
-              disabled={isDisabled}
+              disabled={isDisabled || (verified && tokenSymbol === '')}
               label="Token Symbol"
               fullWidth
               value={tokenSymbol}
@@ -572,7 +578,7 @@ const ImportToken: React.FC<Props> = props => {
               Name
             </InputLabel>
             <OutlinedInput
-              disabled={isDisabled}
+              disabled={isDisabled || (verified && tokenName === '')}
               label="Name"
               fullWidth
               value={tokenName}
@@ -618,7 +624,7 @@ const ImportToken: React.FC<Props> = props => {
               Decimals
             </InputLabel>
             <OutlinedInput
-              disabled={isDisabled}
+              disabled={isDisabled || (verified && decimals === 0)}
               label="Decimals"
               fullWidth
               value={decimals}

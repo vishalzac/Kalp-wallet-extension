@@ -103,11 +103,11 @@ const SecureWallet: React.FC<Props> = (props: Props) => {
   return (
     <div className="flex flex-col">
       <NavBar />
-      <div className="p-8 w-full ClearSans">
+      <div className="pt-24 p-8 w-full ClearSans">
         <SignupStepper activeStep={1} />
         <div className="flex justify-center items-center">
           <div className="flex w-11/12 justify-center">
-            <div style={{ padding: '7rem 1rem 10rem 7rem' }} className="w-1/2">
+            <div style={{ padding: '7rem 1rem 10rem 10rem', width: '60%' }} className="w-1/2 flex-col">
               <p className="mt-3 font-medium text-lg">🌱 What is a Seed Phrase?</p>
               <p className="mt-3 text-[#767e93] text-base font-normal leading-normal">
                 Your Secret Recovery Phrase is a 12-word sequence, the 'master key' to your wallet and funds.
@@ -141,7 +141,9 @@ const SecureWallet: React.FC<Props> = (props: Props) => {
               </div>
             </div>
 
-            <div style={{ padding: '7rem 7rem 7rem 0' }} className="w-1/2 flex items-center flex-col">
+            <div
+              style={{ padding: '7rem 10rem 10rem 5rem', width: '40%' }}
+              className="w-1/2 flex items-center justify-center flex-col">
               <div
                 className={`w-[25rem] h-full ${isHidden ? 'bg-[#00000099]' : ''} flex justify-center items-center rounded-[20px]`}>
                 <div className="w-full mt-5 relative flex items-center justify-center h-1/2">

@@ -166,7 +166,11 @@ const ProfileSidebar: React.FC<Props> = props => {
                 fontFamily: 'Clearsans',
               },
             }}
-            primary="Help & Support"
+            primary={
+              <span>
+                <a href="https://www.example.com">Help & Support</a>
+              </span>
+            }
           />
         </ListItem>
         <ListItem

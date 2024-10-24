@@ -161,10 +161,10 @@ const ConfirmImportToken: React.FC<Props> = props => {
       <Box sx={{ marginTop: 'auto', width: '100%' }}>
         <div className="flex mt-4 w-full">
           <button
-            // onClick={rejectTransaction}
+            onClick={handleBackClick}
             type="submit"
             className="flex w-full items-center h-14 mr-2 justify-center rounded-full px-3 py-1.5 text-sm font-semibold leading-6 text-black shadow-sm ring-1 ring-gray-900/10">
-            Cancel
+            Back
           </button>
           <button
             onClick={submit}

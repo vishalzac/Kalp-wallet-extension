@@ -234,7 +234,8 @@ const SearchTransaction: React.FC<TransactionsProps> = ({ transactionList }) => 
       filteredTransactions = filteredTransactions.filter(transaction => {
         return (
           (transaction.contractName && transaction.contractName.toLowerCase().includes(searchQuery.toLowerCase())) ||
-          (transaction.token && transaction.token.toLowerCase().includes(searchQuery.toLowerCase()))
+          (transaction.token && transaction.token.toLowerCase().includes(searchQuery.toLowerCase())) ||
+          (transaction.transactionId && transaction.transactionId.toLowerCase().includes(searchQuery.toLowerCase()))
         );
       });
     }

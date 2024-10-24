@@ -129,8 +129,8 @@ const ConfirmationScreen: React.FC = () => {
         className="relative clearsans flex flex-col"
         style={{ padding: '24px 20px', width: '22.5rem', height: '37rem' }}>
         {fromExtension && (
-          <Box className="flex items-center mb-4">
-            <Button onClick={handleBackClick} sx={{ minWidth: 'auto', padding: 0, marginRight: '1rem' }}>
+          <Box onClick={handleBackClick} className="flex items-center mb-4 z-50">
+            <Button sx={{ minWidth: 'auto', padding: 0, marginRight: '1rem' }}>
               <ArrowBackIosIcon sx={{ fontSize: '1rem', color: '#1A202C' }} />
             </Button>
             <p className="text-base font-bold" style={{ color: '#1A202C' }}>
@@ -157,7 +157,7 @@ const ConfirmationScreen: React.FC = () => {
             className="text-sm mt-3 w-full rounded-2xl"
             style={{ maxWidth: 400, padding: '10px', borderRadius: '0.75rem' }}>
             <CardContent>
-              <div className="flex w-full justify-between mb-5">
+              <div className="flex w-full justify-between mb-7">
                 <p className="text-black text-lg font-normal" color="textSecondary">
                   Contract Name
                 </p>
@@ -166,13 +166,13 @@ const ConfirmationScreen: React.FC = () => {
 
               {/* <Divider style={{ margin: '16px 0' }} /> */}
 
-              <p className="text-[#767e93] text-base font-normal mb-5" color="textSecondary">
+              <p className="text-[#767e93] text-base font-normal" color="textSecondary">
                 Date & Time
               </p>
-              <p>{date}</p>
+              <p className="mb-7">{date}</p>
               {/* <Divider style={{ margin: '16px 0' }} /> */}
 
-              <div className="flex w-full justify-between mb-5">
+              <div className="flex w-full justify-between mb-7">
                 <p className="text-[#767e93] text-base font-normal" color="textSecondary">
                   Payload Hash
                 </p>

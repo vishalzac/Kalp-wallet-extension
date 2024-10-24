@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Card } from '@mui/material';
+import { Card, CircularProgress } from '@mui/material';
 import SignupStepper from './../stepper';
 import { connect } from 'react-redux';
 import { setConfirmSeedPhrase, setCertsAndAddress } from '@src/Action/passwordAction';
@@ -60,6 +60,8 @@ const ConfirmSeedphrase: React.FC<ConfirmSeedphraseProps> = props => {
         const enrollmentID = await getEnrollmentId(pemPublicKey);
         const createCSRKey = createCsr(enrollmentID, pemPrivateKey, pemPublicKey);
 
+        console.log('Pempublic key: ', pemPublicKey);
+        console.log('pemPrivate Key: ', pemPrivateKey);
         chrome.runtime.sendMessage({
           type: `ENROLLMENT_ID`,
           message: enrollmentID,
@@ -236,7 +238,7 @@ const ConfirmSeedphrase: React.FC<ConfirmSeedphraseProps> = props => {
                   className={`flex h-16 items-center w-full justify-center rounded-full px-3 py-1.5 text-base font-bold leading-6 shadow-sm ${
                     allSelected ? 'text-white' : 'text-black'
                   } focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2`}>
-                  Continue
+                  {loading ? <CircularProgress size={24} color="inherit" /> : 'Continue '}
                 </button>
               </div>
             </div>

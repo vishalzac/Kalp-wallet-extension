@@ -13,7 +13,7 @@ interface Dapp {
   dappIcon: string;
   connectedTime: string;
 }
-const drawerBleeding = 56;
+const drawerBleeding = 0;
 
 // Define the props type, including the connectedDapp array
 interface ConnectedDappProps {

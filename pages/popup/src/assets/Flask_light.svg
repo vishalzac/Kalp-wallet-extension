@@ -1,8 +1,8 @@
 <svg width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
-<path d="M11.625 7.875C11.625 7.875 11.625 11.3077 11.625 13.8762C11.625 15.1188 10.6176 16.125 9.375 16.125V16.125C8.13236 16.125 7.125 15.1176 7.125 13.875V7.875" stroke="#EF5F14" stroke-linejoin="round"/>
-<path d="M11.625 6.375H12.375C12.7892 6.375 13.125 6.71079 13.125 7.125V7.125C13.125 7.53921 12.7892 7.875 12.375 7.875H6.375C5.96079 7.875 5.625 7.53921 5.625 7.125V7.125C5.625 6.71079 5.96079 6.375 6.375 6.375H8.625" stroke="#EF5F14" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M10.125 13.875V11.625H8.625V13.875C8.625 14.2892 8.96079 14.625 9.375 14.625C9.78921 14.625 10.125 14.2892 10.125 13.875Z" stroke="#EF5F14" stroke-linejoin="round"/>
-<circle cx="12" cy="3" r="1" stroke="#EF5F14" stroke-linejoin="round"/>
+<path d="M11.625 7.875C11.625 7.875 11.625 11.3077 11.625 13.8762C11.625 15.1188 10.6176 16.125 9.375 16.125V16.125C8.13236 16.125 7.125 15.1176 7.125 13.875V7.875" stroke="#EF5F14" strokeLinejoin="round"/>
+<path d="M11.625 6.375H12.375C12.7892 6.375 13.125 6.71079 13.125 7.125V7.125C13.125 7.53921 12.7892 7.875 12.375 7.875H6.375C5.96079 7.875 5.625 7.53921 5.625 7.125V7.125C5.625 6.71079 5.96079 6.375 6.375 6.375H8.625" stroke="#EF5F14" strokeLinecap="round" strokeLinejoin="round"/>
+<path d="M10.125 13.875V11.625H8.625V13.875C8.625 14.2892 8.96079 14.625 9.375 14.625C9.78921 14.625 10.125 14.2892 10.125 13.875Z" stroke="#EF5F14" strokeLinejoin="round"/>
+<circle cx="12" cy="3" r="1" stroke="#EF5F14" strokeLinejoin="round"/>
 <circle cx="10.125" cy="6.375" r="0.375" fill="#EF5F14"/>
-<circle cx="7.125" cy="4.125" r="0.625" stroke="#EF5F14" stroke-linejoin="round"/>
+<circle cx="7.125" cy="4.125" r="0.625" stroke="#EF5F14" strokeLinejoin="round"/>
 </svg>

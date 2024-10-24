@@ -37,7 +37,7 @@ const Congratulations: React.FC = () => {
           </div>
 
           <div className={`flex-1 basis-5/12 flex flex-col p-8`}>
-            <div className="mt-10">
+            <div className="mt-6">
               <Box className="flex justify-center mb-2">
                 <img src={clapImage} alt="Logo" style={{ width: '40%' }} />
               </Box>
@@ -69,7 +69,7 @@ const Congratulations: React.FC = () => {
                     Done
                   </button>
                 </div>
-                <div className="text-center text-slate-800 text-sm font-normal leading-normal mt-12">
+                <div className="text-center w-7/12 text-slate-800 text-sm font-normal leading-normal mt-12">
                   Click at the top right of your browser and pin Kalp Wallet for easy access.
                 </div>
                 <img className="mt-3" src={pinScreen} />

@@ -240,9 +240,9 @@ const CreateTransaction: React.FC<CreateTransactionProps> = props => {
       setTimeout(() => {
         setLoading(false);
         navigate('/transaction-result', { state: transactionRes });
-        // setTimeout(() => {
-        //   performActionsAndClose();
-        // }, 5000);
+        setTimeout(() => {
+          performActionsAndClose();
+        }, 5000);
       }, 2000);
     }
   };

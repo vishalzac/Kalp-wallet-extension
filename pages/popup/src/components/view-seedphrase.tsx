@@ -47,12 +47,13 @@ const ViewSeedPhrase: React.FC<ViewSeedPhraseProps> = props => {
   ]);
   const [isCopyVisible, setCopyVisible] = useState(true);
   const handleClickCopy = () => {
-    setOpen(true);
+    setCopyOpen(true);
   };
 
   const copyToClipboard = () => {
     const seedPhraseString = seedPhrase.join(' ');
-    setOpen(true);
+    // setOpen(true);
+    setCopyOpen(true);
 
     navigator.clipboard
       .writeText(seedPhraseString)
@@ -68,7 +69,7 @@ const ViewSeedPhrase: React.FC<ViewSeedPhraseProps> = props => {
 
     // Show the "Copy" button and hide the notification strip after 2 seconds
     setTimeout(() => {
-      // setOpen(false);
+      setCopyOpen(false);
       setCopyVisible(true);
     }, 2000);
   };
@@ -80,7 +81,8 @@ const ViewSeedPhrase: React.FC<ViewSeedPhraseProps> = props => {
   const toggleVisibility = () => {
     console.log('isHidden', isHidden);
     setIsHidden(!isHidden);
-    toggleDrawer(false);
+    setOpen(false);
+    // toggleDrawer(false);
   };
   useEffect(() => {
     const seed = props.seedPhrase;
@@ -97,6 +99,7 @@ const ViewSeedPhrase: React.FC<ViewSeedPhraseProps> = props => {
   };
   const [showNewComponent, setShowNewComponent] = useState(false);
   const [open, setOpen] = React.useState(false);
+  const [copyOpen, setCopyOpen] = React.useState(false);
   const toggleDrawer = (newOpen: boolean) => () => {
     console.log('hello boys', newOpen);
     // if (!newOpen) {
@@ -137,10 +140,10 @@ const ViewSeedPhrase: React.FC<ViewSeedPhraseProps> = props => {
           Settings
         </p>
       </Box>
-      <p className="text-sm font-semibold">View SeedPhrase</p>
-      <p className="text-base mt-6 font-bold">Write Down Your Seed Phrase</p>
+      <p className="text-black text-base font-medium mb-4">View SeedPhrase</p>
+      <p className="text-slate-800 text-lg font-bold leading-7 mb-2">Write Down Your Seed Phrase</p>
       <Box>
-        <p className="text-slate-400">
+        <p className="text-[#767e93] text-sm font-normal">
           Your Seed Phrase is your wallet's guardian. Never, ever share your Seed Phrase with anyone, not even with Kalp
           Wallet. It's for your eyes only! Protect it diligently to secure your assets.
         </p>
@@ -186,7 +189,7 @@ const ViewSeedPhrase: React.FC<ViewSeedPhraseProps> = props => {
           )}
 
         {/* Custom Notification Strip */}
-        {open && (
+        {copyOpen && (
           <div className="flex items-center justify-between bg-[#373737] mb-4 text-white rounded-lg py-1 pl-1">
             <span className="flex items-center">
               <Check className="text-sm mr-2" /> {/* Replace with your check icon */}

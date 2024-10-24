@@ -6,6 +6,7 @@ import { connect } from 'react-redux';
 import { updateTokenBalance, updateTokenDecimals } from '@src/Action/passwordAction';
 import { useNavigate } from 'react-router-dom';
 import { evaluateTransaction } from 'kalp-wallet-ts';
+import moment from 'moment';
 
 interface Network {
   networkName: string;
@@ -48,6 +49,7 @@ const LoadingScreen: React.FC<LoadingProps> = props => {
   console.log('props', props);
   const [decimals, setDecimals] = useState(0);
   useEffect(() => {
+    console.log('props in loading-screen', props, moment().format('YYYY-MM-DD HH:mm:ss.SSS'));
     const fetchBalanceForToken = async () => {
       props.networks.forEach(network => {
         console.log('network', network);
@@ -98,7 +100,7 @@ const LoadingScreen: React.FC<LoadingProps> = props => {
     fetchBalanceForToken();
   }, [props.network]);
   const gotoSendToken = (formattedBalance: number, decimals: number) => {
-    console.log('formateeted balance', formattedBalance);
+    console.log('formateeted balance', formattedBalance, props);
     navigate('/home', { state: { currentBalance: formattedBalance, decimals } }); // Pass selected token details
   };
   return (

@@ -17,7 +17,6 @@ import { connect } from 'react-redux';
 import { setIsLoggedIn } from '@src/Action/passwordAction';
 import { Visibility, VisibilityOff } from '@mui/icons-material';
 import { VisibilityOffPassword, VisibilityPassword } from './assets/transactions-list';
-import moment from 'moment';
 interface Props {
   password: string;
   isLoggedIn: boolean;
@@ -38,20 +37,11 @@ const Login: React.FC<Props> = props => {
       setError('Passwords do not match');
       return;
     }
-    console.log('props loggedin 1', props, moment().format('YYYY-MM-DD HH:mm:ss.SSS'));
     props.setIsLoggedIn(true);
-
-    setTimeout(() => {
-      console.log('props set timeout', props, moment().format('YYYY-MM-DD HH:mm:ss.SSS'));
-      console.log('props loggedin 2', props, moment().format('YYYY-MM-DD HH:mm:ss.SSS'));
-    }, 2000);
-
-    setTimeout(() => {
-      chrome.runtime.sendMessage({
-        msg: 'LOGIN_WEB',
-      });
-      navigate('/loading-screen');
-    }, 5000);
+    chrome.runtime.sendMessage({
+      msg: 'LOGIN_WEB',
+    });
+    navigate('/loading-screen');
   };
 
   const gotoForgotPassword = (event: any) => {
@@ -76,12 +66,6 @@ const Login: React.FC<Props> = props => {
     // setStrength(calculateStrength(newPassword));
   };
 
-  useEffect(() => {
-    console.log('props in login', props);
-    if (props.isLoggedIn) {
-      navigate('/loading-screen');
-    }
-  }, []);
   return (
     <>
       <div

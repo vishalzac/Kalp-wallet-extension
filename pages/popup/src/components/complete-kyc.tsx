@@ -55,7 +55,6 @@ const mapStateToProps = (state: any) => {
     password: state.passwordReducer.password,
     page: state.passwordReducer.page,
     seedPhrase: state.passwordReducer.seedPhrase,
-    isLoggedIn: state.passwordReducer.isLoggedIn,
     isSignedUp: state.passwordReducer.isSignedUp,
     enrollmentId: state.passwordReducer.enrollmentId,
   };

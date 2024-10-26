@@ -9,6 +9,7 @@ import {
   InputAdornment,
   InputLabel,
   Chip,
+  FormHelperText,
 } from '@mui/material';
 import profileImage from './../assets/profile.png';
 import ArrowBackIosIcon from '@mui/icons-material/ArrowBackIos';
@@ -29,7 +30,7 @@ const ChangePassword: React.FC<ChangePasswordProps> = props => {
   const dispatch = useDispatch();
 
   const handleBackClick = () => {
-    navigate('/ProfileSidebar'); // Navigate back to the previous page
+    navigate('/Settings'); // Navigate back to the previous page
   };
 
   const qrValue = JSON.stringify({ enrollmentId: props.enrollmentId, network: props.network });
@@ -54,6 +55,8 @@ const ChangePassword: React.FC<ChangePasswordProps> = props => {
   const [confirmNewPassword, setConfirmNewPassword] = useState('');
   const [isMatch, setIsMatch] = useState(false);
   const [isValid, setIsValid] = useState(false);
+  const [helperErrorMessage, setHelperErrorMessage] = useState('');
+
   const getStrengthLabel = (strength: any) => {
     switch (strength) {
       case 0:
@@ -98,6 +101,12 @@ const ChangePassword: React.FC<ChangePasswordProps> = props => {
     event.preventDefault();
 
     console.log('password', newPassword);
+    if (currentPassword !== props.password) {
+      console.log('abcd', newPassword);
+
+      setErrorMessage('Incorrect Password');
+      return;
+    }
 
     const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^.&*()_+])[A-Za-z\d!@#$%^.&*()_+]{8,}$/;
 
@@ -128,7 +137,10 @@ const ChangePassword: React.FC<ChangePasswordProps> = props => {
       console.log('All conditions satisfied. Proceed with password change.');
       if (newPassword === confirmNewPassword && currentPassword === props.password) {
         props.setPassword(newPassword, '', 1, true, true);
-        navigate('/Settings');
+        localStorage.setItem('isLoggedIn', 'false');
+        localStorage.setItem('isSignedUp', 'true');
+
+        navigate('/login', { state: { showSuccessMessage: true } });
       }
       // Add your API call here if needed
     } else {
@@ -161,6 +173,7 @@ const ChangePassword: React.FC<ChangePasswordProps> = props => {
 
   const handleCurrentPasswordChange = (event: any) => {
     const newPassword = event.target.value;
+    setErrorMessage('');
     setCurrentPassword(newPassword);
   };
   console.log(
@@ -174,16 +187,27 @@ const ChangePassword: React.FC<ChangePasswordProps> = props => {
   const handleNewPasswordChange = (event: any) => {
     const newPassword = event.target.value;
     setNewPassword(newPassword);
+    setErrorMessage('');
     setStrength(calculateStrength(newPassword));
+    if (confirmNewPassword === newPassword) {
+      setIsMatch(true);
+      setHelperErrorMessage('');
+    } else {
+      setIsMatch(false);
+      setHelperErrorMessage('Password Mismatch');
+    }
   };
 
   const handleConfirmNewPasswordChange = (event: any) => {
     const password = event.target.value;
+    setErrorMessage('');
     setConfirmNewPassword(password);
     if (newPassword === password) {
       setIsMatch(true);
+      setHelperErrorMessage('');
     } else {
       setIsMatch(false);
+      setHelperErrorMessage('Password Mismatch');
     }
   };
 
@@ -213,8 +237,10 @@ const ChangePassword: React.FC<ChangePasswordProps> = props => {
   const open = Boolean(anchorEl);
 
   return (
-    <div className="flex flex-col items-start p-4" style={{ padding: '24px 15px', width: '22.5rem', height: '37rem' }}>
-      <div className="flex items-center w-full mb-4">
+    <div
+      className="flex flex-col items-start p-4 relative"
+      style={{ padding: '24px 15px', width: '22.5rem', height: '37rem' }}>
+      <div className="flex items-center w-full">
         <IconButton onClick={handleBackClick}>
           <ArrowBackIosIcon style={{ fontSize: '1rem', color: 'black' }} />
         </IconButton>
@@ -400,28 +426,25 @@ const ChangePassword: React.FC<ChangePasswordProps> = props => {
                 },
               },
             }}
+            error={Boolean(helperErrorMessage)}
             endAdornment={
               <InputAdornment position="end">
+                {isMatch && (
+                  <IconButton aria-label="toggle password visibility" edge="end" sx={{ color: 'black' }}>
+                    <CheckCircleOutline style={{ color: 'green', marginRight: '10px' }} />
+                  </IconButton>
+                )}
                 <IconButton
                   aria-label="toggle password visibility"
                   onClick={handleClickShowConfirmNewPassword}
                   edge="end"
                   sx={{ color: 'black' }}>
-                  {showConfirmNewPassword ? (
-                    <>
-                      {!isMatch && <VisibilityPassword />}
-                      {isMatch && <CheckCircleOutline style={{ color: 'green' }} />}
-                    </>
-                  ) : (
-                    <>
-                      {!isMatch && <VisibilityOffPassword />}
-                      {isMatch && <CheckCircleOutline style={{ color: 'green' }} />}
-                    </>
-                  )}
+                  {showConfirmNewPassword ? <VisibilityPassword /> : <VisibilityOffPassword />}
                 </IconButton>
               </InputAdornment>
             }
           />
+          {helperErrorMessage && <FormHelperText style={{ color: 'red' }}>{helperErrorMessage}</FormHelperText>}
         </FormControl>
 
         <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: '5px', mt: 2 }}>
@@ -451,39 +474,41 @@ const ChangePassword: React.FC<ChangePasswordProps> = props => {
           })}
         </Box>
         {errorMessage && (
-          <p className="flex justify-center font-bold" style={{ color: 'red' }}>
+          <p className="flex justify-center font-bold mt-2 text-sm" style={{ color: 'red' }}>
             {errorMessage}
           </p>
         )}
 
-        <div className="text-center mt-6">
-          <span className="text-[#767e93] text-sm font-normal font-['Clear Sans']">
-            I understand that Kalp Wallet cannot recover this password for me.
-          </span>
-          <span className="text-[#767e93] text-sm font-normal font-['Clear Sans'] underline"> </span>
-          <a
-            href="https://example.com/Learn-more"
-            target="_blank"
-            style={{ color: '#EF5F14', textDecoration: 'underline' }}
-            className="font-semibold leading-6">
-            Learn more
-          </a>
+        <div className="p-4" style={{ position: 'absolute', bottom: 0, left: 0 }}>
+          <div className="text-center mt-3">
+            <span className="text-[#767e93] text-sm font-normal font-['Clear Sans']">
+              I understand that Kalp Wallet cannot recover this password for me.
+            </span>
+            <span className="text-[#767e93] text-sm font-normal font-['Clear Sans'] underline"> </span>
+            <a
+              href="https://docs.kalp.studio/"
+              target="_blank"
+              style={{ color: '#EF5F14', textDecoration: 'underline' }}
+              className="font-semibold leading-6">
+              Learn more
+            </a>
+          </div>
+          <Box className="flex justify-center">
+            <button
+              type="submit"
+              onClick={handleSubmit}
+              style={{
+                background:
+                  newPassword && confirmNewPassword && isMatch
+                    ? 'linear-gradient(to right, #EF5F14, #E88947)'
+                    : '#D3D3D3',
+              }}
+              className="flex h-14 items-center mt-4 w-full justify-center rounded-full px-3 py-1.5 text-sm font-semibold leading-6 text-white shadow-sm cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+              disabled={!isMatch}>
+              Change Password
+            </button>
+          </Box>
         </div>
-        <Box className="flex justify-center">
-          <button
-            type="submit"
-            onClick={handleSubmit}
-            style={{
-              background:
-                newPassword && confirmNewPassword && isMatch
-                  ? 'linear-gradient(to right, #EF5F14, #E88947)'
-                  : '#D3D3D3',
-            }}
-            className="flex h-14 items-center mt-4 w-full justify-center rounded-full px-3 py-1.5 text-sm font-semibold leading-6 text-white shadow-sm cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
-            disabled={!isMatch}>
-            Change Password
-          </button>
-        </Box>
       </div>
     </div>
   );
@@ -494,7 +519,6 @@ const mapStateToProps = (state: any) => {
     password: state.passwordReducer.password,
     page: state.passwordReducer.page,
     seedPhrase: state.passwordReducer.seedPhrase,
-    isLoggedIn: state.passwordReducer.isLoggedIn,
     isSignedUp: state.passwordReducer.isSignedUp,
     isKYCed: state.passwordReducer.isKYCed,
     enrollmentId: state.passwordReducer.enrollmentId,

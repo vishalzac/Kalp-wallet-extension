@@ -88,6 +88,8 @@ const CreatePassword: React.FC<CreatePasswordProps> = props => {
       const seed = await getSeedPhrase();
       console.log(`seed is ${seed}`, seed);
       props.setPassword(password, '', 1, true, true);
+      localStorage.setItem('isLoggedIn', 'true');
+      localStorage.setItem('isSignedUp', 'true');
       props.setSeedPhrase(seed, 1);
       chrome.runtime.sendMessage({
         type: 'PASSWORD_DONE',
@@ -390,7 +392,7 @@ const CreatePassword: React.FC<CreatePasswordProps> = props => {
             <p className="my-5 text-sm text-gray-500">
               I understand that Kalp Wallet cannot recover this password for me.{'  '}
               <a
-                href="https://example.com/Learn-more"
+                href="https://docs.kalp.studio/"
                 target="_blank"
                 style={{ color: '#EF5F14', textDecoration: 'underline' }}
                 className="font-semibold leading-6">
@@ -418,7 +420,6 @@ const mapStateToProps = (state: any) => {
   return {
     password: state.passwordReducer.password,
     page: state.passwordReducer.page,
-    isLoggedIn: state.passwordReducer.isLoggedIn,
     isSignedUp: state.passwordReducer.isSignedUp,
     seedPhrase: state.passwordReducer.seedPhrase,
   };

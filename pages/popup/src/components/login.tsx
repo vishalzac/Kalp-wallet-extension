@@ -11,12 +11,13 @@ import {
 import React, { useEffect, useRef, useState } from 'react';
 import unloclWallet from './../assets/Logo-MaiLabs2.png';
 import login from './../assets/login.png';
-import { Studio } from './assets/pin-wallet';
-import { useNavigate } from 'react-router-dom';
+import { Studio, Tick } from './assets/pin-wallet';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { connect } from 'react-redux';
 import { setIsLoggedIn } from '@src/Action/passwordAction';
 import { Visibility, VisibilityOff } from '@mui/icons-material';
 import { VisibilityOffPassword, VisibilityPassword } from './assets/transactions-list';
+import moment from 'moment';
 interface Props {
   password: string;
   isLoggedIn: boolean;
@@ -28,20 +29,50 @@ const Login: React.FC<Props> = props => {
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
+  const location = useLocation(); // Access the location to get state
+  const [showSuccessMessage, setShowSuccessMessage] = useState(location.state?.showSuccessMessage || false);
 
   const handleClickShowPassword = () => setShowPassword(!showPassword);
 
+  useEffect(() => {
+    const isLoggedIn = localStorage.getItem('isLoggedIn');
+
+    // Check if isLoggedIn is either null, undefined, or "false" (string form)
+    if (!isLoggedIn || isLoggedIn === 'false') {
+      navigate('/login');
+    } else {
+      navigate('/loading-screen');
+    }
+  }, []);
+  useEffect(() => {
+    if (showSuccessMessage) {
+      const timer = setTimeout(() => {
+        setShowSuccessMessage(false);
+      }, 2000); // Hide after 2 seconds
+
+      return () => clearTimeout(timer); // Clear timeout if component unmounts
+    }
+  }, [showSuccessMessage]);
   const handleUnlock = (event: any) => {
     event.preventDefault();
     if (password !== props.password) {
       setError('Passwords do not match');
       return;
     }
+    localStorage.setItem('isLoggedIn', 'true');
     props.setIsLoggedIn(true);
-    chrome.runtime.sendMessage({
-      msg: 'LOGIN_WEB',
-    });
-    navigate('/loading-screen');
+    // Now wait until the state is updated and then proceed
+    chrome.runtime.sendMessage(
+      {
+        msg: 'LOGIN_WEB',
+      },
+      response => {
+        console.log('Message sent, response received:', response);
+
+        // Only navigate after the message has been successfully sent and handled
+        navigate('/loading-screen');
+      },
+    );
   };
 
   const gotoForgotPassword = (event: any) => {
@@ -71,6 +102,27 @@ const Login: React.FC<Props> = props => {
       <div
         className="flex flex-col justify-center p-4"
         style={{ width: '22.5rem', height: '37rem', display: 'flex', flexDirection: 'column' }}>
+        {showSuccessMessage && (
+          <Box
+            sx={{
+              position: 'absolute',
+              width: '90%',
+              top: '3rem',
+              left: '50%',
+              transform: 'translateX(-50%)',
+              backgroundColor: '#E1F7E8', // light green background
+              borderRadius: '10px',
+              display: 'flex',
+              alignItems: 'center',
+              padding: '10px', // padding for space around the content
+              boxShadow: '0 4px 6px rgba(0, 0, 0, 0.1)', // slight shadow for depth
+            }}>
+            <Tick />
+            <p style={{ marginLeft: '10px', fontSize: '12px', width: '100%', fontWeight: 800, color: '#0cab7c' }}>
+              Password Updated Successfully.
+            </p>
+          </Box>
+        )}
         <div className="sm:mx-auto sm:w-full sm:max-w-sm">
           <Box className="flex flex-col justify-center items-center mt-12">
             {/* <img src={login} alt="Logo" style={{ height: 'auto' }} /> */}

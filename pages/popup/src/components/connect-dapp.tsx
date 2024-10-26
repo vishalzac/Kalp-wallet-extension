@@ -167,7 +167,6 @@ const mapStateToProps = (state: any) => {
   return {
     password: state.passwordReducer.password,
     page: state.passwordReducer.page,
-    isLoggedIn: state.passwordReducer.isLoggedIn,
     isSignedUp: state.passwordReducer.isSignedUp,
     enrollmentId: state.passwordReducer.enrollmentId,
     connectedDapps: state.passwordReducer.connectedDapps,

@@ -30,7 +30,7 @@ const NavBar: React.FC<Props> = props => {
                 <HelpOutlineIcon className="text-orange-500" />
               </button>
               <a
-                href="https://www.example.com"
+                href="https://care.kalpwallet.com/"
                 target="_blank"
                 style={{ color: '#EF5F14' }}
                 className="text-orange-500 text-sm ml-2 font-semibold">

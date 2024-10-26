@@ -28,6 +28,7 @@ import {
 } from './assets/transactions-list';
 import ReceiveToken from './receive_token';
 import { evaluateTransaction } from 'kalp-wallet-ts';
+import { Studio } from './assets/pin-wallet';
 
 interface Network {
   networkName: string;
@@ -72,7 +73,12 @@ const Home: React.FC<HomeProps> = props => {
   const [defaultTokenAddress, setDefaultTokenAddress] = useState('');
   const navigate = useNavigate();
   useEffect(() => {
-    if (!props.isLoggedIn) {
+    const isLoggedIn = localStorage.getItem('isLoggedIn');
+
+    // Check if isLoggedIn is either null, undefined, or "false" (string form)
+    if (!isLoggedIn || isLoggedIn === 'false') {
+      // localStorage.setItem('isLoggedIn', 'false')
+
       navigate('/login');
     }
     getLatestNotifications(props.notificationLastId);
@@ -317,7 +323,7 @@ const Home: React.FC<HomeProps> = props => {
     sortTokens();
   };
   return (
-    <div className="p-4" style={{ width: '22.5rem', height: '37rem' }}>
+    <div className="p-4" style={{ width: '22.5rem', height: '37rem', display: 'flex', flexDirection: 'column' }}>
       {contextHolder}
 
       <div className="flex justify-between">
@@ -635,6 +641,12 @@ const Home: React.FC<HomeProps> = props => {
             </Box>
           ) : null,
         )}
+      </Box>
+      <Box sx={{ marginTop: 'auto', width: '100%' }}>
+        <div className="flex items-center w-full justify-center">
+          <h2 className="text-end text-xs leading-9 tracking-tight text-black mr-2">Powered By</h2>
+          <Studio />
+        </div>
       </Box>
 
       <SwipeableDrawer

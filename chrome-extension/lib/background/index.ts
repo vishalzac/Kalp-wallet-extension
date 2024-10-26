@@ -65,14 +65,22 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
       console.log('Value is set to ' + request.message);
     });
   } else if (request.type === 'CLEAR_STORAGE') {
+    const extensionUrl = `chrome-extension://${chrome.runtime.id}/popup/index.html#/dash/wallet-setup`;
+
     chrome.storage.local.clear(() => {
       if (chrome.runtime.lastError) {
-        sendResponse({ success: false });
+        // Handle error if needed
+        console.error('Error clearing storage:', chrome.runtime.lastError);
       } else {
-        chrome.runtime.reload();
-        sendResponse({ success: true });
+        // Open a new tab with a unique timestamp in the URL
+        const uniqueUrl = `${extensionUrl}?ts=${Date.now()}`;
+        chrome.tabs.create({ url: uniqueUrl }, () => {
+          // Reload after opening the tab
+          // chrome.runtime.reload();
+        });
       }
     });
+
     return true; // Keep the messaging channel open for async response
   }
 });

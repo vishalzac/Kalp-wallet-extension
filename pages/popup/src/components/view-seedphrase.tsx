@@ -20,6 +20,8 @@ const drawerBleeding = 56;
 interface ViewSeedPhraseProps {
   window?: () => Window;
   seedPhrase: string;
+  password: string;
+  setIsLoggedIn: (status: boolean) => void;
 }
 
 const ViewSeedPhrase: React.FC<ViewSeedPhraseProps> = props => {
@@ -49,6 +51,7 @@ const ViewSeedPhrase: React.FC<ViewSeedPhraseProps> = props => {
   const handleClickCopy = () => {
     setCopyOpen(true);
   };
+  const [password, setPassword] = useState('');
 
   const copyToClipboard = () => {
     const seedPhraseString = seedPhrase.join(' ');
@@ -79,6 +82,10 @@ const ViewSeedPhrase: React.FC<ViewSeedPhraseProps> = props => {
     navigate('/confirm-seed-phrase'); // Navigate to the /about route
   };
   const toggleVisibility = () => {
+    if (currentPassword !== props.password) {
+      setError('Passwords do not match');
+      return;
+    }
     console.log('isHidden', isHidden);
     setIsHidden(!isHidden);
     setOpen(false);
@@ -339,7 +346,6 @@ const mapStateToProps = (state: any) => {
     password: state.passwordReducer.password,
     page: state.passwordReducer.page,
     seedPhrase: state.passwordReducer.seedPhrase,
-    isLoggedIn: state.passwordReducer.isLoggedIn,
     isSignedUp: state.passwordReducer.isSignedUp,
     isKYCed: state.passwordReducer.isKYCed,
     enrollmentId: state.passwordReducer.enrollmentId,

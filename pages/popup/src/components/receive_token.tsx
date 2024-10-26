@@ -112,7 +112,9 @@ const ReceiveToken: React.FC<ReceiveTokenProps> = props => {
         <div className="flex justify-center mt-4">
           <div className="px-3 py-3 bg-[#ef5f14]/5 rounded-lg justify-start items-center gap-1.5 inline-flex">
             <div className="w-2.5 h-2.5 bg-[#f44336] rounded-full"></div>
-            <div className="text-black text-xs font-normal font-['Clear Sans'] capitalize leading-4">Test Net</div>
+            <div className="text-black text-xs font-normal font-['Clear Sans'] capitalize leading-4">
+              {props.network}
+            </div>
           </div>
         </div>
         {/* Send Button */}

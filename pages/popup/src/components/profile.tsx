@@ -47,6 +47,7 @@ const ProfileSidebar: React.FC<Props> = props => {
   };
 
   const logout = () => {
+    localStorage.setItem('isLoggedIn', 'false');
     props.setIsLoggedIn(false);
     chrome.runtime.sendMessage({
       msg: 'LOGOUT_WEB',
@@ -168,7 +169,7 @@ const ProfileSidebar: React.FC<Props> = props => {
             }}
             primary={
               <span>
-                <a href="https://www.example.com">Help & Support</a>
+                <a href="https://care.kalpwallet.com/">Help & Support</a>
               </span>
             }
           />

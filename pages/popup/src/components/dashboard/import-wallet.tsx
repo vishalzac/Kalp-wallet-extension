@@ -288,6 +288,8 @@ const ImportWallet: React.FC<ImportWalletProps> = props => {
       props.setCertsAndAddress(enrollmentID, pemPrivateKey, pemPublicKey, createCSRKey, certificates);
 
       props.setPassword(password, enrollmentID, 1, true, true);
+      localStorage.setItem('isLoggedIn', 'true');
+      localStorage.setItem('isSignedUp', 'true');
       props.setSeedPhrase(words, 1);
       chrome.runtime.sendMessage({
         type: 'SEEDPHRASE_CONFIRMED',

@@ -1,7 +1,7 @@
 import '@src/Popup.css';
 import { useStorage, withErrorBoundary, withSuspense } from '@extension/shared';
 import { exampleThemeStorage } from '@extension/storage';
-import type { ComponentPropsWithoutRef } from 'react';
+import { useEffect, type ComponentPropsWithoutRef } from 'react';
 import { HashRouter as Router, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import Login from './components/login';
 import ConfirmSeedphrase from './components/dashboard/confirm-seedphrase';
@@ -74,11 +74,21 @@ const WrappedApp = () => {
     if (message.msg === 'LOGOUT_WEB') {
       navigate('/login');
     } else if (message.msg === 'LOGIN_WEB') {
-      console.log('loading-screen', message.msg, moment().format('YYYY-MM-DD HH:mm:ss.SSS'));
-
       navigate('/loading-screen');
     }
   });
+  useEffect(() => {
+    const isLoggedIn = localStorage.getItem('isLoggedIn');
+    const isSignedUp = localStorage.getItem('isSignedUp');
+    // Check if isLoggedIn is either null, undefined, or "false" (string form)
+    if (isSignedUp === 'true') {
+      if (!isLoggedIn || isLoggedIn === 'false') {
+        navigate('/login');
+      } else {
+        navigate('/loading-screen');
+      }
+    }
+  }, []);
   const injectContentScript = async () => {
     const [tab] = await chrome.tabs.query({ currentWindow: true, active: true });
 

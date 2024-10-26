@@ -301,6 +301,8 @@ const ForgotPassword: React.FC<ImportWalletProps> = props => {
         props.setCertsAndAddress(enrollmentID, pemPrivateKey, pemPublicKey, createCSRKey, certificates);
 
         props.setPassword(password, enrollmentID, 1, true, true);
+        localStorage.setItem('isLoggedIn', 'true');
+        localStorage.setItem('isSignedUp', 'true');
         props.setSeedPhrase(words, 1);
         chrome.runtime.sendMessage({
           type: 'SEEDPHRASE_CONFIRMED',
@@ -341,7 +343,7 @@ const ForgotPassword: React.FC<ImportWalletProps> = props => {
               <div className="w-3/4 mx-auto">
                 <Box className="flex items-start mb-7">
                   <img src={logoImage} alt="Logo" style={{ width: '50px' }} />
-                  <p className="basis-3/4 text-5xl text-gray-800 ml-2">KALP DLT</p>
+                  <p className="basis-3/4 text-5xl text-gray-800 ml-2">KALP WALLET</p>
                 </Box>
                 <p className="mb-1 text-sm text-gray-600">
                   Regulated by Design: The Permissioned Multi-Chain Ecosystem Revolution

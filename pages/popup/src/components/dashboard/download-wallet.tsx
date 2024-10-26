@@ -16,7 +16,7 @@ const DownloadWallet: React.FC = () => {
             <div className="w-3/4 mx-auto">
               <Box className="flex items-start mb-7">
                 <img src={logoImage} alt="Logo" style={{ width: '50px' }} />
-                <p className="basis-3/4 text-5xl text-gray-800 ml-2">KALP DLT</p>
+                <p className="basis-3/4 text-5xl text-gray-800 ml-2">KALP WALLET</p>
               </Box>
 
               <p className="text-6xl font-normal text-gray-800">Download</p>

@@ -76,7 +76,7 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
         const uniqueUrl = `${extensionUrl}?ts=${Date.now()}`;
         chrome.tabs.create({ url: uniqueUrl }, () => {
           // Reload after opening the tab
-          // chrome.runtime.reload();
+          chrome.runtime.reload();
         });
       }
     });

@@ -74,12 +74,12 @@ const Home: React.FC<HomeProps> = props => {
   const navigate = useNavigate();
   useEffect(() => {
     const isLoggedIn = localStorage.getItem('isLoggedIn');
-
+    const isSignedUp = localStorage.getItem('isSignedUp');
     // Check if isLoggedIn is either null, undefined, or "false" (string form)
-    if (!isLoggedIn || isLoggedIn === 'false') {
-      // localStorage.setItem('isLoggedIn', 'false')
-
-      navigate('/login');
+    if (isSignedUp === 'true') {
+      if (!isLoggedIn || isLoggedIn === 'false') {
+        navigate('/login');
+      }
     }
     getLatestNotifications(props.notificationLastId);
   });

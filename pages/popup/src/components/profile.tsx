@@ -57,6 +57,10 @@ const ProfileSidebar: React.FC<Props> = props => {
   const handleBackClick = () => {
     navigate('/home'); // Navigate back to the previous page
   };
+  const handleClick = () => {
+    window.open('https://care.kalpwallet.com/', '_blank');
+  };
+
   return (
     <div
       className="flex flex-col items-center p-6 w-full bg-white"
@@ -147,6 +151,7 @@ const ProfileSidebar: React.FC<Props> = props => {
           />
         </ListItem>
         <ListItem
+          onClick={handleClick}
           style={{
             marginTop: '1rem',
             marginBottom: '1rem',
@@ -169,7 +174,9 @@ const ProfileSidebar: React.FC<Props> = props => {
             }}
             primary={
               <span>
-                <a href="https://care.kalpwallet.com/">Help & Support</a>
+                <a target="_blank" href="https://care.kalpwallet.com/">
+                  Help & Support
+                </a>
               </span>
             }
           />

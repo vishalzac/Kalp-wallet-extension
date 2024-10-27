@@ -178,6 +178,10 @@ const Settings: React.FC<SettingsProps> = props => {
     navigate('/view-seedphrase');
   };
 
+  const gotoAbout = () => {
+    navigate('/about');
+  };
+
   const gotoChangePassword = () => {
     navigate('/change-password');
   };
@@ -195,7 +199,7 @@ const Settings: React.FC<SettingsProps> = props => {
   return (
     <div className="flex flex-col items-start p-4" style={{ padding: '24px 15px', width: '22.5rem', height: '37rem' }}>
       {/* Back Arrow and Title */}
-      <div className="flex items-center w-full mb-4">
+      <div className="flex items-center w-full">
         <IconButton onClick={handleBackClick}>
           <ArrowBackIosIcon style={{ fontSize: '1rem', color: 'black' }} />
         </IconButton>
@@ -304,6 +308,32 @@ const Settings: React.FC<SettingsProps> = props => {
             onMouseLeave={e => (e.currentTarget.style.backgroundColor = 'transparent')}>
             <ListItemText
               primary="Networks"
+              primaryTypographyProps={{
+                style: {
+                  fontFamily: 'Clearsans',
+                  fontSize: '1rem',
+                },
+              }}
+            />
+            <ListItemIcon style={{ justifyContent: 'end' }}>
+              <ArrowForwardIosIcon style={{ fontSize: '1rem', color: 'black' }} />
+            </ListItemIcon>
+          </ListItem>
+
+          <Divider />
+          <ListItem
+            onClick={gotoAbout}
+            style={{
+              margin: '1rem',
+              cursor: 'pointer',
+              transition: '#d2d1d1 0.3s ease',
+              borderRadius: '8px', // Add rounded corners
+              width: '90%',
+            }}
+            onMouseEnter={e => (e.currentTarget.style.backgroundColor = '#d2d1d1')}
+            onMouseLeave={e => (e.currentTarget.style.backgroundColor = 'transparent')}>
+            <ListItemText
+              primary="About"
               primaryTypographyProps={{
                 style: {
                   fontFamily: 'Clearsans',

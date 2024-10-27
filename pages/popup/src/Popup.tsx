@@ -55,6 +55,7 @@ import ForgotPassword from './components/dashboard/forgot-password';
 import PasswordUpdate from './components/dashboard/password-update';
 import SomethingWentWrong from './components/something-went-wrong';
 import moment from 'moment';
+import About from './components/about';
 
 const Popup = () => {
   return (
@@ -77,18 +78,18 @@ const WrappedApp = () => {
       navigate('/loading-screen');
     }
   });
-  useEffect(() => {
-    const isLoggedIn = localStorage.getItem('isLoggedIn');
-    const isSignedUp = localStorage.getItem('isSignedUp');
-    // Check if isLoggedIn is either null, undefined, or "false" (string form)
-    if (isSignedUp === 'true') {
-      if (!isLoggedIn || isLoggedIn === 'false') {
-        navigate('/login');
-      } else {
-        navigate('/loading-screen');
-      }
-    }
-  }, []);
+  // useEffect(() => {
+  //   const isLoggedIn = localStorage.getItem('isLoggedIn');
+  //   const isSignedUp = localStorage.getItem('isSignedUp');
+  //   // Check if isLoggedIn is either null, undefined, or "false" (string form)
+  //   if (isSignedUp === 'true') {
+  //     if (!isLoggedIn || isLoggedIn === 'false') {
+  //       navigate('/login');
+  //     } else {
+  //       navigate('/loading-screen');
+  //     }
+  //   }
+  // }, []);
   const injectContentScript = async () => {
     const [tab] = await chrome.tabs.query({ currentWindow: true, active: true });
 
@@ -142,6 +143,7 @@ const WrappedApp = () => {
               <Route path="/" element={<Home />} />
               <Route path="/home" element={<Home />} />
               <Route path="/login" element={<Login />} />
+              <Route path="/about" element={<About />} />
               <Route path="/something-went-wrong" element={<SomethingWentWrong />} />
               <Route path="/connect-dapp" element={<ConnectDapp />} />
               <Route path="/connecting-dapp" element={<ConnectingDapp />} />

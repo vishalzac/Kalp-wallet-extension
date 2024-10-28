@@ -19,6 +19,7 @@ import { resetAppState, setPassword } from '@src/Action/passwordAction';
 import { GreenTick, OrangeCopyIcon, VisibilityOffPassword, VisibilityPassword } from './assets/transactions-list';
 import QRCode from 'react-qr-code';
 import { CheckCircleOutline } from '@mui/icons-material';
+import { decryptText, encryptText } from '@src/utils/encryption';
 interface ChangePasswordProps {
   enrollmentId: string;
   network: string;
@@ -101,7 +102,7 @@ const ChangePassword: React.FC<ChangePasswordProps> = props => {
     event.preventDefault();
 
     console.log('password', newPassword);
-    if (currentPassword !== props.password) {
+    if (currentPassword !== decryptText(props.password)) {
       console.log('abcd', newPassword);
 
       setErrorMessage('Incorrect Password');
@@ -135,8 +136,8 @@ const ChangePassword: React.FC<ChangePasswordProps> = props => {
     if (currentPassword && newPassword && confirmNewPassword && isMatch) {
       setIsValid(true);
       console.log('All conditions satisfied. Proceed with password change.');
-      if (newPassword === confirmNewPassword && currentPassword === props.password) {
-        props.setPassword(newPassword, '', 1, true, true);
+      if (newPassword === confirmNewPassword && currentPassword === decryptText(props.password)) {
+        props.setPassword(encryptText(newPassword), '', 1, true, true);
         localStorage.setItem('isLoggedIn', 'false');
         localStorage.setItem('isSignedUp', 'true');
 
@@ -146,7 +147,7 @@ const ChangePassword: React.FC<ChangePasswordProps> = props => {
     } else {
       setIsValid(false);
     }
-    if (newPassword !== confirmNewPassword && currentPassword === props.password) {
+    if (newPassword !== confirmNewPassword && currentPassword === decryptText(props.password)) {
       console.log('abcd', newPassword);
 
       setErrorMessage('Passwords do not match');

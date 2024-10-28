@@ -22,6 +22,7 @@ import { connect } from 'react-redux';
 import { setConfirmSeedPhrase, setCertsAndAddress, setPassword, setSeedPhrase } from '@src/Action/passwordAction';
 import { createCsr, getEnrollmentId, getKeyPairFromSeedPhrase, getSecret, enrollCsr } from 'kalp-wallet-ts';
 import { VisibilityOffPassword, VisibilityPassword } from '../assets/transactions-list';
+import { encryptText } from '@src/utils/encryption';
 
 interface ImportWalletProps {
   setPassword: (password: string, enrollmentID: string, a: number, b: boolean, c: boolean) => void;
@@ -109,7 +110,7 @@ const ImportWallet: React.FC<ImportWalletProps> = props => {
     }
   };
 
-  const [errorMessage, setErrorMessage] = useState('');
+  const [error, setError] = useState('');
 
   const handleSubmit = (event: any) => {
     event.preventDefault();
@@ -117,23 +118,23 @@ const ImportWallet: React.FC<ImportWalletProps> = props => {
     const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*()_+])[A-Za-z\d!@#$%^&*()_+]{8,}$/;
 
     if (!password.trim()) {
-      setErrorMessage('Please enter a password.');
+      setError('Please enter a password.');
       return;
     }
 
     if (password.length < 8) {
-      setErrorMessage('Password must be at least 8 characters long.');
+      setError('Password must be at least 8 characters long.');
       return;
     }
 
     if (!password.match(passwordRegex)) {
-      setErrorMessage(
+      setError(
         'Password must contain at least 1 lowercase letter, 1 uppercase letter, 1 digit, and 1 special character.',
       );
       return;
     }
     if (password !== confirmPassword) {
-      setErrorMessage('Passwords do not match');
+      setError('Passwords do not match');
       return;
     } else {
       if (localStorage.getItem('publicCertificate')) {
@@ -164,11 +165,13 @@ const ImportWallet: React.FC<ImportWalletProps> = props => {
     const newPassword = event.target.value;
     setPassword(newPassword);
     setStrength(calculateStrength(newPassword));
+    setError('');
   };
 
   const handleConfirmPasswordChange = (event: any) => {
     const newPassword = event.target.value;
     setConfirmPassword(newPassword);
+    setError('');
   };
 
   //   const handlePasswordChange = (e: any) => {
@@ -199,12 +202,12 @@ const ImportWallet: React.FC<ImportWalletProps> = props => {
     const newValues = [...seedphrase];
     newValues[index] = event.target.value;
     setSeedphrase(newValues);
+    setError('');
   };
-  const [error, setError] = useState<string | null>(null);
 
   const checkUserRegistration = async (nglURL: string, enrollmentId: string, nglChannelName: string) => {
     setLoading(true);
-    setError(null);
+    setError('');
 
     try {
       const res = await fetch(`${nglURL}/pki/isuserregistered`, {
@@ -237,7 +240,7 @@ const ImportWallet: React.FC<ImportWalletProps> = props => {
 
     console.log('words', words);
     if (seedphrase.length !== 12) {
-      setErrorMessage('Seedphrase must contain exactly 12 words.');
+      setError('Seedphrase must contain exactly 12 words.');
       setLoading(false);
     } else {
       console.log(`seedphrase is :${seedphrase}`);
@@ -287,7 +290,7 @@ const ImportWallet: React.FC<ImportWalletProps> = props => {
       // localStorage.setItem('cert', certificate);
       props.setCertsAndAddress(enrollmentID, pemPrivateKey, pemPublicKey, createCSRKey, certificates);
 
-      props.setPassword(password, enrollmentID, 1, true, true);
+      props.setPassword(encryptText(password), enrollmentID, 1, true, true);
       localStorage.setItem('isLoggedIn', 'true');
       localStorage.setItem('isSignedUp', 'true');
       props.setSeedPhrase(words, 1);
@@ -491,11 +494,11 @@ const ImportWallet: React.FC<ImportWalletProps> = props => {
               />
             </FormControl>
 
-            {errorMessage && (
+            {/* {errorMessage && (
               <p className="flex justify-center font-bold" style={{ color: 'red' }}>
                 {errorMessage}
               </p>
-            )}
+            )} */}
             <Popper open={open} anchorEl={anchorEl} placement="right-start" style={{ zIndex: 1, marginLeft: 10 }}>
               <div
                 className="border rounded-lg shadow-lg clearsans"

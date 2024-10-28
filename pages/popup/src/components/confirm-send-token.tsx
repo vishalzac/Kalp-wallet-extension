@@ -26,6 +26,7 @@ import boyImage from './../assets/boy.png';
 
 const drawerBleeding = 0;
 import { Buffer } from 'buffer';
+import { decryptText, encryptText } from '@src/utils/encryption';
 
 interface Network {
   networkName: string;
@@ -214,7 +215,7 @@ const ConfirmSendToken: React.FC<Props> = props => {
     const SendTokens = async () => {
       let transactionRes: any;
 
-      if (props.password !== currentPassword) {
+      if (decryptText(props.password) !== currentPassword) {
         setError('Incorrect Password');
         return;
       }

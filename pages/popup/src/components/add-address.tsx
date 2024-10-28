@@ -112,11 +112,13 @@ const AddAddress: React.FC<AddAddressProps> = props => {
   const handleAddressChange = (event: any) => {
     const address = event.target.value;
     setAddress(address);
+    setError('');
   };
 
   const handleNickNameChange = (event: any) => {
     const nickName = event.target.value;
     setNickName(nickName);
+    setError('');
   };
 
   return (

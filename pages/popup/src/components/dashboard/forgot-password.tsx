@@ -27,6 +27,7 @@ import { setConfirmSeedPhrase, setCertsAndAddress, setPassword, setSeedPhrase } 
 import { createCsr, getEnrollmentId, getKeyPairFromSeedPhrase, getSecret, enrollCsr } from 'kalp-wallet-ts';
 import { VisibilityOffPassword, VisibilityPassword } from '../assets/transactions-list';
 import NavBar from './nav';
+import { encryptText } from '@src/utils/encryption';
 
 interface ImportWalletProps {
   setPassword: (password: string, enrollmentID: string, a: number, b: boolean, c: boolean) => void;
@@ -182,11 +183,13 @@ const ForgotPassword: React.FC<ImportWalletProps> = props => {
     const newPassword = event.target.value;
     setPassword(newPassword);
     setStrength(calculateStrength(newPassword));
+    setErrorMessage('');
   };
 
   const handleConfirmPasswordChange = (event: any) => {
     const newPassword = event.target.value;
     setConfirmPassword(newPassword);
+    setErrorMessage('');
   };
 
   //   const handlePasswordChange = (e: any) => {
@@ -217,6 +220,7 @@ const ForgotPassword: React.FC<ImportWalletProps> = props => {
     const newValues = [...seedphrase];
     newValues[index] = event.target.value;
     setSeedphrase(newValues);
+    setErrorMessage('');
   };
 
   //   const [seedphrase, setSeedphrase] = useState(''); // State for seedphrase input
@@ -300,7 +304,7 @@ const ForgotPassword: React.FC<ImportWalletProps> = props => {
         // localStorage.setItem('cert', certificate);
         props.setCertsAndAddress(enrollmentID, pemPrivateKey, pemPublicKey, createCSRKey, certificates);
 
-        props.setPassword(password, enrollmentID, 1, true, true);
+        props.setPassword(encryptText(password), enrollmentID, 1, true, true);
         localStorage.setItem('isLoggedIn', 'true');
         localStorage.setItem('isSignedUp', 'true');
         props.setSeedPhrase(words, 1);

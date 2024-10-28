@@ -26,6 +26,7 @@ import { getSeedPhrase } from 'kalp-wallet-ts';
 import { setPassword, setSeedPhrase } from '@src/Action/passwordAction';
 import { useNavigate } from 'react-router-dom';
 import { VisibilityOffPassword, VisibilityPassword } from '../assets/transactions-list';
+import { encryptText } from '@src/utils/encryption';
 // Define Props interface
 interface CreatePasswordProps {
   setPassword: (password: string, arg1: string, arg2: number, arg3: boolean, arg4: boolean) => void;
@@ -87,7 +88,7 @@ const CreatePassword: React.FC<CreatePasswordProps> = props => {
     try {
       const seed = await getSeedPhrase();
       console.log(`seed is ${seed}`, seed);
-      props.setPassword(password, '', 1, true, true);
+      props.setPassword(encryptText(password), '', 1, true, true);
       localStorage.setItem('isLoggedIn', 'true');
       localStorage.setItem('isSignedUp', 'true');
       props.setSeedPhrase(seed, 1);
@@ -160,11 +161,13 @@ const CreatePassword: React.FC<CreatePasswordProps> = props => {
     const newPassword = event.target.value;
     setPassword(newPassword);
     setStrength(calculateStrength(newPassword));
+    setErrorMessage('');
   };
 
   const handleConfirmPasswordChange = (event: any) => {
     const newPassword = event.target.value;
     setConfirmPassword(newPassword);
+    setErrorMessage('');
   };
 
   const handleFocus = (event: any) => {

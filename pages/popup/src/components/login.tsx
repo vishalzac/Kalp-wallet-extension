@@ -18,6 +18,7 @@ import { setIsLoggedIn } from '@src/Action/passwordAction';
 import { Visibility, VisibilityOff } from '@mui/icons-material';
 import { VisibilityOffPassword, VisibilityPassword } from './assets/transactions-list';
 import moment from 'moment';
+import { decryptText, encryptText } from '@src/utils/encryption';
 interface Props {
   password: string;
   isLoggedIn: boolean;
@@ -55,7 +56,8 @@ const Login: React.FC<Props> = props => {
   }, [showSuccessMessage]);
   const handleUnlock = (event: any) => {
     event.preventDefault();
-    if (password !== props.password) {
+    console.log('passwir', password, decryptText(props.password));
+    if (password !== decryptText(props.password)) {
       setError('Passwords do not match');
       return;
     }
@@ -94,6 +96,7 @@ const Login: React.FC<Props> = props => {
   const handlePasswordChange = (event: any) => {
     const newPassword = event.target.value;
     setPassword(newPassword);
+    setError('');
     // setStrength(calculateStrength(newPassword));
   };
 

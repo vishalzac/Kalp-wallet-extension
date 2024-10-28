@@ -45,20 +45,4 @@ const WalletSetupButtons: React.FC<WalletSetupButtonsProps> = ({ gotoCreateWalle
   );
 };
 
-const mapStateToProps = (state: any) => {
-  return {
-    password: state.passwordReducer.password,
-    page: state.passwordReducer.page,
-    seedPhrase: state.passwordReducer.seedPhrase,
-    isSignedUp: state.passwordReducer.isSignedUp,
-    isKYCed: state.passwordReducer.isKYCed,
-    enrollmentId: state.passwordReducer.enrollmentId,
-    connectedDapps: state.passwordReducer.connectedDapps,
-  };
-};
-
-const mapDispatchToProps = {
-  resetState,
-};
-
-export default connect(mapStateToProps, mapDispatchToProps)(WalletSetupButtons);
+export default WalletSetupButtons;

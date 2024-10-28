@@ -96,6 +96,7 @@ const SendTokenAmount: React.FC<SendTokenAmountProps> = props => {
       setAmountError('Amount entered can not be more than current balance.');
     } else {
       setError(false);
+      setAmountError('');
     }
   };
 

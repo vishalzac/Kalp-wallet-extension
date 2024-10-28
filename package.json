@@ -38,6 +38,7 @@
     "@reduxjs/toolkit": "^2.2.6",
     "antd": "^5.19.1",
     "buffer": "^6.0.3",
+    "crypto-js": "^4.2.0",
     "kalp-wallet-ts": "^1.2.8",
     "moment": "^2.30.1",
     "react": "18.3.1",
@@ -50,6 +51,7 @@
   },
   "devDependencies": {
     "@types/chrome": "^0.0.270",
+    "@types/crypto-js": "^4.2.2",
     "@types/node": "^20.14.10",
     "@types/react": "^18.3.3",
     "@types/react-dom": "^18.3.0",

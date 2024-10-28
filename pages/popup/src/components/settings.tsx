@@ -24,6 +24,7 @@ import { connect, useDispatch } from 'react-redux';
 import { resetAppState } from '@src/Action/passwordAction';
 import { Global } from '@emotion/react';
 import { VisibilityOffPassword, VisibilityPassword } from './assets/transactions-list';
+import { decryptText, encryptText } from '@src/utils/encryption';
 const drawerBleeding = 56;
 
 interface SettingsProps {
@@ -49,11 +50,12 @@ const Settings: React.FC<SettingsProps> = props => {
     const handleCurrentPasswordChange = (event: any) => {
       const newPassword = event.target.value;
       setCurrentPassword(newPassword);
+      setError('');
     };
     const handleClickShowCurrentPassword = () => setShowCurrentPassword(!showCurrentPassword);
     const [error, setError] = useState('');
     const removeWallet = () => {
-      if (props.password !== currentPassword) {
+      if (decryptText(props.password) !== currentPassword) {
         setError('Incorrect Password');
         return;
       }

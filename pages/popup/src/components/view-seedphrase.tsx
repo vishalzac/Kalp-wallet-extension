@@ -15,6 +15,7 @@ import { useNavigate } from 'react-router-dom';
 import { Check, ContentCopy, VisibilityOff } from '@mui/icons-material';
 import { Global } from '@emotion/react';
 import { VisibilityPassword, VisibilityOffPassword, CopyIcon } from './assets/transactions-list';
+import { decryptText, encryptText } from '@src/utils/encryption';
 const drawerBleeding = 56;
 
 interface ViewSeedPhraseProps {
@@ -52,6 +53,7 @@ const ViewSeedPhrase: React.FC<ViewSeedPhraseProps> = props => {
     setCopyOpen(true);
   };
   const [password, setPassword] = useState('');
+  const [error, setError] = useState('');
 
   const copyToClipboard = () => {
     const seedPhraseString = seedPhrase.join(' ');
@@ -82,7 +84,7 @@ const ViewSeedPhrase: React.FC<ViewSeedPhraseProps> = props => {
     navigate('/confirm-seed-phrase'); // Navigate to the /about route
   };
   const toggleVisibility = () => {
-    if (currentPassword !== props.password) {
+    if (currentPassword !== decryptText(props.password)) {
       setError('Passwords do not match');
       return;
     }
@@ -124,9 +126,9 @@ const ViewSeedPhrase: React.FC<ViewSeedPhraseProps> = props => {
   const handleCurrentPasswordChange = (event: any) => {
     const newPassword = event.target.value;
     setCurrentPassword(newPassword);
+    setError('');
   };
   const handleClickShowCurrentPassword = () => setShowCurrentPassword(!showCurrentPassword);
-  const [error, setError] = useState('');
 
   return (
     <Box

@@ -97,16 +97,17 @@ const ConnectedDapps: React.FC<ConnectedDappsProps> = props => {
               onClick={() => gotoConnectionDetails(site)}
               variant="outlined"
               key={index}
-              className="flex items-center justify-between pl-4 cursor-pointer"
+              className="flex items-center justify-between pl-4 pr-4 cursor-pointer overflow-hidden"
               sx={{ borderRadius: '0.75rem', height: '4.25rem' }}>
-              <div className="flex items-center">
+              <div className="flex items-center overflow-hidden">
                 <Avatar src={site.dappIcon} alt={site.dappName} sx={{ width: 40, height: 40 }} />
-                <CardContent className="p-0 flex justify-center flex-col">
-                  <p className="font-bold">{site.dappName}</p>
-                  <p>{site.dappURL}</p>
+                <CardContent className="p-0 flex justify-center flex-col overflow-hidden">
+                  <p className="font-bold truncate">{site.dappName}</p>
+                  <p className="truncate">{site.dappURL}</p>
                 </CardContent>
               </div>
-              <IconButton>
+
+              <IconButton sx={{ minWidth: '2.5rem' }}>
                 <ArrowForwardIos sx={{ fontSize: '1rem', color: '#1A202C' }} />
               </IconButton>
             </Card>

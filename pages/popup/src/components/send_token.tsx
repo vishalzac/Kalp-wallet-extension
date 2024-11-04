@@ -32,6 +32,15 @@ interface Token {
   balance: number;
   logo: string;
 }
+interface Network {
+  networkName: string;
+  rpcURL: string;
+  nglURL: string;
+  channelName: string;
+  nglChannelName: string;
+  isTestNet: boolean;
+  defaultTokenAddress: string;
+}
 
 interface Recent {
   address: string;
@@ -45,6 +54,7 @@ interface AddressBook {
 interface SendTokenProps {
   enrollmentId: string;
   recents: Recent[];
+  networks: Network[];
   addressBook: AddressBook[];
 }
 
@@ -57,10 +67,30 @@ const SendToken: React.FC<SendTokenProps> = props => {
   const [isRecipientSameAsEnrollment, setIsRecipientSameAsEnrollment] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
-  const [selectedToken, setSelectedToken] = useState<Token | null>(null);
+  const [selectedToken, setSelectedToken] = useState<Token>({
+    enrollmentId: '',
+    networkName: '',
+    tokenName: '',
+    numOfTokens: 0,
+    currencyName: '',
+    balance: 0,
+    logo: '',
+  });
   const [open, setOpen] = React.useState(false);
   const toggleDrawer = (newOpen: boolean) => () => {
-    setOpen(newOpen);
+    props.networks.forEach(async (network: any) => {
+      if (selectedToken.networkName === network.networkName) {
+        const isUserRegistered = await checkUserRegistration(network.nglURL, recipientAddress, network.nglChannelName);
+
+        if (!isUserRegistered) {
+          setError(true);
+          setRecipientAddresserror('Invalid Public Address');
+          return;
+        } else {
+          setOpen(newOpen);
+        }
+      }
+    });
   };
 
   const [openAddressBook, setOpenAddressBook] = React.useState(false);
@@ -97,6 +127,7 @@ const SendToken: React.FC<SendTokenProps> = props => {
     const value = event.target.value;
     console.log('value rece', value);
     setRecipientAddress(value);
+    setError(false);
 
     // Check if recipient address matches enrollmentId
     if (value.length !== 40) {
@@ -155,6 +186,33 @@ const SendToken: React.FC<SendTokenProps> = props => {
     const query = e.target.value;
     setSearchQuery(query);
     console.log(' hebh', e.target.value);
+  };
+  const checkUserRegistration = async (nglURL: string, enrollmentId: string, nglChannelName: string) => {
+    // setLoading(true);
+    setError(false);
+
+    try {
+      const res = await fetch(`${nglURL}/pki/isuserregistered`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          enrollmentid: enrollmentId,
+          channel: nglChannelName,
+        }),
+      });
+
+      if (!res.ok) {
+        throw new Error('User is not registered');
+      }
+
+      const data = await res.json();
+      return data.isregistered;
+    } catch (err: any) {
+      setError(err.message);
+      // setLoading(false);
+    }
   };
 
   const filteredAddresses = addressBook.filter(contact =>
@@ -266,7 +324,11 @@ const SendToken: React.FC<SendTokenProps> = props => {
         <Box className="overflow-y-auto h-1/3 w-full">
           {recents.map(recent => (
             <Box
-              onClick={() => setRecipientAddress(recent.address)}
+              onClick={() => {
+                setRecipientAddress(recent.address);
+                setRecipientAddresserror('');
+                setIsRecipientSameAsEnrollment(false);
+              }}
               // onClick={() => gotoTransactionResult(status, title, '', transactionId)}
               className="flex px-2 py-4 border-b border-gray-200 cursor-pointer Clearsans hover:bg-gray-100 transition-colors duration-200">
               {/* Token Logo */}
@@ -573,6 +635,7 @@ const mapStateToProps = (state: any) => {
     enrollmentId: state.passwordReducer.enrollmentId,
     recents: state.passwordReducer.recents,
     addressBook: state.passwordReducer.addressBook,
+    networks: state.passwordReducer.networks,
   };
 };
 

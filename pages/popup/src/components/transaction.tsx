@@ -242,7 +242,7 @@ const CreateTransaction: React.FC<CreateTransactionProps> = props => {
         navigate('/transaction-result', { state: transactionRes });
         setTimeout(() => {
           performActionsAndClose();
-        }, 5000);
+        }, 1000);
       }, 2000);
     }
   };
@@ -263,7 +263,7 @@ const CreateTransaction: React.FC<CreateTransactionProps> = props => {
     return hexString;
   };
 
-  const trimValue = (value: string, startLength = 15, endLength = 10) => {
+  const trimValue = (value: string, startLength = 10, endLength = 10) => {
     if (value.length > startLength + endLength) {
       return value.substring(0, startLength) + '......' + value.substring(value.length - endLength);
     }
@@ -511,14 +511,13 @@ const CreateTransaction: React.FC<CreateTransactionProps> = props => {
                 <div className="w-full p-2 rounded-lg">
                   <div className="flex items-center">
                     <p
-                      className="text-gray-900 font-bold overflow-hidden Clearsans"
+                      className="text-gray-900 font-bold overflow-hidden text-ellipsis Clearsans"
                       style={{
                         display: '-webkit-box',
                         WebkitBoxOrient: 'vertical',
-                        WebkitLineClamp: 3,
-                        lineClamp: 3,
-                        maxHeight: '4.5em', // Approx 3 lines height
-                        lineHeight: '1.5em', // Approx line height
+                        WebkitLineClamp: 3, // Limits to 3 lines
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
                         whiteSpace: 'normal',
                       }}>
                       <span className="text-[#767e93] text-base font-normal font-['Clear Sans']">

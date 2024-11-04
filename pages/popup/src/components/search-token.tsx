@@ -86,8 +86,8 @@ const SearchToken: React.FC<Props> = props => {
 
   const [open, setOpen] = React.useState(false);
   const toggleDrawer = (newOpen: boolean) => () => {
-    console.log('hebhe');
-    setOpen(newOpen);
+    console.log('hebheasasas');
+    // setOpen(newOpen);
   };
   const container = typeof window !== undefined ? () => window.document.body : undefined;
 
@@ -170,7 +170,7 @@ const SearchToken: React.FC<Props> = props => {
               props.network.toLowerCase() === token.networkName.toLowerCase()) ? (
               <Box
                 key={token.enrollmentId}
-                onClick={() => toggleDrawer(true)}
+                onClick={() => setOpen(true)}
                 className="flex py-4 border-b border-gray-200 cursor-pointer Clearsans hover:bg-gray-100 transition-colors duration-200">
                 {/* Token Logo */}
                 {token.tokenAddress === 'klp-6b616c70616363-cc' ? (

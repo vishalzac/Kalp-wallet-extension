@@ -41,7 +41,7 @@ interface AddressBookProps {
   window?: () => Window;
   password: string;
   addressBook: AddressBook[];
-  deleteAddress: (index: number) => void;
+  deleteAddress: (enrollmentId: string) => void;
 }
 
 const AddressBook: React.FC<AddressBookProps> = props => {
@@ -69,9 +69,9 @@ const AddressBook: React.FC<AddressBookProps> = props => {
     navigate('/edit-address', { state: { enrollmentId, nickName, currentAvatar, index } });
   };
 
-  const handleDelete = (index: number) => {
-    props.deleteAddress(index);
-    const updatedAddressBook = addressBook.filter((_, i) => i !== index);
+  const handleDelete = (enrollmentId: string) => {
+    props.deleteAddress(enrollmentId);
+    const updatedAddressBook = addressBook.filter(entry => entry.enrollmentId !== enrollmentId);
     setAddressBook(updatedAddressBook);
     navigate('/address-book');
   };
@@ -102,7 +102,15 @@ const AddressBook: React.FC<AddressBookProps> = props => {
     setTimeout(() => setskeletonLoading(false), 2000);
   }, []);
   return (
-    <div className="flex flex-col items-start p-4" style={{ padding: '24px 15px', width: '22.5rem', height: '37rem' }}>
+    <div
+      className="flex flex-col items-start p-4"
+      style={{
+        padding: '24px 15px',
+        width: '22.5rem',
+        height: '37rem',
+        overflowY: 'auto', // Enables vertical scroll
+        maxHeight: '100%', // Takes up available height within parent Box
+      }}>
       {/* Back Arrow and Title */}
       <div className="flex items-center w-full mb-4">
         <IconButton onClick={handleBackClick}>
@@ -225,7 +233,7 @@ const AddressBook: React.FC<AddressBookProps> = props => {
                   onClick={() => handleEdit(contact.enrollmentId, contact.nickName, currentAvatar, index)}>
                   <EditOutlined sx={{ color: '#767E93' }} />
                 </IconButton>
-                <IconButton sx={{ width: '2rem', height: '2rem' }} onClick={() => handleDelete(index)}>
+                <IconButton sx={{ width: '2rem', height: '2rem' }} onClick={() => handleDelete(contact.enrollmentId)}>
                   <DeleteOutlineOutlined sx={{ color: '#767E93' }} />
                 </IconButton>
               </Box>

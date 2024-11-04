@@ -50,6 +50,7 @@ interface Props {
 }
 
 const SendTokenStatus: React.FC<Props> = props => {
+  const [page, setPage] = useState('');
   const [status, setStatus] = useState('');
   const [totalTokens, setTotalTokens] = useState('');
   const [networkFee, setNetworkFee] = useState('');
@@ -79,7 +80,13 @@ const SendTokenStatus: React.FC<Props> = props => {
   const location = useLocation();
   const navigate = useNavigate();
   const gotoDashBoard = () => {
-    navigate('/transactions'); // Navigate to the /about route
+    if (page === 'transaction-list') {
+      console.log('page is :', page);
+      navigate('/transactions'); // Navigate to the /about route
+    } else if (page === 'confirm-send-token') {
+      navigate('/home');
+    }
+    // navigate('/transactions'); // Navigate to the /about route
   };
   const [messageApi, contextHolder] = message.useMessage();
   const handleCopy = () => {
@@ -91,6 +98,7 @@ const SendTokenStatus: React.FC<Props> = props => {
   useEffect(() => {
     const data = location.state;
     console.log(data);
+    setPage(data.page);
     setStatus(data.status);
     setTotalTokens(data.totalTokens);
     setNetworkFee(data.networkFee);

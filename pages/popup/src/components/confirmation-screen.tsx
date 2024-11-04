@@ -172,7 +172,7 @@ const ConfirmationScreen: React.FC = () => {
               <p className="mb-7">{date}</p>
               {/* <Divider style={{ margin: '16px 0' }} /> */}
 
-              <div className="flex w-full justify-between mb-7">
+              {/* <div className="flex w-full justify-between mb-7">
                 <p className="text-[#767e93] text-base font-normal" color="textSecondary">
                   Payload Hash
                 </p>
@@ -187,7 +187,7 @@ const ConfirmationScreen: React.FC = () => {
                   }}>
                   {payloadHash}
                 </p>
-              </div>
+              </div> */}
 
               {/* <Divider style={{ margin: '16px 0' }} /> */}
 

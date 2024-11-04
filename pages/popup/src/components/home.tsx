@@ -527,11 +527,13 @@ const Home: React.FC<HomeProps> = props => {
               ) : (
                 <>
                   {isBalanceHidden ? (
-                    <span className="tracking-widest text-lg">**********</span>
+                    <span className="tracking-widest text-lg w-[159.79px] h-11 text-ellipsis overflow-hidden">
+                      **********
+                    </span>
                   ) : currentBalance !== null && currentBalance !== undefined ? (
                     <div className="h-11 justify-start items-center gap-1.5 inline-flex">
                       <img className="w-8 h-8 rounded-3xl backdrop-blur-[13px]" src={giniLogo} alt="GINI Logo" />
-                      <div className="w-[159.79px] h-11">
+                      <div className="w-[159.79px] h-11 overflow-hidden text-ellipsis">
                         <span className="text-white text-3xl font-bold font-['Clear Sans']">
                           {currentBalance === 0 ? '00' : currentBalance.toFixed(8).split('.')[0]}
                         </span>
@@ -634,9 +636,12 @@ const Home: React.FC<HomeProps> = props => {
               ) : skeletonMainBalanceLoading ? (
                 <Skeleton variant="text" width="60%" height={35} />
               ) : (
-                <p className="text-slate-800 text-sm font-normal flex items-center">
-                  {Number((token.balance / Math.pow(10, token.decimals)).toFixed(8))} {token.currencyName}
-                </p>
+                <div className="text-slate-800 text-sm font-normal flex items-center">
+                  <span className="overflow-hidden text-ellipsis whitespace-nowrap" style={{ maxWidth: '6rem' }}>
+                    {Number((token.balance / Math.pow(10, token.decimals)).toFixed(8))}
+                  </span>
+                  <span className="ml-1 whitespace-nowrap">{token.currencyName}</span>
+                </div>
               )}
             </Box>
           ) : null,

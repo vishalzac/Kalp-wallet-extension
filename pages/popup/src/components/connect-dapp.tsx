@@ -72,7 +72,7 @@ const ConnectDapp: React.FC<Props> = props => {
       className="py-5 flex flex-col"
       style={{ padding: '24px 15px', width: '22.5rem', height: '37rem', display: 'flex', flexDirection: 'column' }}>
       <div className="w-full bg-white flex justify-center">
-        <p className="text-lg font-bold">Approve Request</p>
+        <p className="text-lg font-bold">Approve Transaction Sign in Request</p>
       </div>
       {skeletonLoading ? (
         <DappCardSkeleton />
@@ -115,11 +115,12 @@ const ConnectDapp: React.FC<Props> = props => {
           severity="error"
           icon={<Warning fontSize="inherit" />}
           sx={{
+            fontSize: '0.7rem',
             bgcolor: 'rgba(250,229,228,0.2)',
             fontFamily:
               'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace',
           }}>
-          Only Approve applications you trust.
+          Only Approve websites you trust.
         </Alert>
       </div>
 
@@ -138,7 +139,7 @@ const ConnectDapp: React.FC<Props> = props => {
               background: 'linear-gradient(to right, #EF5F14, #E88947)',
             }}
             className="flex w-full items-center h-14 justify-center rounded-full px-3 py-1.5 text-sm font-semibold leading-6 text-white shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">
-            Connect
+            Approve
           </button>
         </div>
       </Box>

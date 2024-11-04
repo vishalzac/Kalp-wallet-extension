@@ -160,6 +160,7 @@ const ConfirmSeedphrase: React.FC<ConfirmSeedphraseProps> = props => {
       setSeedPhrase(newSeedPhrase);
       setSelectedIndices([...selectedIndices, index]);
       setSelectionOrder([...selectionOrder, word]);
+      setErrorMessage('');
     }
   };
 
@@ -176,6 +177,7 @@ const ConfirmSeedphrase: React.FC<ConfirmSeedphraseProps> = props => {
     setSeedPhrase(newSeedPhrase);
     setSelectedIndices(newSelectedIndices);
     setSelectionOrder(newSelectionOrder);
+    setErrorMessage('');
   };
 
   return (
@@ -198,7 +200,7 @@ const ConfirmSeedphrase: React.FC<ConfirmSeedphraseProps> = props => {
                   {seedPhrase.map((word, index) => (
                     <div
                       key={index}
-                      className={`relative w-full h-10 flex items-center justify-center border border-dashed border-gray-300 rounded-lg cursor-pointer select-none mt-1 ${
+                      className={`relative w-full h-10 flex items-center justify-center border border-dashed border-gray-300 rounded-lg select-none mt-1 ${
                         word ? 'bg-[#CDF9D0]' : ''
                       }`}>
                       {word && (
@@ -248,7 +250,7 @@ const ConfirmSeedphrase: React.FC<ConfirmSeedphraseProps> = props => {
                   <div
                     key={index}
                     onClick={() => handleOptionClick(word, index)}
-                    className={`w-full mt-2 p-6 h-10 flex items-center justify-center border rounded-lg cursor-pointer select-none ${
+                    className={`w-full mt-2 p-6 h-10 flex items-center justify-center border rounded-lg ${selectedIndices.includes(index) ? '' : 'cursor-pointer'} select-none ${
                       selectedIndices.includes(index)
                         ? 'border-green-500 opacity-50 cursor-not-allowed'
                         : 'border-gray-300'

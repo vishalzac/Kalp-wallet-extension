@@ -60,7 +60,7 @@ const SendTokenAmount: React.FC<SendTokenAmountProps> = props => {
 
   console.log(selectedToken);
   const handleBackClick = () => {
-    navigate('/home');
+    navigate('/send-token');
   };
 
   const handleAddressChange = (event: React.ChangeEvent<HTMLInputElement>) => {

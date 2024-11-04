@@ -31,6 +31,10 @@ const About: React.FC = props => {
     window.open('https://www.kalp.digital/KalpWalletPrivacy', '_blank');
   };
 
+  const handleClickTermsAndConditions = () => {
+    window.open('https://www.kalp.digital/KalpWalletTerms', '_blank');
+  };
+
   const handleBackClick = () => {
     navigate(-1); // Navigate back to the previous page
   };
@@ -41,19 +45,20 @@ const About: React.FC = props => {
         <IconButton onClick={handleBackClick}>
           <ArrowBackIosIcon style={{ fontSize: '1rem', color: 'black' }} />
         </IconButton>
-        <p className="clearsans text-base font-bold flex justify-center w-3/4">About</p>
+        <p className="clearsans text-base font-bold flex justify-center w-3/4">Settings</p>
       </div>
-      <div className="w-full items-center justify-center h-1/4 flex">
+      {/* <div className="w-full items-center justify-center h-1/4 flex">
         <img className="w-24 h-24 backdrop-blur-[13px]" src={wallet} alt="GINI Logo" />
-      </div>
+      </div> */}
+      <p className="clearsans text-base">About</p>
+
       <ListItem
         onClick={handleClick}
         style={{
-          margin: '1rem',
           cursor: 'pointer',
           transition: '#d2d1d1 0.3s ease',
           borderRadius: '8px', // Add rounded corners
-          width: '90%',
+          width: '100%',
         }}
         onMouseEnter={e => (e.currentTarget.style.backgroundColor = '#d2d1d1')}
         onMouseLeave={e => (e.currentTarget.style.backgroundColor = 'transparent')}>
@@ -62,6 +67,35 @@ const About: React.FC = props => {
             <span>
               <a target="_blank" href="https://www.kalp.digital/KalpWalletPrivacy">
                 Privacy Policy
+              </a>
+            </span>
+          }
+          primaryTypographyProps={{
+            style: {
+              fontFamily: 'Clearsans',
+              fontSize: '1rem',
+            },
+          }}
+        />
+        <ListItemIcon style={{ justifyContent: 'end' }}>
+          <ArrowForwardIosIcon style={{ fontSize: '1rem', color: 'black' }} />
+        </ListItemIcon>
+      </ListItem>
+      <ListItem
+        onClick={handleClickTermsAndConditions}
+        style={{
+          cursor: 'pointer',
+          transition: '#d2d1d1 0.3s ease',
+          borderRadius: '8px', // Add rounded corners
+          width: '100%',
+        }}
+        onMouseEnter={e => (e.currentTarget.style.backgroundColor = '#d2d1d1')}
+        onMouseLeave={e => (e.currentTarget.style.backgroundColor = 'transparent')}>
+        <ListItemText
+          primary={
+            <span>
+              <a target="_blank" href="https://www.kalp.digital/KalpWalletTerms">
+                Terms & Conditions
               </a>
             </span>
           }

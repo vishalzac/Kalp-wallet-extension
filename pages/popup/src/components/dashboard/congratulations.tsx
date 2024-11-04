@@ -84,12 +84,12 @@ const Congratulations: React.FC = () => {
                   {/* Right side: Pin Icon and More Options */}
                   <div className="flex items-center space-x-2">
                     {/* Pin Icon */}
-                    <IconButton className="bg-white shadow-md">
+                    <IconButton className="bg-white shadow-md cursor-default" disabled>
                       <PushPinOutlined className="text-gray-700" />
                     </IconButton>
 
                     {/* More Options Icon */}
-                    <IconButton>
+                    <IconButton className="cursor-default" disabled>
                       <MoreVert fontSize="large" className="text-gray-500" />
                     </IconButton>
                   </div>

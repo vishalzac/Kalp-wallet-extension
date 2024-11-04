@@ -51,10 +51,17 @@ const EditAddress: React.FC<EditAddressProps> = props => {
   };
   const [skeletonLoading, setskeletonLoading] = useState(true);
 
+  const [error, setError] = useState('');
   const [currentAvatar, setCurrentAvatar] = useState('');
 
   const submit = () => {
     console.log('Address', address, nickName);
+
+    const enrollmentExists = addressBook.some((entry, idx) => entry.enrollmentId === address && idx !== index);
+    if (enrollmentExists) {
+      setError('Public ID already exists. Please use a unique Public ID.');
+      return;
+    }
     props.editAddress(address, nickName, index);
     navigate('/address-book');
   };
@@ -100,7 +107,9 @@ const EditAddress: React.FC<EditAddressProps> = props => {
   };
 
   return (
-    <div className="flex flex-col items-start p-4" style={{ padding: '24px 15px', width: '22.5rem', height: '37rem' }}>
+    <div
+      className="flex flex-col items-start p-4"
+      style={{ padding: '24px 15px', width: '22.5rem', height: '37rem', display: 'flex', flexDirection: 'column' }}>
       {/* Back Arrow and Title */}
       <div className="flex items-center w-full mb-4">
         <IconButton onClick={handleBackClick}>
@@ -201,25 +210,28 @@ const EditAddress: React.FC<EditAddressProps> = props => {
           }}
         />
       </FormControl>
-      <div className="bg-white w-full mt-6 flex flex-col items-center bottom-2">
-        <div className="py-4 w-full">
-          <div className="flex mt-4 w-full">
-            <button
-              type="submit"
-              onClick={submit}
-              disabled={!address || !nickName}
-              style={{
-                background:
-                  address && nickName
-                    ? 'linear-gradient(to right, #EF5F14, #E88947)'
-                    : 'linear-gradient(to right, #ccc, #ddd)',
-              }}
-              className="flex w-full items-center h-14 justify-center rounded-full px-3 py-1.5 text-sm font-semibold leading-6 text-white shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">
-              Save Member
-            </button>
-          </div>
+      {error && (
+        <p className="flex justify-center font-bold w-full text-sm text-center" style={{ color: 'red' }}>
+          {error}
+        </p>
+      )}
+      <Box sx={{ marginTop: 'auto', width: '100%' }}>
+        <div className="flex mt-4 w-full">
+          <button
+            type="submit"
+            onClick={submit}
+            disabled={!address || !nickName}
+            style={{
+              background:
+                address && nickName
+                  ? 'linear-gradient(to right, #EF5F14, #E88947)'
+                  : 'linear-gradient(to right, #ccc, #ddd)',
+            }}
+            className="flex w-full items-center h-14 justify-center rounded-full px-3 py-1.5 text-sm font-semibold leading-6 text-white shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">
+            Save Member
+          </button>
         </div>
-      </div>
+      </Box>
     </div>
   );
 };

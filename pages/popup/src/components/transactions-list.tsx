@@ -58,6 +58,7 @@ const TransactionItem: React.FC<TransactionItemProps> = ({
 
   const gotoTransactionResult = (status: string, contractName: string, payloadHash: string, transactionId: string) => {
     const createdTime = moment(`${date}, ${time}`, 'DD/MM/YYYY, HH:mm:ss A').format('MMMM D, h:mm A');
+    const page = 'transaction-list';
     if (type === 'contract') {
       const transactionRes = {
         status,
@@ -78,6 +79,7 @@ const TransactionItem: React.FC<TransactionItemProps> = ({
         createdTime,
         transactionId,
         currencyName,
+        page,
       };
       navigate('/send-tokens', { state: transactionRes });
     }
@@ -220,7 +222,7 @@ const Transactions: React.FC<TransactionsProps> = ({ network, transactionList })
     );
 
     return sortedTransactions.length === 0 ? (
-      <Box className="flex flex-col items-center justify-center" sx={{ height: '100%' }}>
+      <Box className="flex flex-col items-center justify-center">
         <NoTransactionAvailable />
         <p className="text-center mt-4">No Transactions Available</p>
       </Box>
@@ -330,6 +332,9 @@ const Transactions: React.FC<TransactionsProps> = ({ network, transactionList })
         margin: 'auto',
         display: 'flex',
         flexDirection: 'column',
+
+        overflowY: 'auto', // Enables vertical scroll
+        maxHeight: '100%', // Takes up available height within parent Box
       }}>
       <Box className="flex items-center mb-4 justify-between">
         <div className="flex items-center">

@@ -77,8 +77,15 @@ const Login: React.FC<Props> = props => {
     );
   };
 
-  const gotoForgotPassword = (event: any) => {
-    navigate('/dash/forgot-password');
+  // const gotoForgotPassword = (event: any) => {
+  //   navigate('/dash/forgot-password');
+  // };
+
+  const gotoForgotPassword = () => {
+    chrome.runtime.sendMessage({
+      type: 'FORGOT_PASSWORD',
+      data: true,
+    });
   };
 
   const [anchorEl, setAnchorEl] = useState(null);

@@ -192,11 +192,11 @@ const passwordReducer = (state = initialState, action: any) => {
       };
     }
     case 'DELETE_ADDRESS': {
-      const { index } = action.payload;
+      const { enrollmentId } = action.payload;
 
       return {
         ...state,
-        addressBook: state.addressBook.filter((_, i) => i !== index),
+        addressBook: state.addressBook.filter(entry => entry.enrollmentId !== enrollmentId),
       };
     }
     case 'ADD_ADDRESS': {

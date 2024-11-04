@@ -35,6 +35,7 @@ interface Network {
   nglChannelName: string;
   isTestNet: boolean;
   rpcURL: string;
+  defaultTokenAddress: string;
 }
 
 interface Props {
@@ -181,10 +182,10 @@ const ConfirmSendToken: React.FC<Props> = props => {
   }, [location.state, props.network, props.networks, props.enrollmentId, props.pemPrivateKey, props.certsAndKeys]);
 
   const gotoHome = () => {
-    navigate('/home');
+    navigate('/send-token-amount');
   };
   const handleBackClick = () => {
-    navigate('/home'); // Navigate back to the previous page
+    navigate('/send-token-amount'); // Navigate back to the previous page
   };
   const [open, setOpen] = React.useState(false);
   const toggleDrawer = (newOpen: boolean) => () => {
@@ -230,7 +231,17 @@ const ConfirmSendToken: React.FC<Props> = props => {
           throw new Error('Network not found');
         }
 
-        const numericAmount = parseFloat(amount) * Math.pow(10, 18);
+        // const numericAmount = parseFloat(amount) * Math.pow(10, 18);
+        let numericAmount = '0';
+
+        if (selectedToken.tokenAddress === network.defaultTokenAddress) {
+          numericAmount = (
+            BigInt(parseFloat(amount) * 10 ** selectedToken.decimals) +
+            BigInt(parseFloat(gasfee) * 10 ** selectedToken.decimals)
+          ).toString();
+        } else {
+          numericAmount = BigInt(parseFloat(amount) * 10 ** selectedToken.decimals).toString();
+        }
         const makeTransaction = await submitTransaction(
           network.networkName,
           network.rpcURL, // Assuming rpcURL is equivalent to nglURL
@@ -240,7 +251,7 @@ const ConfirmSendToken: React.FC<Props> = props => {
           network.channelName,
           selectedToken.tokenAddress,
           'transfer',
-          [recipientAddress, numericAmount.toString()],
+          [recipientAddress, numericAmount],
         );
 
         console.log('make transaction', makeTransaction);
@@ -267,6 +278,7 @@ const ConfirmSendToken: React.FC<Props> = props => {
           createdTime: moment().format('MMMM D, h:mm A'),
           transactionId: makeTransaction,
           currencyName: selectedToken.currencyName,
+          page: 'confirm-send-token',
         };
       } catch (error: any) {
         const pattern = /The Token with Id '[^']+' is already minted\./;
@@ -305,6 +317,7 @@ const ConfirmSendToken: React.FC<Props> = props => {
           createdTime: moment().format('MMMM D, h:mm A'),
           transactionId: 'Not Generated',
           currencyName: selectedToken.currencyName,
+          page: 'confirm-send-token',
         };
       } finally {
         props.addRecent(recipientAddress, '', '');
@@ -431,6 +444,8 @@ const ConfirmSendToken: React.FC<Props> = props => {
           height: '37rem',
           display: 'flex',
           flexDirection: 'column',
+          overflowY: 'auto', // Enables vertical scroll
+          maxHeight: '100%', // Takes up available height within parent Box
         }}>
         <Box className="flex items-center mb-4">
           <Button onClick={handleBackClick} sx={{ minWidth: 'auto', padding: 0, marginRight: '1rem' }}>
@@ -543,9 +558,7 @@ const ConfirmSendToken: React.FC<Props> = props => {
             {skeletonGasLoading ? (
               <Skeleton variant="text" width="60%" height={35} />
             ) : (
-              <p className="text-[#767e93] w-7/12 text-lg font-medium word-break break-all">
-                {gasfee} {selectedToken.currencyName}
-              </p>
+              <p className="text-[#767e93] w-7/12 text-lg font-medium word-break break-all">{Number(gasfee)} Gini</p>
             )}
           </div>
         </Box>
@@ -583,28 +596,17 @@ const ConfirmSendToken: React.FC<Props> = props => {
             overflow: 'visible',
             borderTopLeftRadius: 15,
             borderTopRightRadius: 15,
-            fontFamily: 'Clearsans, sans-serif', // Add Clearsans font here
+            fontFamily: 'Clearsans, sans-serif',
           },
-          h3: {
-            fontFamily: 'Clearsans, sans-serif', // Ensure headers use Clearsans
-          },
-          label: {
-            fontFamily: 'Clearsans, sans-serif', // Ensure labels use Clearsans
-          },
-          '.MuiSelect-root': {
-            fontFamily: 'Clearsans, sans-serif', // Apply Clearsans to select inputs
-          },
-          '.MuiMenuItem-root': {
-            fontFamily: 'Clearsans, sans-serif', // Apply Clearsans to menu items
-          },
-          '.MuiPaper-root': {
-            fontFamily: 'Clearsans, sans-serif', // Apply Clearsans to the drawer paper
-          },
-          body: {
-            fontFamily: 'Clearsans, sans-serif', // Apply Clearsans to the whole body
-          },
+          h3: { fontFamily: 'Clearsans, sans-serif' },
+          label: { fontFamily: 'Clearsans, sans-serif' },
+          '.MuiSelect-root': { fontFamily: 'Clearsans, sans-serif' },
+          '.MuiMenuItem-root': { fontFamily: 'Clearsans, sans-serif' },
+          '.MuiPaper-root': { fontFamily: 'Clearsans, sans-serif' },
+          body: { fontFamily: 'Clearsans, sans-serif' },
         }}
       />
+
       <SwipeableDrawer
         container={container}
         anchor="bottom"
@@ -613,9 +615,7 @@ const ConfirmSendToken: React.FC<Props> = props => {
         onOpen={toggleDrawer(true)}
         swipeAreaWidth={drawerBleeding}
         disableSwipeToOpen={false}
-        ModalProps={{
-          keepMounted: true,
-        }}>
+        ModalProps={{ keepMounted: true }}>
         <Box className="w-12 h-1.5 bg-[#afb4c0] rounded-[100px] mx-auto mb-3"></Box>
         <NewComponent />
       </SwipeableDrawer>

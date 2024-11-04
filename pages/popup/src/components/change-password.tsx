@@ -101,7 +101,14 @@ const ChangePassword: React.FC<ChangePasswordProps> = props => {
   const handleSubmit = (event: any) => {
     event.preventDefault();
 
-    console.log('password', newPassword);
+    console.log('password', newPassword, currentPassword);
+    if (currentPassword === newPassword) {
+      console.log('abcd', newPassword);
+
+      setErrorMessage('Current Password and New Password can not be same.');
+      return;
+    }
+
     if (currentPassword !== decryptText(props.password)) {
       console.log('abcd', newPassword);
 

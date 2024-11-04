@@ -283,11 +283,11 @@ export const editAddress = (enrollmentId: string, nickName: string, index: numbe
   };
 };
 
-export const deleteAddress = (index: number) => {
+export const deleteAddress = (enrollmentId: string) => {
   return {
     type: 'DELETE_ADDRESS',
     payload: {
-      index,
+      enrollmentId,
     },
   };
 };

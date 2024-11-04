@@ -65,19 +65,25 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
       console.log('Value is set to ' + request.message);
     });
   } else if (request.type === 'CLEAR_STORAGE') {
-    const extensionUrl = `chrome-extension://${chrome.runtime.id}/popup/index.html#/dash/import-wallet`;
+    const extensionUrl = `chrome-extension://${chrome.runtime.id}/popup/index.html#/dash/wallet-setup`;
 
     chrome.storage.local.clear(() => {
       if (chrome.runtime.lastError) {
         // Handle error if needed
         console.error('Error clearing storage:', chrome.runtime.lastError);
       } else {
-        chrome.runtime.reload();
+        // chrome.runtime.reload();
         // Open a new tab with a unique timestamp in the URL
         const uniqueUrl = `${extensionUrl}?ts=${Date.now()}`;
-        chrome.tabs.create({ url: uniqueUrl }, () => {
+        chrome.storage.local.get(['SCREEN_STATE'], function (result) {
+          console.log('Value currently is thisn otonaindaj ', result);
+        });
+        chrome.tabs.create({ url: chrome.runtime.getURL('buttonPage.html') }, () => {
+          chrome.storage.local.get(['SCREEN_STATE'], function (result) {
+            console.log('Value currently is fkanjandjnaj ', result);
+          });
           // Reload after opening the tab
-          // chrome.runtime.reload();
+          chrome.runtime.reload();
         });
       }
     });

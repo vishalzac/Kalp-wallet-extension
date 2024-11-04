@@ -33,10 +33,21 @@ interface AddressBook {
   icon: string;
 }
 
+interface Network {
+  networkName: string;
+  rpcURL: string;
+  nglURL: string;
+  channelName: string;
+  nglChannelName: string;
+  isTestNet: boolean;
+  defaultTokenAddress: string;
+}
+
 interface AddAddressProps {
   window?: () => Window;
   password: string;
   addressBook: AddressBook[];
+  networks: Network[];
   addAddress: (enrollmentId: string, nickName: string, icon: string) => void;
 }
 
@@ -56,9 +67,44 @@ const AddAddress: React.FC<AddAddressProps> = props => {
   const [currentAvatar, setCurrentAvatar] = useState('');
   const [error, setError] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
+  const checkUserRegistration = async (nglURL: string, enrollmentId: string, nglChannelName: string) => {
+    // setLoading(true);
+    setError('');
 
-  const submit = () => {
+    try {
+      const res = await fetch(`${nglURL}/pki/isuserregistered`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          enrollmentid: enrollmentId,
+          channel: nglChannelName,
+        }),
+      });
+
+      if (!res.ok) {
+        throw new Error('User is not registered');
+      }
+
+      const data = await res.json();
+      return data.isregistered;
+    } catch (err: any) {
+      setError(err.message);
+      // setLoading(false);
+    }
+  };
+  const submit = async () => {
     const enrollmentExists = addressBook.some(entry => entry.enrollmentId === address);
+
+    for (const network of props.networks) {
+      const isUserRegistered = await checkUserRegistration(network.nglURL, address, network.nglChannelName);
+
+      if (!isUserRegistered) {
+        setError('Invalid Public Address');
+        return; // Exit the function if user registration check fails
+      }
+    }
 
     // Log the filtered addresses
 
@@ -70,7 +116,7 @@ const AddAddress: React.FC<AddAddressProps> = props => {
 
     // Throw an error if the enrollmentId already exists
     if (enrollmentExists) {
-      setError('Enrollment ID already exists. Please use a unique Public ID.');
+      setError('Public ID already exists. Please use a unique Public ID.');
       return;
     }
 
@@ -248,6 +294,7 @@ const mapStateToProps = (state: any) => {
     enrollmentId: state.passwordReducer.enrollmentId,
     network: state.passwordReducer.network,
     addressBook: state.passwordReducer.addressBook,
+    networks: state.passwordReducer.networks,
   };
 };
 

@@ -169,6 +169,11 @@ const ChangePassword: React.FC<ChangePasswordProps> = props => {
     }
   };
 
+  const handleKeyDown = (event: { key: string }) => {
+    if (event.key === 'Enter') {
+    }
+  };
+
   const calculateStrength = (password: any) => {
     let strength = 0;
     if (password.length >= 8) strength += 1;

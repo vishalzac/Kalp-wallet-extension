@@ -49,6 +49,9 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
   } else if (request.type === 'NETWORKS_TAB') {
     console.log('bdjbejbej hello');
     chrome.tabs.create({ url: 'popup/index.html#/dash/Settings' });
+  } else if (request.type === 'FORGOT_PASSWORD') {
+    console.log('bdjbejbej hello');
+    chrome.tabs.create({ url: 'popup/index.html#/dash/forgot-password' });
   } else if (request.type === 'DAPP_CONNECTED') {
     // connectedDapps.push(request.data);
     console.log('connectedDapps', connectedDapps);
@@ -78,13 +81,13 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
         chrome.storage.local.get(['SCREEN_STATE'], function (result) {
           console.log('Value currently is thisn otonaindaj ', result);
         });
-        chrome.tabs.create({ url: chrome.runtime.getURL('buttonPage.html') }, () => {
-          chrome.storage.local.get(['SCREEN_STATE'], function (result) {
-            console.log('Value currently is fkanjandjnaj ', result);
-          });
-          // Reload after opening the tab
-          chrome.runtime.reload();
-        });
+        // chrome.tabs.create({ url: '' }, () => {
+        //   chrome.storage.local.get(['SCREEN_STATE'], function (result) {
+        //     console.log('Value currently is fkanjandjnaj ', result);
+        //   });
+        //   // Reload after opening the tab
+        chrome.runtime.reload();
+        // });
       }
     });
 

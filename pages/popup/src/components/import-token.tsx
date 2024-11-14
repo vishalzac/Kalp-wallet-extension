@@ -19,6 +19,7 @@ import {
   OutlinedInput,
   CircularProgress,
   FormHelperText,
+  SwipeableDrawer,
 } from '@mui/material';
 import {
   AccountCircle,
@@ -36,9 +37,20 @@ import { useNavigate } from 'react-router-dom';
 import { connect } from 'react-redux';
 import { setIsLoggedIn } from '@src/Action/passwordAction';
 import ArrowBackIosIcon from '@mui/icons-material/ArrowBackIos';
-import { DefaultTokenIcon, LogoutIcon, ProfileIcon, SearchIcon } from './assets/transactions-list';
+import {
+  DefaultTokenIcon,
+  LogoutIcon,
+  ProfileIcon,
+  ReceiveIcon,
+  SearchIcon,
+  SendIcon,
+} from './assets/transactions-list';
 import giniLogo from './../assets/gini.png';
 import { evaluateTransaction } from 'kalp-wallet-ts';
+import ReceiveToken from './receive_token';
+
+const drawerBleeding = 56;
+
 interface SearchToken {
   icon: string;
   name: string;
@@ -124,6 +136,7 @@ const ImportToken: React.FC<Props> = props => {
     token.tokenName.toLowerCase().includes(searchQuery.toLowerCase()),
   );
   const [defaultTokenAddress, setDefaultTokenAddress] = useState('');
+  const [selectedToken, setSelectedToken] = useState<Token | null>(null);
 
   useEffect(() => {
     const network = props.networks.find(network => network.networkName === props.network);
@@ -300,7 +313,11 @@ const ImportToken: React.FC<Props> = props => {
   const handleTokenSymbolChange = (event: any) => {
     setTokenSymbol(event.target.value);
   };
-
+  const handleTokenClick = (token: Token) => {
+    setSelectedToken(token); // Set the selected token
+    setOpen(true);
+    // toggleDrawer(true); // Open the drawer when a token is clicked
+  };
   const handleTokenNameChange = (event: any) => {
     setTokenName(event.target.value);
   };
@@ -318,7 +335,70 @@ const ImportToken: React.FC<Props> = props => {
     setValue(newValue);
   };
   console.log('props', props);
+  const [open, setOpen] = React.useState(false);
+  const toggleDrawer = (newOpen: boolean) => () => {
+    console.log('hebheasasas');
+    setOpen(newOpen);
+  };
+  const container = typeof window !== undefined ? () => window.document.body : undefined;
 
+  const [isSecondDrawerOpen, setIsSecondDrawerOpen] = useState(false);
+
+  const openSecondDrawer = () => {
+    toggleDrawer(false); // Close the first drawer
+    setIsSecondDrawerOpen(true); // Open the second drawer
+  };
+  const gotoSendToken = async () => {
+    const certificate = props.certsAndKeys[props.network]?.certificate;
+    setCert(certificate || '');
+
+    const enrollmentID = props.enrollmentId;
+    const privateKeyString = props.pemPrivateKey;
+    const network = props.networks.find((network: Network) => network.networkName === props.network);
+
+    if (!network) {
+      throw new Error('Network not found');
+    }
+
+    let decimals = 0,
+      balance = 0;
+
+    try {
+      decimals = await evaluateTransaction(
+        network.network,
+        network.rpcURL, // Assuming rpcURL is equivalent to nglURL
+        enrollmentID,
+        privateKeyString,
+        certificate,
+        network.channelName,
+        tokenContractAddress,
+        'decimals',
+        [''],
+      );
+    } catch (e: any) {
+      console.log(e.message);
+    }
+
+    try {
+      balance = await evaluateTransaction(
+        network.network,
+        network.rpcURL, // Assuming rpcURL is equivalent to nglURL
+        enrollmentID,
+        privateKeyString,
+        certificate,
+        network.channelName,
+        tokenContractAddress,
+        'balanceOf',
+        [enrollmentID],
+      );
+    } catch (e: any) {
+      console.log(e.message);
+    }
+    const currentBalance = Number((balance / Math.pow(10, decimals || 0)).toFixed(8));
+    if (selectedToken) {
+      navigate('/send-token', { state: { selectedToken } }); // Pass selected token details
+    }
+  };
   return (
     <div
       className="flex flex-col items-center p-6 w-full bg-white"
@@ -419,7 +499,8 @@ const ImportToken: React.FC<Props> = props => {
                   (token.tokenAddress === 'klp-6b616c70616363-cc' &&
                     props.network.toLowerCase() === token.networkName.toLowerCase()) ? (
                     <Box
-                      // onClick={toggleDrawer(true)}
+                      // onClick={() => setOpen(true)}
+                      onClick={() => handleTokenClick(token)}
                       // onClick={() => gotoTransactionResult(status, title, '', transactionId)}
                       key={token.tokenAddress} // Ensure to provide a unique key for each token
                       className="flex px-2 mt-4 py-4 w-full border rounded-lg border-gray-200 cursor-pointer Clearsans hover:bg-gray-100 transition-colors duration-200">
@@ -455,6 +536,57 @@ const ImportToken: React.FC<Props> = props => {
                 )
               )}
             </Box>
+
+            <SwipeableDrawer
+              container={container}
+              anchor="bottom"
+              open={open}
+              onClose={toggleDrawer(false)}
+              onOpen={toggleDrawer(true)}
+              swipeAreaWidth={drawerBleeding}
+              disableSwipeToOpen={false}
+              sx={{ padding: 0 }}
+              ModalProps={{
+                keepMounted: true,
+              }}>
+              <Box className="w-full">
+                {/* Grey Bar */}
+                <Box className="w-12 h-1.5 bg-[#afb4c0] rounded-[100px] mx-auto my-3"></Box>
+
+                {/* Send Button */}
+                <Box
+                  onClick={gotoSendToken}
+                  className="flex items-center cursor-pointer Clearsans hover:bg-gray-100 transition-colors duration-200 gap-[8.88px] justify-start p-6 w-full">
+                  <SendIcon />
+                  <p className="text-slate-800 text-lg font-semibold leading-[25.20px]">Send</p>
+                </Box>
+
+                {/* Full-width Divider */}
+                <Box className="border-t border-gray-300 w-full" />
+
+                {/* Receive Button */}
+                <Box
+                  onClick={openSecondDrawer}
+                  className="flex items-center cursor-pointer Clearsans hover:bg-gray-100 transition-colors duration-200 gap-[8.88px] justify-start p-6 w-full">
+                  <ReceiveIcon />
+                  <p className="text-slate-800 text-lg font-semibold leading-[25.20px]">Receive</p>
+                </Box>
+              </Box>
+            </SwipeableDrawer>
+            <SwipeableDrawer
+              container={container}
+              swipeAreaWidth={drawerBleeding}
+              disableSwipeToOpen={false}
+              sx={{ padding: 0 }}
+              ModalProps={{
+                keepMounted: true,
+              }}
+              anchor="bottom"
+              open={isSecondDrawerOpen}
+              onClose={() => setIsSecondDrawerOpen(false)}
+              onOpen={() => setIsSecondDrawerOpen(true)}>
+              <ReceiveToken />
+            </SwipeableDrawer>
           </div>
         </CustomTabPanel>
         <CustomTabPanel value={value} index={1}>

@@ -1,7 +1,8 @@
 import { connect } from 'react-redux';
 import React, { useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { resetState } from '@src/Action/passwordAction';
+import { Studio } from '../assets/pin-wallet';
+import { Box } from '@mui/material';
 interface WalletSetupButtonsProps {
   gotoCreateWallet: () => void;
   gotoImportWallet: () => void;

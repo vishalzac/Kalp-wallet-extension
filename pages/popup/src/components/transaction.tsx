@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { connect } from 'react-redux';
 import { addDapp, addSmartContractTransaction, setIsLoggedIn } from '@src/Action/passwordAction';
 import { Alert, Avatar, Box, Card, CardContent, CircularProgress, IconButton, Skeleton } from '@mui/material';
@@ -315,6 +315,14 @@ const CreateTransaction: React.FC<CreateTransactionProps> = props => {
     console.log('certificate', certificate);
     const handleMessage = (request: any, sender: any, sendResponse: any) => {
       if (request.msg === 'write_transaction') {
+        const isLoggedIn = localStorage.getItem('isLoggedIn');
+        const isSignedUp = localStorage.getItem('isSignedUp');
+
+        if (isSignedUp === 'true') {
+          if (!isLoggedIn || isLoggedIn === 'false') {
+            navigate('/login', { state: { op: '/create-transaction', requestData: request } });
+          }
+        }
         setWalletData(request.data);
         setDappIcon(request.data.dappIcon);
         setDappName(request.data.dappName);
@@ -353,6 +361,41 @@ const CreateTransaction: React.FC<CreateTransactionProps> = props => {
       chrome.runtime.onMessage.removeListener(handleMessage);
     };
   }, []);
+  const location = useLocation();
+  useEffect(() => {
+    const requestData = location.state?.requestData;
+
+    if (requestData) {
+      if (requestData?.msg === 'write_transaction') {
+        setWalletData(requestData.data);
+        setDappIcon(requestData.data.dappIcon);
+        setDappName(requestData.data.dappName);
+        setDappToken(requestData.data.dappToken);
+        setDappURL(requestData.data.dappURL);
+        setChainCodeName(requestData.data.methodArgs[1]);
+        setChannelName(requestData.data.methodArgs[0]);
+        setTransactionName(requestData.data.methodArgs[2]);
+        setTransactionParams(requestData.data.methodArgs[3]);
+        fetchGasFees(requestData.data.methodArgs);
+      } else if (requestData?.msg === 'read_transaction') {
+        console.log(`Listening to READ_TRANSACTION_BACKGROUND`);
+        let transactionType = requestData.data;
+        console.log(`TransactionType: ${JSON.stringify(transactionType)}`, transactionType.methodArgs[0]);
+
+        const channelName1 = transactionType.methodArgs[0];
+        const chainCodeName1 = transactionType.methodArgs[1];
+        const transactionNameBalance = transactionType.methodArgs[2];
+        const transactionParams = transactionType.methodArgs[3];
+
+        const run = async () => {
+          const balance = await setringData(channelName1, chainCodeName1, transactionNameBalance, transactionParams);
+          console.log(`setringData :${balance}`);
+          performActionsAndClose();
+        };
+        run();
+      }
+    }
+  }, [location.state]);
 
   const handleCopy = (text: any) => {
     navigator.clipboard.writeText(text).then(() => {
@@ -390,7 +433,7 @@ const CreateTransaction: React.FC<CreateTransactionProps> = props => {
           cert: certificate,
           channelName: network.channelName,
           chainCodeName: 'klp-6b616c70616363-cc',
-          transactionName: 'GetGasFees',
+          transactionName: 'transfer',
           transactionParams: [],
         };
 
@@ -403,9 +446,9 @@ const CreateTransaction: React.FC<CreateTransactionProps> = props => {
         console.log('responseData', responseData);
 
         // Check if response contains the estimatedGasFees
-        if (responseData.success && responseData.estimatedGasFees) {
+        if (responseData.success && responseData.message.estimatedGasFees) {
           // Convert the gas fees from wei (or whatever smallest unit is used) to the standard value (ETH)
-          const estimatedGasFeesInETH = parseFloat(responseData.estimatedGasFees) / Math.pow(10, 18);
+          const estimatedGasFeesInETH = parseFloat(responseData.message.estimatedGasFees) / Math.pow(10, 18);
 
           // Format it to 8 decimal places
           const formattedGasFees = estimatedGasFeesInETH.toFixed(8);
@@ -500,8 +543,23 @@ const CreateTransaction: React.FC<CreateTransactionProps> = props => {
               ) : (
                 <div className="w-full bg-white flex items-center">
                   <div className="w-full flex justify-end items-center">
-                    <p className="text-right text-slate-800 text-base font-normal mr-2">{gasfee} GINI</p>
-                    <img src={dappIcon} alt="Logo" style={{ width: '25px', height: 'auto' }} className="rounded-full" />
+                    <p className="text-right text-slate-800 text-base font-normal mr-2">{Number(gasfee)} GINI</p>
+                    {dappIcon.includes('localhost') ? (
+                      <div className="w-7 h-7">
+                        <DefaultTokenIcon className="w-7 h-7" />
+                      </div>
+                    ) : dappIcon ? (
+                      <img
+                        src={dappIcon}
+                        alt="Logo"
+                        style={{ width: '25px', height: 'auto' }}
+                        className="rounded-full"
+                      />
+                    ) : (
+                      <div className="w-7 h-7">
+                        <DefaultTokenIcon className="w-7 h-7" />
+                      </div>
+                    )}
                   </div>
                 </div>
               )}

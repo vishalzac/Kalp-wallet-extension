@@ -56,10 +56,20 @@ const EditAddress: React.FC<EditAddressProps> = props => {
 
   const submit = () => {
     console.log('Address', address, nickName);
+    const hexRegex = /^(0x)?[0-9A-Fa-f]+$/;
+    if (!hexRegex.test(address)) {
+      console.error('Wallet  is invalid.');
+      return;
+    }
+
+    if (address.length !== 40) {
+      setError('Wallet  must be exactly 40 characters long.');
+      return;
+    }
 
     const enrollmentExists = addressBook.some((entry, idx) => entry.enrollmentId === address && idx !== index);
     if (enrollmentExists) {
-      setError('Public ID already exists. Please use a unique Public ID.');
+      setError('Wallet  already exists. Please use a unique Wallet .');
       return;
     }
     props.editAddress(address, nickName, index);
@@ -131,7 +141,7 @@ const EditAddress: React.FC<EditAddressProps> = props => {
         )}
         <p className="text-lg font-bold my-1">{nickName!.length > 15 ? trimValue(nickName!) : nickName}</p>
       </div>
-      <p className="text-sm font-bold my-1">Enter Public ID</p>
+      <p className="text-sm font-bold my-1">Enter Wallet </p>
       <FormControl sx={{ my: 1, width: '100%' }} variant="outlined">
         <OutlinedInput
           label=""

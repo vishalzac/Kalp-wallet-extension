@@ -96,27 +96,32 @@ const AddAddress: React.FC<AddAddressProps> = props => {
   };
   const submit = async () => {
     const enrollmentExists = addressBook.some(entry => entry.enrollmentId === address);
-
-    for (const network of props.networks) {
-      const isUserRegistered = await checkUserRegistration(network.nglURL, address, network.nglChannelName);
-
-      if (!isUserRegistered) {
-        setError('Invalid Public Address');
-        return; // Exit the function if user registration check fails
-      }
+    const hexRegex = /^(0x)?[0-9A-Fa-f]+$/;
+    if (!hexRegex.test(address)) {
+      console.error('Public ID is invalid.');
+      return;
     }
+
+    // for (const network of props.networks) {
+    //   const isUserRegistered = await checkUserRegistration(network.nglURL, address, network.nglChannelName);
+
+    //   if (!isUserRegistered) {
+    //     setError('Invalid Public Address');
+    //     return; // Exit the function if user registration check fails
+    //   }
+    // }
 
     // Log the filtered addresses
 
     // Check if Public ID is exactly 40 characters
     if (address.length !== 40) {
-      setError('Public ID must be exactly 40 characters long.');
+      setError('Wallet address must be exactly 40 characters long.');
       return;
     }
 
     // Throw an error if the enrollmentId already exists
     if (enrollmentExists) {
-      setError('Public ID already exists. Please use a unique Public ID.');
+      setError('Wallet address already exists. Please use a unique Wallet address.');
       return;
     }
 
@@ -179,7 +184,7 @@ const AddAddress: React.FC<AddAddressProps> = props => {
         <p className="clearsans text-base font-bold flex justify-center w-3/4">Address Book</p>
       </div>
 
-      <p className="text-sm font-bold my-1">Enter Public ID</p>
+      <p className="text-sm font-bold my-1">Enter Wallet Address</p>
       <FormControl sx={{ my: 1, width: '100%' }} variant="outlined">
         <OutlinedInput
           label=""

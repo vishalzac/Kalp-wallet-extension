@@ -275,6 +275,11 @@ const ViewSeedPhrase: React.FC<ViewSeedPhraseProps> = props => {
               onChange={handleCurrentPasswordChange}
               id="outlined-adornment-password"
               type={showCurrentPassword ? 'text' : 'password'}
+              onKeyDown={e => {
+                if (e.key === 'Enter') {
+                  toggleVisibility(); // Trigger "Continue" action on Enter key
+                }
+              }}
               sx={{
                 fontSize: '14px',
                 fontFamily: 'ClearSans',

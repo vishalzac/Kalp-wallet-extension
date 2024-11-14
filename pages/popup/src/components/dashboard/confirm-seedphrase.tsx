@@ -11,7 +11,7 @@ import {
   getSeedPhrase,
   registerAndEnrollUser,
 } from 'kalp-wallet-ts';
-import { CloseSharp } from '@mui/icons-material';
+import { ArrowBackIos, CloseSharp } from '@mui/icons-material';
 import NavBar from './nav';
 
 const initialSeedPhrase = Array(6).fill('');
@@ -43,25 +43,23 @@ const ConfirmSeedphrase: React.FC<ConfirmSeedphraseProps> = props => {
   console.log('props', props);
   const [loading, setLoading] = useState<boolean>(false);
   const [seedPhrase, setSeedPhrase] = useState<string[]>(initialSeedPhrase);
-  const [intialIndices, setIntialIndices] = useState<number[]>([]);
-  const [selectedIndices, setSelectedIndices] = useState<number[]>([]);
+  const [initialIndices, setInitialIndices] = useState<number[]>([]);
+  const [selectedIndices, setSelectedIndices] = useState<number[]>(Array(6).fill(-1));
   const [isHidden, setIsHidden] = useState(true);
   const [confirmSeedPhrase, setConfirmSeedPhrase] = useState<string[]>([]);
-  const [selectionOrder, setSelectionOrder] = useState<string[]>([]);
+  const [selectionOrder, setSelectionOrder] = useState<string[]>(Array(6).fill(''));
   const [allSelected, setAllSelected] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string>('');
+  console.log('selection order', selectedIndices, selectionOrder);
 
   const handleConfirmSeedPhrase = async () => {
     setLoading(true);
-
     if (allSelected) {
       if (checkSeedPhrase()) {
         const { pemPublicKey, pemPrivateKey } = await getKeyPairFromSeedPhrase(props.seedPhrase);
         const enrollmentID = await getEnrollmentId(pemPublicKey);
         const createCSRKey = createCsr(enrollmentID, pemPrivateKey, pemPublicKey);
 
-        console.log('Pempublic key: ', pemPublicKey);
-        console.log('pemPrivate Key: ', pemPrivateKey);
         chrome.runtime.sendMessage({
           type: `ENROLLMENT_ID`,
           message: enrollmentID,
@@ -80,41 +78,35 @@ const ConfirmSeedphrase: React.FC<ConfirmSeedphraseProps> = props => {
               enrollmentID,
               createCSRKey,
             );
-            console.log(`registerAndEnrollUser data for ${network.networkName}: ${certificate}`);
             return { networkName: network.networkName, certificate };
           }),
         );
 
         props.setCertsAndAddress(enrollmentID, pemPrivateKey, pemPublicKey, createCSRKey, certificates);
         props.setConfirmSeedPhrase(3);
-        chrome.runtime.sendMessage({
-          type: 'SEEDPHRASE_CONFIRMED',
-          data: true,
-        });
+        chrome.runtime.sendMessage({ type: 'SEEDPHRASE_CONFIRMED', data: true });
         setLoading(false);
 
         navigate('/dash/congratulations');
       } else {
         setLoading(false);
-
         setErrorMessage('The seed phrase is incorrect. Please try again.');
-        resetSelection(); // Reset selection if the seed phrase is incorrect
+        resetSelection();
       }
     }
   };
 
   const resetSelection = () => {
-    setSelectionOrder([]);
-    setSelectedIndices([]);
-    setSeedPhrase(initialSeedPhrase);
-    setIsHidden(true); // Hide the continue button
+    setSelectionOrder(Array(6).fill(''));
+    setSelectedIndices(Array(6).fill(-1));
+    setSeedPhrase(Array(6).fill(''));
+    setIsHidden(true);
   };
 
   const checkSeedPhrase = () => {
-    console.log('selected seed', selectionOrder);
     const correctSeedPhrase = props.seedPhrase.split(' ');
     for (let i = 0; i < 6; i++) {
-      if (correctSeedPhrase[intialIndices[i]] !== selectionOrder[i]) {
+      if (correctSeedPhrase[initialIndices[i]] !== selectionOrder[i]) {
         return false;
       }
     }
@@ -136,10 +128,10 @@ const ConfirmSeedphrase: React.FC<ConfirmSeedphraseProps> = props => {
     const seedArray = seed.split(' ');
     const selectedWordsArray1 = getRandomWordsAndIndices(props.seedPhrase.split(' '));
     const indicesArray1 = selectedWordsArray1.map(item => item.index);
-    setIntialIndices(indicesArray1);
-    const selectedWordsArray2 = getRandomWordsAndIndices(seedArray);
+    setInitialIndices(indicesArray1);
 
     const wordsArray1 = selectedWordsArray1.map(item => item.word);
+    const selectedWordsArray2 = getRandomWordsAndIndices(seedArray);
     const wordsArray2 = selectedWordsArray2.map(item => item.word);
 
     const combinedArray = [...wordsArray1, ...wordsArray2];
@@ -149,17 +141,21 @@ const ConfirmSeedphrase: React.FC<ConfirmSeedphraseProps> = props => {
   };
 
   const handleOptionClick = (word: string, index: number) => {
-    if (selectedIndices.includes(index)) {
-      return;
-    }
+    if (selectedIndices.includes(index)) return;
 
-    const emptyIndex = seedPhrase.findIndex(word => word === '');
+    const emptyIndex = seedPhrase.findIndex(w => w === '');
     if (emptyIndex !== -1) {
       const newSeedPhrase = [...seedPhrase];
       newSeedPhrase[emptyIndex] = word;
       setSeedPhrase(newSeedPhrase);
-      setSelectedIndices([...selectedIndices, index]);
-      setSelectionOrder([...selectionOrder, word]);
+
+      const newSelectedIndices = [...selectedIndices];
+      newSelectedIndices[emptyIndex] = index;
+      setSelectedIndices(newSelectedIndices);
+
+      const newSelectionOrder = [...selectionOrder];
+      newSelectionOrder[emptyIndex] = word;
+      setSelectionOrder(newSelectionOrder);
       setErrorMessage('');
     }
   };
@@ -169,10 +165,9 @@ const ConfirmSeedphrase: React.FC<ConfirmSeedphraseProps> = props => {
     const newSelectedIndices = [...selectedIndices];
     const newSelectionOrder = [...selectionOrder];
 
-    // Remove the selected word
     newSeedPhrase[index] = '';
-    newSelectedIndices.splice(index, 1);
-    newSelectionOrder.splice(index, 1);
+    newSelectedIndices[index] = -1;
+    newSelectionOrder[index] = '';
 
     setSeedPhrase(newSeedPhrase);
     setSelectedIndices(newSelectedIndices);
@@ -180,14 +175,23 @@ const ConfirmSeedphrase: React.FC<ConfirmSeedphraseProps> = props => {
     setErrorMessage('');
   };
 
+  const goBack = () => {
+    navigate('/dash/secure-wallet');
+  };
+
   return (
     <div className="flex flex-col">
       <NavBar />
-      <div className="pt-24 p-8 w-full clearsans">
+      <div className="basis-1/6 flex mb-6 mt-8 ml-8 clearsans">
+        <div onClick={goBack} className="flex justify-start items-center cursor-pointer">
+          <ArrowBackIos className="mr-2 text-black" />
+          <div className="text-black font-semibold text-base hover:text-gray-800">Go back</div>
+        </div>
+      </div>
+      <div className="pt-12 p-8 w-full clearsans">
         <SignupStepper activeStep={2} />
         <div className="flex justify-center flex-col items-center">
           <p className="mt-12 font-bold text-xl">Confirm Seed Phrase</p>
-
           <div className="flex justify-center">
             <div className="w-1/2 p-12">
               <Card
@@ -222,13 +226,12 @@ const ConfirmSeedphrase: React.FC<ConfirmSeedphraseProps> = props => {
                           <CloseSharp style={{ fontSize: '16px' }} />
                         </button>
                       )}
-                      <span className="text-base">{word ? word : `${intialIndices[index] + 1}`}</span>
+                      <span className="text-base">{word || `${initialIndices[index] + 1}`}</span>
                     </div>
                   ))}
                 </div>
               </Card>
               {errorMessage && <div className="flex justify-center text-red-500 text-sm mt-1">{errorMessage}</div>}
-
               <div className="mt-5 flex space-x-4">
                 <button
                   onClick={handleConfirmSeedPhrase}
@@ -240,7 +243,7 @@ const ConfirmSeedphrase: React.FC<ConfirmSeedphraseProps> = props => {
                   className={`flex h-16 items-center w-full justify-center rounded-full px-3 py-1.5 text-base font-bold leading-6 shadow-sm ${
                     allSelected ? 'text-white' : 'text-black'
                   } focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2`}>
-                  {loading ? <CircularProgress size={24} color="inherit" /> : 'Continue '}
+                  {loading ? <CircularProgress size={24} color="inherit" /> : 'Continue'}
                 </button>
               </div>
             </div>

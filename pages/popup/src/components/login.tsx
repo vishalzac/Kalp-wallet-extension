@@ -32,8 +32,17 @@ const Login: React.FC<Props> = props => {
   const [error, setError] = useState('');
   const location = useLocation(); // Access the location to get state
   const [showSuccessMessage, setShowSuccessMessage] = useState(location.state?.showSuccessMessage || false);
-
+  const [op, setOp] = useState('');
+  const [requestData, setRequestData] = useState();
   const handleClickShowPassword = () => setShowPassword(!showPassword);
+  useEffect(() => {
+    console.log('loactioaj', location);
+    if (location.state && location.state.op) {
+      const { op } = location.state;
+      setOp(op);
+      setRequestData(location.state?.requestData);
+    }
+  }, [location.state]);
 
   useEffect(() => {
     const isLoggedIn = localStorage.getItem('isLoggedIn');
@@ -70,9 +79,12 @@ const Login: React.FC<Props> = props => {
       },
       response => {
         console.log('Message sent, response received:', response);
-
-        // Only navigate after the message has been successfully sent and handled
-        navigate('/loading-screen');
+        if (op) {
+          navigate(op, { state: { requestData: requestData } });
+        } else {
+          // Only navigate after the message has been successfully sent and handled
+          navigate('/loading-screen');
+        }
       },
     );
   };

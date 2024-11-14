@@ -46,6 +46,17 @@ import giniLogo from './../assets/gini.png';
 const drawerBleeding = 56;
 import ReceiveToken from './receive_token';
 
+interface Network {
+  networkName: string;
+  network: string;
+  nglURL: string;
+  channelName: string;
+  nglChannelName: string;
+  isTestNet: boolean;
+  rpcURL: string;
+  defaultTokenAddress: string;
+}
+
 interface Token {
   tokenAddress: string;
   enrollmentId: string;
@@ -60,6 +71,7 @@ interface Token {
 interface Props {
   network: string;
   tokens: Token[];
+  networks: Network[];
   setIsLoggedIn: (status: boolean) => void;
 }
 
@@ -74,10 +86,21 @@ const SearchToken: React.FC<Props> = props => {
   const [tokens, setTokens] = useState(props.tokens);
   const [currentBalance, setCurrentBalance] = useState('');
   const location = useLocation();
-
+  const [defaultTokenAddress, setDefaultTokenAddress] = useState('');
+  const [selectedToken, setSelectedToken] = useState<Token | null>(null);
+  const handleTokenClick = (token: Token) => {
+    setSelectedToken(token); // Set the selected token
+    setOpen(true);
+    // toggleDrawer(true); // Open the drawer when a token is clicked
+  };
+  console.log('props in search', props);
   useEffect(() => {
     const data = location.state;
+    const network = props.networks.find(network => network.networkName === props.network);
+    console.log('network', props.network, network, network?.defaultTokenAddress);
+
     setCurrentBalance(data.currentBalance);
+    setDefaultTokenAddress(network?.defaultTokenAddress || '');
   }, [location.state]);
   const handleBackClick = () => {
     navigate('/home'); // Navigate back to the previous page
@@ -87,7 +110,7 @@ const SearchToken: React.FC<Props> = props => {
   const [open, setOpen] = React.useState(false);
   const toggleDrawer = (newOpen: boolean) => () => {
     console.log('hebheasasas');
-    // setOpen(newOpen);
+    setOpen(newOpen);
   };
   const container = typeof window !== undefined ? () => window.document.body : undefined;
 
@@ -107,7 +130,9 @@ const SearchToken: React.FC<Props> = props => {
   const filteredTokens = tokens.filter(token => token.tokenName.toLowerCase().includes(searchQuery.toLowerCase()));
 
   const gotoSendToken = () => {
-    navigate('/send-token', { state: { currentBalance } });
+    if (selectedToken) {
+      navigate('/send-token', { state: { selectedToken } }); // Pass selected token details
+    }
   };
 
   return (
@@ -123,7 +148,7 @@ const SearchToken: React.FC<Props> = props => {
           <div className="flex justify-center items-center w-full">
             <TextField
               value={searchQuery}
-              onChange={handleSearchChange} // This will trigger the search on typing
+              onChange={handleSearchChange} // Trigger the search on typing
               placeholder="Search Tokens"
               variant="outlined"
               className="w-full bg-white py-4"
@@ -158,22 +183,29 @@ const SearchToken: React.FC<Props> = props => {
               }}
             />
           </div>
-          {/* <p className="clearsans text-base font-bold flex justify-center w-3/4">Import Token</p> */}
         </div>
       </div>
-      <Box className="px-4 py-2 w-full mt-2">
-        {filteredTokens.length > 0 ? (
+
+      {/* Scrollable Content */}
+      <Box
+        className="px-4 py-2 w-full mt-2"
+        sx={{
+          maxHeight: '100%', // Adjust this as needed for half-height constraint
+          overflowY: 'auto', // Enables vertical scroll
+        }}>
+        {filteredTokens.length === 0 ? (
+          <p className="text-gray-500 w-full flex justify-center text-base">No Results found</p>
+        ) : (
           filteredTokens.map(token =>
             // Ensure the conditions are checked before rendering the token box
             props.network.toLowerCase() === token.networkName.toLowerCase() ||
             (token.tokenAddress === 'klp-6b616c70616363-cc' &&
               props.network.toLowerCase() === token.networkName.toLowerCase()) ? (
               <Box
-                key={token.enrollmentId}
-                onClick={() => setOpen(true)}
+                onClick={() => handleTokenClick(token)}
                 className="flex py-4 border-b border-gray-200 cursor-pointer Clearsans hover:bg-gray-100 transition-colors duration-200">
                 {/* Token Logo */}
-                {token.tokenAddress === 'klp-6b616c70616363-cc' ? (
+                {defaultTokenAddress === token.tokenAddress ? (
                   <img src={giniLogo} alt={token.tokenAddress} className="w-8 h-8" />
                 ) : token.logo ? (
                   <img src={token.logo} alt={token.tokenAddress} className="w-8 h-8" />
@@ -195,8 +227,6 @@ const SearchToken: React.FC<Props> = props => {
               </Box>
             ) : null,
           )
-        ) : (
-          <p className="text-gray-500">No tokens found</p>
         )}
       </Box>
 
@@ -259,6 +289,7 @@ const mapStateToProps = (state: any) => {
     password: state.passwordReducer.password,
     tokens: state.passwordReducer.tokens,
     network: state.passwordReducer.network,
+    networks: state.passwordReducer.networks,
     // isBalanceHidden: state.passwordReducer.isBalanceHidden
   };
 };

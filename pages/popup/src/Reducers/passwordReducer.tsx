@@ -118,13 +118,13 @@ const initialState: {
       channelName: 'kalptantra',
       nglChannelName: 'prod-test-mainnet',
       isTestNet: true,
-      defaultTokenAddress: 'kalpacc',
+      defaultTokenAddress: 'klp-6b616c70616363-cc',
     },
   ],
   tokens: [
     {
       decimals: 0,
-      tokenAddress: 'kalpacc',
+      tokenAddress: 'klp-6b616c70616363-cc',
       enrollmentId: '',
       networkName: 'Kalp Testnet',
       tokenName: 'GINI',

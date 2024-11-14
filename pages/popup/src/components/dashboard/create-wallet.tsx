@@ -26,9 +26,10 @@ import { getSeedPhrase } from 'kalp-wallet-ts';
 import { setPassword, setSeedPhrase } from '@src/Action/passwordAction';
 import { useNavigate } from 'react-router-dom';
 import { VisibilityOffPassword, VisibilityPassword } from '../assets/transactions-list';
-import { encryptText } from '@src/utils/encryption';
+import { decryptText, encryptText } from '@src/utils/encryption';
 // Define Props interface
 interface CreatePasswordProps {
+  password: string;
   setPassword: (password: string, arg1: string, arg2: number, arg3: boolean, arg4: boolean) => void;
   setSeedPhrase: (seedPhrase: string, arg1: number) => void;
 }
@@ -38,12 +39,11 @@ const CreatePassword: React.FC<CreatePasswordProps> = props => {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [anchorEl, setAnchorEl] = useState(null);
-
   const handleClickShowPassword = () => setShowPassword(!showPassword);
   const handleClickShowConfirmPassword = () => setShowConfirmPassword(!showConfirmPassword);
   const [strength, setStrength] = useState(0);
-  const [password, setPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
+  const [password, setPassword] = useState(decryptText(props.password));
+  const [confirmPassword, setConfirmPassword] = useState(decryptText(props.password));
   const getStrengthLabel = (strength: any) => {
     switch (strength) {
       case 0:
@@ -191,9 +191,16 @@ const CreatePassword: React.FC<CreatePasswordProps> = props => {
   return (
     <>
       <div className="basis-1/6 flex mb-6 clearsans">
-        <div onClick={() => window.location.reload()} className="flex justify-center cursor-pointer">
-          <ArrowBackIos className="mr-2 text-black" />
-          <a href="#/dash/wallet-setup" className="text-black font-semibold text-base hover:text-gray-800">
+        <div className="flex justify-center">
+          <ArrowBackIos
+            onClick={() => navigate('/dash/wallet-setup', { state: { op: 'createNewWallet' } })}
+            className="mr-2 text-black cursor-pointer"
+          />
+          <a
+            onClick={() => navigate('/dash/wallet-setup', { state: { op: 'createNewWallet' } })}
+            href="#/dash/wallet-setup"
+            className="text-black font-semibold text-base hover:text-gray-800"
+            style={{ height: '1rem', lineHeight: 'normal' }}>
             Go back
           </a>
         </div>

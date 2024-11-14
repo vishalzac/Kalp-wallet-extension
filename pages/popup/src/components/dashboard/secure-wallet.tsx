@@ -4,7 +4,7 @@ import SignupStepper from './../stepper';
 import { connect } from 'react-redux';
 import { IconButton, Snackbar } from '@mui/material';
 import { setSeedPhrase } from '@src/Action/passwordAction';
-import { ContentCopy, VisibilityOff, Visibility, Check } from '@mui/icons-material';
+import { ContentCopy, VisibilityOff, Visibility, Check, ArrowBackIos } from '@mui/icons-material';
 import NavBar from './nav';
 import { CopyIcon, VisibilityOffPassword, VisibilityPassword } from '../assets/transactions-list';
 
@@ -99,11 +99,19 @@ const SecureWallet: React.FC<Props> = (props: Props) => {
     });
     navigate('/dash/confirm-seed-phrase');
   };
-
+  const goBack = () => {
+    navigate('/dash/wallet-setup', { state: { op: 'createPassword' } });
+  };
   return (
     <div className="flex flex-col">
       <NavBar />
-      <div className="pt-24 p-8 w-full ClearSans">
+      <div className="basis-1/6 flex mb-6 mt-8 ml-8 clearsans">
+        <div onClick={goBack} className="flex justify-start items-center cursor-pointer">
+          <ArrowBackIos className="mr-2 text-black" />
+          <div className="text-black font-semibold text-base hover:text-gray-800">Go back</div>
+        </div>
+      </div>
+      <div className="pt-12 p-8 w-full ClearSans">
         <SignupStepper activeStep={1} />
         <div className="flex justify-center items-center">
           <div className="flex w-11/12 justify-center">

@@ -56,6 +56,7 @@ import PasswordUpdate from './components/dashboard/password-update';
 import SomethingWentWrong from './components/something-went-wrong';
 import moment from 'moment';
 import About from './components/about';
+import RemoveWalletSuccess from './components/remove-wallet-success';
 
 const Popup = () => {
   return (
@@ -171,6 +172,7 @@ const WrappedApp = () => {
               <Route path="/send-token-amount" element={<SendTokenAmount />} />
               <Route path="/confirm-import-token" element={<ConfirmImportToken />} />
               <Route path="/import-token-success" element={<ImportTokenSuccess />} />
+              <Route path="/remove-wallet-success" element={<RemoveWalletSuccess />} />
               <Route path="/add-address" element={<AddAddress />} />
               <Route path="/edit-address" element={<EditAddress />} />
               <Route path="/show-notification" element={<ShowNotification />} />

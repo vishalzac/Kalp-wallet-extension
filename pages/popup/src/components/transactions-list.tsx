@@ -23,7 +23,7 @@ interface TransactionItemProps {
   title: string;
   subtitle: string;
   date: string;
-  time: string;
+  // time: string;
   status: string;
   statusColor: string;
   amount?: string; // optional for smart contracts
@@ -42,7 +42,7 @@ const TransactionItem: React.FC<TransactionItemProps> = ({
   title,
   subtitle,
   date,
-  time,
+  // time,
   status,
   statusColor,
   amount,
@@ -57,7 +57,8 @@ const TransactionItem: React.FC<TransactionItemProps> = ({
   const navigate = useNavigate(); // Initialize useNavigate for navigation
 
   const gotoTransactionResult = (status: string, contractName: string, payloadHash: string, transactionId: string) => {
-    const createdTime = moment(`${date}, ${time}`, 'DD/MM/YYYY, HH:mm:ss A').format('MMMM D, h:mm A');
+    const createdTime = moment(`${date}`).format('MMMM D, h:mm A');
+    console.log('hello this new date', createdTime);
     const page = 'transaction-list';
     if (type === 'contract') {
       const transactionRes = {
@@ -94,9 +95,7 @@ const TransactionItem: React.FC<TransactionItemProps> = ({
       </Avatar>
       <Box className="flex-1">
         <p className="font-normal text-base">{title}</p>
-        <p className="text-xs text-gray-500 mt-2">
-          {moment(`${date}, ${time}`, 'DD/MM/YYYY, HH:mm:ss A').format('MMMM D, h:mm A')}
-        </p>
+        <p className="text-xs text-gray-500 mt-2">{moment(`${date}`).format('MMMM D, h:mm A')}</p>
         {amount && (
           <p className="text-xs font-semibold text-gray-700 mt-1">
             Amount: {amount} {currencyName}
@@ -273,8 +272,8 @@ const Transactions: React.FC<TransactionsProps> = ({ network, transactionList })
               background={background}
               title={title}
               subtitle={subtitle}
-              date={new Date(transaction.createdTime).toLocaleDateString()}
-              time={new Date(transaction.createdTime).toLocaleTimeString()}
+              date={transaction.createdTime}
+              // time={new Date(transaction.createdTime).toLocaleTimeString()}
               status={transaction.status}
               statusColor={statusColor}
               amount={transaction.token ? transaction.amount : undefined}

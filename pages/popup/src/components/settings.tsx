@@ -21,7 +21,6 @@ import ArrowBackIosIcon from '@mui/icons-material/ArrowBackIos';
 import { DeleteOutlineOutlined } from '@mui/icons-material';
 import { useNavigate } from 'react-router-dom';
 import { connect, useDispatch } from 'react-redux';
-import { resetAppState } from '@src/Action/passwordAction';
 import { Global } from '@emotion/react';
 import { VisibilityOffPassword, VisibilityPassword } from './assets/transactions-list';
 import { decryptText, encryptText } from '@src/utils/encryption';
@@ -34,7 +33,6 @@ interface SettingsProps {
 
 const Settings: React.FC<SettingsProps> = props => {
   const navigate = useNavigate(); // Initialize useNavigate for navigation
-  const dispatch = useDispatch();
 
   const handleBackClick = () => {
     navigate('/ProfileSidebar'); // Navigate back to the previous page
@@ -59,16 +57,7 @@ const Settings: React.FC<SettingsProps> = props => {
         setError('Incorrect Password');
         return;
       }
-      dispatch(resetAppState());
-      localStorage.clear();
-      chrome.runtime.sendMessage({ type: 'CLEAR_STORAGE' }, response => {
-        if (response.success) {
-          console.log('Background storage cleared.');
-          chrome.runtime.reload();
-        } else {
-          console.error('Failed to clear background storage.');
-        }
-      });
+      navigate('/remove-wallet-success');
     };
     return (
       <div className="p-4 text-center">
@@ -96,6 +85,11 @@ const Settings: React.FC<SettingsProps> = props => {
             onChange={handleCurrentPasswordChange}
             id="outlined-adornment-password"
             type={showCurrentPassword ? 'text' : 'password'}
+            onKeyDown={e => {
+              if (e.key === 'Enter') {
+                removeWallet(); // Trigger "Remove" action on Enter key
+              }
+            }}
             sx={{
               fontSize: '14px',
               fontFamily: 'ClearSans',
@@ -297,7 +291,7 @@ const Settings: React.FC<SettingsProps> = props => {
           </ListItem>
 
           <Divider />
-          <ListItem
+          {/* <ListItem
             onClick={openNetworksTab}
             style={{
               margin: '1rem',
@@ -322,7 +316,7 @@ const Settings: React.FC<SettingsProps> = props => {
             </ListItemIcon>
           </ListItem>
 
-          <Divider />
+          <Divider /> */}
           <ListItem
             onClick={gotoAbout}
             style={{

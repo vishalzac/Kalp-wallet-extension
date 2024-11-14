@@ -1,4 +1,16 @@
-import { Avatar, Badge, Box, Chip, Divider, Fab, List, ListItem, Skeleton, SwipeableDrawer } from '@mui/material';
+import {
+  Avatar,
+  Badge,
+  Box,
+  Chip,
+  Divider,
+  Fab,
+  List,
+  ListItem,
+  Skeleton,
+  SwipeableDrawer,
+  Tooltip,
+} from '@mui/material';
 import React, { useEffect, useState } from 'react';
 import { Select, Space, message } from 'antd';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -81,7 +93,7 @@ const Home: React.FC<HomeProps> = props => {
         navigate('/login');
       }
     }
-    getLatestNotifications(props.notificationLastId);
+    // getLatestNotifications(props.notificationLastId);
   });
 
   const gotoImportToken = () => {
@@ -342,7 +354,7 @@ const Home: React.FC<HomeProps> = props => {
               style={{ color: '#D7A638', backgroundColor: '#D7A63833', marginRight: '10px' }}
             />
           )} */}
-          <div
+          {/* <div
             onClick={gotoNotification}
             className="w-8 h-8 p-[5px] rounded-full justify-center items-center inline-flex hover:bg-gray-200 cursor-pointer">
             <div className="w-6 h-6 relative flex-col justify-start items-start flex">
@@ -353,7 +365,7 @@ const Home: React.FC<HomeProps> = props => {
                 <div className="w-2.5 h-2.5 absolute right-0.5 bg-[#f44336] rounded-full border border-white"></div>
               )}
             </div>
-          </div>
+          </div> */}
 
           <div className="flex items-center ml-4 space-x-2 rounded-lg">
             <Button
@@ -521,13 +533,13 @@ const Home: React.FC<HomeProps> = props => {
           </Box>
 
           <div className="flex w-full">
-            <p className="font-bold w-full text-base">
+            <p className="font-bold w-44 text-base">
               {skeletonMainBalanceLoading ? (
                 <DappCardSkeleton />
               ) : (
                 <>
                   {isBalanceHidden ? (
-                    <span className="tracking-widest text-lg w-[159.79px] h-11 text-ellipsis overflow-hidden">
+                    <span className="tracking-widest flex items-center justify-center text-lg w-[159.79px] h-11 text-ellipsis overflow-hidden">
                       **********
                     </span>
                   ) : currentBalance !== null && currentBalance !== undefined ? (
@@ -627,7 +639,9 @@ const Home: React.FC<HomeProps> = props => {
 
               {/* Token Name */}
               <Box className="flex-1 flex items-center pl-2.5">
-                <p className="text-black text-sm font-normal">{token.tokenName}</p>
+                <Tooltip title={token.tokenName}>
+                  <p className="text-black text-sm font-normal">{token.tokenName}</p>
+                </Tooltip>
               </Box>
 
               {/* Token Amount */}

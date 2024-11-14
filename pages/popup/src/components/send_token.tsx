@@ -11,6 +11,7 @@ import {
   IconButton,
   SwipeableDrawer,
   Skeleton,
+  CircularProgress,
 } from '@mui/material';
 import profileImage from './../assets/profile.png';
 import boyImage from './../assets/boy.png';
@@ -78,20 +79,21 @@ const SendToken: React.FC<SendTokenProps> = props => {
   });
   const [open, setOpen] = React.useState(false);
   const toggleDrawer = (newOpen: boolean) => () => {
-    props.networks.forEach(async (network: any) => {
-      if (selectedToken.networkName === network.networkName) {
-        const isUserRegistered = await checkUserRegistration(network.nglURL, recipientAddress, network.nglChannelName);
+    // props.networks.forEach(async (network: any) => {
+    //   if (selectedToken.networkName === network.networkName) {
+    //     const isUserRegistered = await checkUserRegistration(network.nglURL, recipientAddress, network.nglChannelName);
 
-        if (!isUserRegistered) {
-          setError(true);
-          setRecipientAddresserror('Invalid Public Address');
-          return;
-        } else {
-          setOpen(newOpen);
-        }
-      }
-    });
+    //     if (!isUserRegistered) {
+    //       setError(true);
+    //       setRecipientAddresserror('Invalid Public Address');
+    //       return;
+    //     } else {
+    setOpen(newOpen);
+    //     }
+    //   }
+    // });
   };
+  const [loading, setLoading] = useState<boolean>(false);
 
   const [openAddressBook, setOpenAddressBook] = React.useState(false);
   const [addressBook, setAddressBook] = useState([...props.addressBook]);
@@ -130,7 +132,11 @@ const SendToken: React.FC<SendTokenProps> = props => {
     setError(false);
 
     // Check if recipient address matches enrollmentId
-    if (value.length !== 40) {
+    const hexRegex = /^(0x)?[0-9A-Fa-f]+$/;
+    if (!hexRegex.test(value)) {
+      setRecipientAddresserror('Address is invalid.');
+      setIsRecipientSameAsEnrollment(true);
+    } else if (value.length !== 40) {
       setRecipientAddresserror('Address must be exactly 40 characters long');
       setIsRecipientSameAsEnrollment(true);
     } else if (value === props.enrollmentId) {
@@ -188,7 +194,7 @@ const SendToken: React.FC<SendTokenProps> = props => {
     console.log(' hebh', e.target.value);
   };
   const checkUserRegistration = async (nglURL: string, enrollmentId: string, nglChannelName: string) => {
-    // setLoading(true);
+    setLoading(true);
     setError(false);
 
     try {
@@ -208,10 +214,12 @@ const SendToken: React.FC<SendTokenProps> = props => {
       }
 
       const data = await res.json();
+      setLoading(false);
+
       return data.isregistered;
     } catch (err: any) {
       setError(err.message);
-      // setLoading(false);
+      setLoading(false);
     }
   };
 
@@ -369,7 +377,7 @@ const SendToken: React.FC<SendTokenProps> = props => {
                       : 'linear-gradient(to right, #ccc, #ddd)',
                 }}
                 className="flex w-full items-center h-14 justify-center rounded-full px-3 py-1.5 text-sm font-semibold leading-6 text-white shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">
-                Next
+                {loading ? <CircularProgress size={24} color="inherit" /> : 'Next'}
               </button>
             </div>
           </div>
@@ -477,7 +485,9 @@ const SendToken: React.FC<SendTokenProps> = props => {
         onOpen={toggleAddressDrawer(true)}
         swipeAreaWidth={drawerBleeding}
         disableSwipeToOpen={false}
-        sx={{ padding: 0 }}
+        sx={{
+          padding: 0,
+        }}
         ModalProps={{
           keepMounted: true,
         }}>
@@ -485,140 +495,137 @@ const SendToken: React.FC<SendTokenProps> = props => {
         <Box className="w-12 h-1.5 bg-[#afb4c0] rounded-[100px] mx-auto mb-3"></Box>
         <p className="my-3 text-slate-800 text-lg font-bold">Address Book</p>
 
-        <div className="flex flex-col w-full items-center">
-          <TextField
-            value={searchQuery}
-            onChange={handleSearchChange} // Trigger the search on typing
-            placeholder="Search Addresses"
-            variant="outlined"
-            className="w-full bg-white py-4"
-            InputProps={{
-              startAdornment: (
-                <InputAdornment position="start">
-                  <IconButton>
-                    <SearchIcon />
-                  </IconButton>
-                </InputAdornment>
-              ),
-            }}
-            sx={{
-              '& .MuiOutlinedInput-root': {
-                borderRadius: '8px', // Rounded corners using MUI styles
-                '& fieldset': {
-                  borderColor: '#e7e7e7', // Default border color
-                  borderWidth: '1px', // Ensure border width stays consistent
+        {/* Wrapper for scrollable content */}
+        <Box
+          sx={{
+            maxHeight: '50vh', // Limit the drawer's height to half the viewport height
+            overflowY: 'auto', // Enable scrolling if content exceeds max height
+          }}>
+          <div className="flex flex-col w-full items-center">
+            <TextField
+              value={searchQuery}
+              onChange={handleSearchChange}
+              placeholder="Search Addresses"
+              variant="outlined"
+              className="w-full bg-white py-4"
+              InputProps={{
+                startAdornment: (
+                  <InputAdornment position="start">
+                    <IconButton>
+                      <SearchIcon />
+                    </IconButton>
+                  </InputAdornment>
+                ),
+              }}
+              sx={{
+                '& .MuiOutlinedInput-root': {
+                  borderRadius: '8px',
+                  '& fieldset': {
+                    borderColor: '#e7e7e7',
+                    borderWidth: '1px',
+                  },
+                  '&:hover fieldset': {
+                    borderColor: '#e7e7e7',
+                  },
+                  '&.Mui-focused fieldset': {
+                    borderColor: '#e7e7e7',
+                    borderWidth: '1px',
+                  },
                 },
-                '&:hover fieldset': {
-                  borderColor: '#e7e7e7', // Border color on hover
+                '& .MuiInputBase-input': {
+                  fontFamily: 'Clearsans',
+                  padding: '10px 14px 10px 0',
                 },
-                '&.Mui-focused fieldset': {
-                  borderColor: '#e7e7e7', // Custom focus border color (no blue)
-                  borderWidth: '1px', // Prevent width change on focus
-                },
-              },
-              '& .MuiInputBase-input': {
-                fontFamily: 'Clearsans', // Custom font family using Tailwind
-                padding: '10px 14px 10px 0',
-              },
-            }}
-          />
+              }}
+            />
 
-          {/* Only show this box if there's a search query */}
-          {searchQuery && (
-            <Box className="mt-12 absolute w-[96.25%] bg-white shadow-lg rounded-lg z-10">
-              <Box className="py-2 px-4">
-                {filteredContacts.length > 0 ? (
-                  filteredContacts.map((contact, index) => (
-                    <Box
-                      key={contact.enrollmentId}
-                      onClick={() => {
-                        console.log(contact.enrollmentId);
-                        setRecipientAddress(contact.enrollmentId); // First, set the recipient address
-                        console.log(1, recipientAddresserror, isRecipientSameAsEnrollment);
-
-                        setRecipientAddresserror('');
-                        setIsRecipientSameAsEnrollment(false);
-                        setOpenAddressBook(false);
-                        toggleAddressDrawer(false); // Then, close the drawer
-                        console.log(2);
-                      }}
-                      className="flex px-2 py-4 border-b border-gray-200 cursor-pointer Clearsans hover:bg-gray-100 transition-colors duration-200">
-                      {skeletonLoading ? (
-                        <Skeleton variant="circular" width={40} height={40} />
-                      ) : (
-                        <img
-                          src={currentAvatar}
-                          alt={contact.enrollmentId}
-                          className="w-10 h-10 rounded-full backdrop-blur-[13px]"
-                        />
-                      )}
-
-                      <div className="flex flex-col flex-1">
-                        <Box className="flex-1 flex items-center pl-2.5">
-                          <p className="text-slate-800 text-[0.95rem] font-medium leading-tight">{contact.nickName}</p>
-                        </Box>
-
-                        <Box className="flex-1 flex items-center pl-2.5">
-                          <p className="text-[#767e93] text-[0.825rem] font-normal font-['Clear Sans'] leading-normal">
-                            {trimValue(contact.enrollmentId)}
-                          </p>
-                        </Box>
-                      </div>
-                    </Box>
-                  ))
-                ) : (
-                  <p className="text-gray-500 mt-3 w-full flex justify-center text-base Clearsans">
-                    No addresses found
-                  </p>
-                )}
-              </Box>
-            </Box>
-          )}
-        </div>
-
-        <Box className="py-2 w-full mt-2">
-          {addressBook.length > 0 ? (
-            addressBook.map((contact, index) => (
-              <Box
-                onClick={() => {
-                  console.log(contact.enrollmentId);
-                  setRecipientAddress(contact.enrollmentId); // First, set the recipient address
-                  console.log(1);
-
-                  setRecipientAddresserror('');
-                  setIsRecipientSameAsEnrollment(false);
-                  setOpenAddressBook(false);
-                  toggleAddressDrawer(false); // Then, close the drawer
-                  console.log(2); // Then, close the drawer
-                }}
-                key={contact.enrollmentId}
-                className="flex px-2 py-4 border-b border-gray-200 cursor-pointer Clearsans hover:bg-gray-100 transition-colors duration-200">
-                {skeletonLoading ? (
-                  <Skeleton variant="circular" width={40} height={40} />
-                ) : (
-                  <img
-                    src={currentAvatar}
-                    alt={contact.enrollmentId}
-                    className="w-10 h-10 rounded-full backdrop-blur-[13px]"
-                  />
-                )}
-
-                <div className="flex flex-col flex-1">
-                  <Box className="flex-1 flex items-center pl-2.5">
-                    <p className="text-slate-800 text-[0.95rem] font-medium leading-tight">{contact.nickName}</p>
-                  </Box>
-
-                  <Box className="flex-1 flex items-center pl-2.5">
-                    <p className="text-[#767e93] text-[0.825rem] font-normal font-['Clear Sans'] leading-normal">
-                      {trimValue(contact.enrollmentId)}
+            {/* Conditional display of search results */}
+            {searchQuery && (
+              <Box className="mt-12 absolute w-[96.25%] bg-white shadow-lg rounded-lg z-10">
+                <Box className="py-2 px-4">
+                  {filteredContacts.length > 0 ? (
+                    filteredContacts.map(contact => (
+                      <Box
+                        key={contact.enrollmentId}
+                        onClick={() => {
+                          setRecipientAddress(contact.enrollmentId);
+                          setRecipientAddresserror('');
+                          setIsRecipientSameAsEnrollment(false);
+                          setOpenAddressBook(false);
+                          toggleAddressDrawer(false);
+                        }}
+                        className="flex px-2 py-4 border-b border-gray-200 cursor-pointer Clearsans hover:bg-gray-100 transition-colors duration-200">
+                        {skeletonLoading ? (
+                          <Skeleton variant="circular" width={40} height={40} />
+                        ) : (
+                          <img
+                            src={currentAvatar}
+                            alt={contact.enrollmentId}
+                            className="w-10 h-10 rounded-full backdrop-blur-[13px]"
+                          />
+                        )}
+                        <div className="flex flex-col flex-1">
+                          <Box className="flex-1 flex items-center pl-2.5">
+                            <p className="text-slate-800 text-[0.95rem] font-medium leading-tight">
+                              {contact.nickName}
+                            </p>
+                          </Box>
+                          <Box className="flex-1 flex items-center pl-2.5">
+                            <p className="text-[#767e93] text-[0.825rem] font-normal font-['Clear Sans'] leading-normal">
+                              {trimValue(contact.enrollmentId)}
+                            </p>
+                          </Box>
+                        </div>
+                      </Box>
+                    ))
+                  ) : (
+                    <p className="text-gray-500 mt-3 w-full flex justify-center text-base Clearsans">
+                      No addresses found
                     </p>
-                  </Box>
-                </div>
+                  )}
+                </Box>
               </Box>
-            ))
-          ) : (
-            <p className="text-gray-500 mt-3 w-full flex justify-center text-base Clearsans">No addresses found</p>
-          )}
+            )}
+          </div>
+
+          <Box className="py-2 w-full mt-2">
+            {addressBook.length > 0 ? (
+              addressBook.map(contact => (
+                <Box
+                  onClick={() => {
+                    setRecipientAddress(contact.enrollmentId);
+                    setRecipientAddresserror('');
+                    setIsRecipientSameAsEnrollment(false);
+                    setOpenAddressBook(false);
+                    toggleAddressDrawer(false);
+                  }}
+                  key={contact.enrollmentId}
+                  className="flex px-2 py-4 border-b border-gray-200 cursor-pointer Clearsans hover:bg-gray-100 transition-colors duration-200">
+                  {skeletonLoading ? (
+                    <Skeleton variant="circular" width={40} height={40} />
+                  ) : (
+                    <img
+                      src={currentAvatar}
+                      alt={contact.enrollmentId}
+                      className="w-10 h-10 rounded-full backdrop-blur-[13px]"
+                    />
+                  )}
+                  <div className="flex flex-col flex-1">
+                    <Box className="flex-1 flex items-center pl-2.5">
+                      <p className="text-slate-800 text-[0.95rem] font-medium leading-tight">{contact.nickName}</p>
+                    </Box>
+                    <Box className="flex-1 flex items-center pl-2.5">
+                      <p className="text-[#767e93] text-[0.825rem] font-normal font-['Clear Sans'] leading-normal">
+                        {trimValue(contact.enrollmentId)}
+                      </p>
+                    </Box>
+                  </div>
+                </Box>
+              ))
+            ) : (
+              <p className="text-gray-500 mt-3 w-full flex justify-center text-base Clearsans">No addresses found</p>
+            )}
+          </Box>
         </Box>
       </SwipeableDrawer>
     </>

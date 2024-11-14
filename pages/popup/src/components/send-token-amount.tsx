@@ -24,8 +24,21 @@ interface Token {
   tokenAddress: string;
   decimals: number;
 }
+interface Network {
+  networkName: string;
+  nglURL: string;
+  channelName: string;
+  nglChannelName: string;
+  isTestNet: boolean;
+  rpcURL: string;
+  defaultTokenAddress: string;
+}
 
 interface SendTokenAmountProps {
+  network: string;
+  networks: Network[];
+  tokens: Token[];
+  certsAndKeys: Record<string, { certificate: string }>;
   enrollmentId: string;
   recents: Recent[];
 }
@@ -50,7 +63,8 @@ const SendTokenAmount: React.FC<SendTokenAmountProps> = props => {
     tokenAddress: '',
     decimals: 0,
   });
-
+  const [gasfee, setGasfee] = useState('');
+  console.log('props', props);
   useEffect(() => {
     const data = location.state;
     setSelectedToken(data.selectedToken);
@@ -58,9 +72,64 @@ const SendTokenAmount: React.FC<SendTokenAmountProps> = props => {
     setCurrentBalance((data.selectedToken.balance / Math.pow(10, data.selectedToken.decimals || 0)).toFixed(8));
   }, [location.state]);
 
+  useEffect(() => {
+    const fetchGasFee = async () => {
+      try {
+        const data = location.state;
+
+        const certificate = props.certsAndKeys[props.network]?.certificate;
+
+        const network = props.networks.find(network => network.networkName === props.network);
+
+        if (!network) {
+          throw new Error('Network not found');
+        }
+
+        const message = {
+          enrollmentID: props.enrollmentId,
+          cert: certificate,
+          channelName: network.channelName,
+          chainCodeName: data.selectedToken.tokenAddress,
+          transactionName: 'transfer',
+          transactionParams: [],
+        };
+
+        const response = await fetch(`${network.rpcURL}/gas-estimate`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(message),
+        });
+        const responseData = await response.json();
+        console.log('responseData', responseData);
+
+        // Check if response contains the estimatedGasFees
+        if (responseData.success && responseData.message.estimatedGasFees) {
+          // Convert the gas fees from wei (or whatever smallest unit is used) to the standard value (ETH)
+          const estimatedGasFeesInETH = parseFloat(responseData.message.estimatedGasFees) / Math.pow(10, 18);
+
+          // Format it to 8 decimal places
+          const formattedGasFees = estimatedGasFeesInETH.toFixed(8);
+
+          // Optionally log or handle this gas fee
+          console.log('Estimated Gas Fees:', formattedGasFees);
+          if (formattedGasFees > amount) {
+            setError(true);
+          }
+          setGasfee(formattedGasFees);
+        } else {
+          console.error('Error: Invalid response or gas fees missing');
+        }
+      } catch (error) {
+        console.error('Error fetching gas fees:', error);
+      }
+    };
+
+    fetchGasFee();
+  }, [location.state, props.network, props.networks, props.enrollmentId, props.certsAndKeys]);
+
   console.log(selectedToken);
   const handleBackClick = () => {
-    navigate('/send-token');
+    navigate('/send-token', { state: { selectedToken, recipientAddress } });
   };
 
   const handleAddressChange = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -85,7 +154,7 @@ const SendTokenAmount: React.FC<SendTokenAmountProps> = props => {
       return;
     }
 
-    console.log('valllam', value);
+    console.log('valllam', value, gasfee, amount, gasfee > amount);
     setAmount(value);
 
     // Check if amount exceeds current balance
@@ -94,6 +163,8 @@ const SendTokenAmount: React.FC<SendTokenAmountProps> = props => {
     ) {
       setError(true);
       setAmountError('Amount entered can not be more than current balance.');
+    } else if (parseFloat(gasfee) > parseFloat(value)) {
+      setError(true);
     } else {
       setError(false);
       setAmountError('');
@@ -101,7 +172,20 @@ const SendTokenAmount: React.FC<SendTokenAmountProps> = props => {
   };
 
   const handleMaxClick = () => {
-    setAmount((selectedToken.balance / Math.pow(10, selectedToken.decimals || 0)).toFixed(8));
+    const isGiniToken = selectedToken.tokenName?.toLowerCase() === 'gini';
+    const balanceAmount = selectedToken.balance / Math.pow(10, selectedToken.decimals || 0);
+    const network = props.networks.find(network => network.networkName === props.network);
+
+    // Check additional conditions
+    const shouldSubtractGasFee =
+      isGiniToken ||
+      (network?.defaultTokenAddress === selectedToken.tokenAddress &&
+        network?.networkName === props.network &&
+        parseFloat(gasfee) > balanceAmount);
+
+    const amount = shouldSubtractGasFee ? (balanceAmount - parseFloat(gasfee)).toFixed(8) : balanceAmount.toFixed(8);
+
+    setAmount(amount);
     setError(false);
   };
 
@@ -240,6 +324,10 @@ const mapStateToProps = (state: any) => {
   return {
     enrollmentId: state.passwordReducer.enrollmentId,
     recents: state.passwordReducer.recents,
+    network: state.passwordReducer.network,
+    networks: state.passwordReducer.networks,
+    certsAndKeys: state.passwordReducer.certsAndKeys,
+    tokens: state.passwordReducer.tokens,
   };
 };
 

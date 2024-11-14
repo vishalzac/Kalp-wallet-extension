@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { connect } from 'react-redux';
 import { addDapp, setIsLoggedIn } from '@src/Action/passwordAction';
 import CheckCircleOutlineOutlinedIcon from '@mui/icons-material/CheckCircleOutlineOutlined';
@@ -20,6 +20,7 @@ const ConnectDapp: React.FC<Props> = props => {
   const [dappName, setDappName] = useState('');
   const [dappToken, setDappToken] = useState('');
   const [dappURL, setDappURL] = useState('');
+  const location = useLocation();
 
   console.log('hello props', props);
   const gotoConnectingDapp = () => {
@@ -41,6 +42,14 @@ const ConnectDapp: React.FC<Props> = props => {
   useEffect(() => {
     const handleMessage = (request: any, sender: any, sendResponse: any) => {
       if (request.msg === 'connect_wallet') {
+        const isLoggedIn = localStorage.getItem('isLoggedIn');
+        const isSignedUp = localStorage.getItem('isSignedUp');
+        // Check if isLoggedIn is either null, undefined, or "false" (string form)
+        if (isSignedUp === 'true') {
+          if (!isLoggedIn || isLoggedIn === 'false') {
+            navigate('/login', { state: { op: '/connect-dapp', requestData: request } });
+          }
+        }
         // Store the request data in the state variable
         setWalletData(request.data);
         console.log('request.data', request.data);
@@ -58,6 +67,17 @@ const ConnectDapp: React.FC<Props> = props => {
       chrome.runtime.onMessage.removeListener(handleMessage);
     };
   }, []);
+  useEffect(() => {
+    const requestData = location.state?.requestData;
+    if (requestData) {
+      setWalletData(requestData.data);
+      console.log('requestData.data', requestData.data);
+      setDappIcon(requestData.data.dappIcon);
+      setDappName(requestData.data.dappName);
+      setDappToken(requestData.data.dappToken);
+      setDappURL(requestData.data.dappURL);
+    }
+  }, [location.state]);
 
   console.log('props network', props);
   const [skeletonLoading, setskeletonLoading] = useState(true);
@@ -71,8 +91,9 @@ const ConnectDapp: React.FC<Props> = props => {
     <div
       className="py-5 flex flex-col"
       style={{ padding: '24px 15px', width: '22.5rem', height: '37rem', display: 'flex', flexDirection: 'column' }}>
-      <div className="w-full bg-white flex justify-center">
-        <p className="text-lg font-bold">Approve Transaction Sign in Request</p>
+      <div className="w-full bg-white flex flex-col items-center justify-center">
+        <p className="text-lg font-bold">Approve Request</p>
+        <p className="text-base font-bold">{dappName} wants to connect your wallet</p>
       </div>
       {skeletonLoading ? (
         <DappCardSkeleton />

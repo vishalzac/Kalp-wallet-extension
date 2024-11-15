@@ -14,7 +14,7 @@ const ConnectingDapp: React.FC = props => {
     try {
       chrome.runtime.sendMessage({ action: 'closePopup' }, response => {
         if (response.success) {
-          console.log('Popup closed successfully.');
+          // console.log('Popup closed successfully.');
         } else {
           console.error('Failed to close the popup.');
         }
@@ -31,7 +31,7 @@ const ConnectingDapp: React.FC = props => {
     setDappName(data.dappName);
     setDappURL(data.dappURL);
 
-    console.log('data', data);
+    // console.log('data', data);
 
     setTimeout(() => {
       chrome.runtime.sendMessage({

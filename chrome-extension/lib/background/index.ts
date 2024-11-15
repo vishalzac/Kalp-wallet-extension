@@ -1,9 +1,9 @@
 import 'webextension-polyfill';
 // import { exampleThemeStorage } from '@chrome-extension-boilerplate/storage';
 let connectedDapps: any[] = [];
-console.log('connectDapp', connectedDapps);
+// console.log('connectDapp', connectedDapps);
 chrome.storage.local.get(['SCREEN_STATE'], function (result) {
-  console.log('Value currently is ', result);
+  // console.log('Value currently is ', result);
 });
 // exampleThemeStorage.get().then(theme => {
 //   console.log('theme', theme);
@@ -13,10 +13,10 @@ chrome.storage.local.get(['SCREEN_STATE'], function (result) {
 // });
 chrome.action.onClicked.addListener(tab => {
   chrome.storage.local.get(['SCREEN_STATE'], function (result) {
-    console.log('Value currently is ', result);
+    // console.log('Value currently is ', result);
     if (Object.keys(result).length === 0) {
       chrome.storage.local.clear(function () {
-        console.log('Storage cleared.');
+        // console.log('Storage cleared.');
       });
       chrome.tabs.create({ url: 'popup/index.html#/dash/wallet-setup' });
     } else if (result.SCREEN_STATE === 'PASSWORD_DONE') {
@@ -34,38 +34,38 @@ chrome.action.onClicked.addListener(tab => {
 chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
   if (request.type === 'PASSWORD_DONE') {
     chrome.storage.local.set({ SCREEN_STATE: 'PASSWORD_DONE' }, function () {
-      console.log('Value is set to ' + 'PASSWORD_DONE');
+      // console.log('Value is set to ' + 'PASSWORD_DONE');
     });
   } else if (request.type === 'SEEDPHRASE_REVEALED') {
     chrome.storage.local.set({ SCREEN_STATE: 'SEEDPHRASE_REVEALED' }, function () {
-      console.log('Value is set to ' + 'SEEDPHRASE_REVEALED');
+      // console.log('Value is set to ' + 'SEEDPHRASE_REVEALED');
     });
   } else if (request.type === 'SEEDPHRASE_CONFIRMED') {
     chrome.storage.local.set({ SCREEN_STATE: 'SEEDPHRASE_CONFIRMED' }, function () {
-      console.log('Value is set to ' + 'SEEDPHRASE_CONFIRMED');
+      // console.log('Value is set to ' + 'SEEDPHRASE_CONFIRMED');
     });
   } else if (request.type === 'ACCOUNT_UP') {
     chrome.action.setPopup({ popup: 'popup/index.html#/loading-screen' });
   } else if (request.type === 'NETWORKS_TAB') {
-    console.log('bdjbejbej hello');
+    // console.log('bdjbejbej hello');
     chrome.tabs.create({ url: 'popup/index.html#/dash/Settings' });
   } else if (request.type === 'FORGOT_PASSWORD') {
-    console.log('bdjbejbej hello');
+    // console.log('bdjbejbej hello');
     chrome.tabs.create({ url: 'popup/index.html#/dash/forgot-password' });
   } else if (request.type === 'DAPP_CONNECTED') {
     // connectedDapps.push(request.data);
-    console.log('connectedDapps', connectedDapps);
+    // console.log('connectedDapps', connectedDapps);
     chrome.storage.local.get(['connectedDapps'], function (result) {
       let currentDapps = result.connectedDapps || [];
       currentDapps.push(request.data);
       chrome.storage.local.set({ connectedDapps: currentDapps }, function () {
-        console.log('connectedDapps updated', currentDapps);
+        // console.log('connectedDapps updated', currentDapps);
       });
     });
   } else if (request.type === '') {
   } else if (request.type === 'ENROLLMENT_ID') {
     chrome.storage.local.set({ ENROLLMENT_ID: request.message }, function () {
-      console.log('Value is set to ' + request.message);
+      // console.log('Value is set to ' + request.message);
     });
   } else if (request.type === 'CLEAR_STORAGE') {
     const extensionUrl = `chrome-extension://${chrome.runtime.id}/popup/index.html#/dash/wallet-setup`;
@@ -79,7 +79,7 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
         // Open a new tab with a unique timestamp in the URL
         const uniqueUrl = `${extensionUrl}?ts=${Date.now()}`;
         chrome.storage.local.get(['SCREEN_STATE'], function (result) {
-          console.log('Value currently is thisn otonaindaj ', result);
+          // console.log('Value currently is thisn otonaindaj ', result);
         });
         // chrome.tabs.create({ url: '' }, () => {
         //   chrome.storage.local.get(['SCREEN_STATE'], function (result) {
@@ -130,7 +130,7 @@ function connectToWalletBackgroundListener(kalpWallet: KalpWallet): void {
   chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
     chrome.storage.local.get(['connectedDapps'], function (result) {
       connectedDapps = result.connectedDapps || [];
-      console.log('Initial connectedDapps', connectedDapps, request);
+      // console.log('Initial connectedDapps', connectedDapps, request);
 
       if (request.type === EVENT_LISTNER_TOPIC.SEND_TO_BACKGROUND_JS) {
         kalpWallet.ConnectToWallet(request.message);
@@ -138,7 +138,7 @@ function connectToWalletBackgroundListener(kalpWallet: KalpWallet): void {
       } else if (request.type === EVENT_LISTNER_TOPIC.SEND_TO_BACKGROUND_JS_GET_ENROLLMENT_ID) {
         const result =
           connectedDapps.length > 0 && connectedDapps.some(item => item.dappURL === request.message.dappURL);
-        console.log('result for enrolllment', result);
+        // console.log('result for enrolllment', result);
         if (!result) {
           chrome.tabs.query({}, tabs => {
             tabs.forEach(tab => {
@@ -153,7 +153,7 @@ function connectToWalletBackgroundListener(kalpWallet: KalpWallet): void {
           kalpWallet
             .GetEnrollmentId()
             .then((enrollmentId: any) => {
-              console.log('enrollmentId', enrollmentId);
+              // console.log('enrollmentId', enrollmentId);
               chrome.tabs.query({}, tabs => {
                 tabs.forEach(tab => {
                   chrome.tabs.sendMessage(tab.id ?? -1, {
@@ -172,7 +172,7 @@ function connectToWalletBackgroundListener(kalpWallet: KalpWallet): void {
       } else if (request.type === EVENT_LISTNER_TOPIC.SEND_TO_BACKGROUND_JS_WRITE_TRANSACTION) {
         const result =
           connectedDapps.length > 0 && connectedDapps.some(item => item.dappURL === request.message.dappURL);
-        console.log('helllo', result);
+        // console.log('helllo', result);
         if (!result) {
           chrome.tabs.query({}, tabs => {
             tabs.forEach(tab => {
@@ -196,7 +196,7 @@ function connectToWalletBackgroundListener(kalpWallet: KalpWallet): void {
       } else if (request.type === EVENT_LISTNER_TOPIC.SEND_TO_BACKGROUND_JS_READ_TRANSACTION) {
         const result =
           connectedDapps.length > 0 && connectedDapps.some(item => item.dappURL === request.message.dappURL);
-        console.log('result for read transaction', result);
+        // console.log('result for read transaction', result);
 
         if (!result) {
           chrome.tabs.query({}, tabs => {
@@ -228,16 +228,16 @@ let walletExtensionWindow: any = null;
 var storedValue;
 
 function ConnectToWallet(message: any) {
-  console.log('connectedDapps', connectedDapps, message);
+  // console.log('connectedDapps', connectedDapps, message);
 
   // Fetch connectedDapps from storage and use them in the callback
   chrome.storage.local.get(['connectedDapps'], function (result) {
     connectedDapps = result.connectedDapps || [];
-    console.log('Initial connectedDapps', connectedDapps);
+    // console.log('Initial connectedDapps', connectedDapps);
 
     const dappExists = connectedDapps.length > 0 && connectedDapps.some(item => item.dappURL === message.dappURL);
 
-    console.log('DApp exists:', dappExists);
+    // console.log('DApp exists:', dappExists);
 
     if (dappExists) {
       // If DApp is already connected, grant permission
@@ -337,7 +337,7 @@ function GetEnrollmentId() {
       if (chrome.runtime.lastError) {
         reject(chrome.runtime.lastError);
       } else {
-        console.log('Value currently is', result.ENROLLMENT_ID);
+        // console.log('Value currently is', result.ENROLLMENT_ID);
         resolve(result.ENROLLMENT_ID);
       }
     });
@@ -378,7 +378,7 @@ function WriteTransaction(message: any) {
             console.error('Error sending message:', chrome.runtime.lastError.message);
             // Handle error here (e.g., call callback with error object)
           } else {
-            console.log('Received response from homepage to background script:', response);
+            // console.log('Received response from homepage to background script:', response);
           }
         },
       );
@@ -386,7 +386,7 @@ function WriteTransaction(message: any) {
 
     chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
       if (request.type === `TRANSACTION_ID:${dappToken}`) {
-        console.log('Received message in html script:', request);
+        // console.log('Received message in html script:', request);
         var response = request;
         chrome.tabs.query({}, tabs => {
           tabs.forEach(tab => {
@@ -416,7 +416,7 @@ function ReadTransaction(message: any) {
   const transactionParams = transactionType.methodArgs[3];
   const methodArgs = [channelName, chainCodeName, transactionNameBalance, transactionParams];
 
-  console.log('read tansaction', methodArgs, message);
+  // console.log('read tansaction', methodArgs, message);
   setTimeout(() => {
     chrome.runtime.sendMessage(
       {
@@ -427,7 +427,7 @@ function ReadTransaction(message: any) {
         if (chrome.runtime.lastError) {
           console.error('Error sending message:', chrome.runtime.lastError.message);
         } else {
-          console.log('Received response from homepage to background script:', response);
+          // console.log('Received response from homepage to background script:', response);
           chrome.tabs.query({}, tabs => {
             tabs.forEach(tab => {
               chrome.tabs.sendMessage(tab.id ?? -1, {
@@ -443,15 +443,15 @@ function ReadTransaction(message: any) {
 }
 
 function DisconnectWallet(dappName: any) {
-  console.log('Disconnect inot');
+  // console.log('Disconnect inot');
   chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
-    console.log('Disconnect init 123');
+    // console.log('Disconnect init 123');
 
     if (request.type === `DISCONNECT_DAPP:${dappName}`) {
-      console.log('Disconnect init 12asas3', dappName);
+      // console.log('Disconnect init 12asas3', dappName);
       const currentDapps = connectedDapps.filter(dapp => dapp.dappName !== dappName);
       chrome.storage.local.set({ connectedDapps: currentDapps }, function () {
-        console.log('connectedDapps updated', currentDapps);
+        // console.log('connectedDapps updated', currentDapps);
       });
       chrome.runtime.sendMessage({
         msg: `DAPP_DISCONNECTED:${dappName}`,

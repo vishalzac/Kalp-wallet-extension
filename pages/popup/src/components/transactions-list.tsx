@@ -58,7 +58,7 @@ const TransactionItem: React.FC<TransactionItemProps> = ({
 
   const gotoTransactionResult = (status: string, contractName: string, payloadHash: string, transactionId: string) => {
     const createdTime = moment(`${date}`).format('MMMM D, h:mm A');
-    console.log('hello this new date', createdTime);
+    // console.log('hello this new date', createdTime);
     const page = 'transaction-list';
     if (type === 'contract') {
       const transactionRes = {
@@ -127,7 +127,7 @@ interface TransactionsProps {
 
 const Transactions: React.FC<TransactionsProps> = ({ network, transactionList }) => {
   const navigate = useNavigate(); // Initialize useNavigate for navigation
-  console.log('transactiollist :', transactionList);
+  // console.log('transactiollist :', transactionList);
   const [currentBalance, setCurrentBalance] = useState(0);
   const gotoSearchToken = () => {
     navigate('/search-transaction', { state: { currentBalance } });
@@ -152,7 +152,7 @@ const Transactions: React.FC<TransactionsProps> = ({ network, transactionList })
     navigate('/home'); // Navigate back to the previous page
   };
 
-  console.log('transactiollist', transactionList);
+  // console.log('transactiollist', transactionList);
   const [open, setOpen] = React.useState(false);
   const toggleDrawer = (newOpen: boolean) => () => {
     setOpen(newOpen);
@@ -182,7 +182,7 @@ const Transactions: React.FC<TransactionsProps> = ({ network, transactionList })
   const [currentFilter, setCurrentFilter] = useState<FilterStatus>('');
   const handleFilterChange = (filter: FilterStatus) => {
     setCurrentFilter(filter);
-    console.log('FIlter : ', filter);
+    // console.log('FIlter : ', filter);
     if (filter === 'Pending') {
       handleClose('Pending');
     } else if (filter === 'Failed') {
@@ -193,17 +193,17 @@ const Transactions: React.FC<TransactionsProps> = ({ network, transactionList })
 
     setIsOpen(false); // Close the dropdown box
     toggleDrawer(false)();
-    console.log('Current Filter:', filter);
+    // console.log('Current Filter:', filter);
   };
 
   const renderTransactions = (transactions: any[], filterStatus: string = '') => {
-    console.log('filterStatus:', filterStatus, transactions);
+    // console.log('filterStatus:', filterStatus, transactions);
 
     let filteredTransactions;
 
     if (filterStatus.toLowerCase() === 'success') {
       // If the filter status is 'success', show only confirmed transactions
-      console.log('Its sucess');
+      // console.log('Its sucess');
       filteredTransactions = transactions.filter(transaction => transaction.status.toLowerCase() === 'confirmed');
     } else if (filterStatus) {
       // If there is a filter status but it's not 'success', filter by that status
@@ -211,7 +211,7 @@ const Transactions: React.FC<TransactionsProps> = ({ network, transactionList })
         transaction => transaction.status.toLowerCase() === filterStatus.toLowerCase(),
       );
     } else {
-      console.log('NO filter');
+      // console.log('NO filter');
       filteredTransactions = transactions;
     }
 

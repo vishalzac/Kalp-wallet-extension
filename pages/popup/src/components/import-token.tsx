@@ -140,7 +140,7 @@ const ImportToken: React.FC<Props> = props => {
 
   useEffect(() => {
     const network = props.networks.find(network => network.networkName === props.network);
-    console.log('network', props.network, network, network?.defaultTokenAddress);
+    // console.log('network', props.network, network, network?.defaultTokenAddress);
 
     setDefaultTokenAddress(network?.defaultTokenAddress || '');
   }, []);
@@ -148,7 +148,7 @@ const ImportToken: React.FC<Props> = props => {
   const handleSearchChange = (e: any) => {
     const query = e.target.value;
     setSearchQuery(query);
-    console.log(' hebh', e.target.value);
+    // console.log(' hebh', e.target.value);
   };
 
   const handleTokenContractAddressChange = (event: any) => {
@@ -202,7 +202,7 @@ const ImportToken: React.FC<Props> = props => {
   const [verified, setVerified] = useState(false);
   const tokenDetails = async (tokenContractAddress: string) => {
     try {
-      console.log('hello tokendetails', tokenContractAddress);
+      // console.log('hello tokendetails', tokenContractAddress);
       const certificate = props.certsAndKeys[props.network]?.certificate;
       setCert(certificate || '');
 
@@ -214,7 +214,7 @@ const ImportToken: React.FC<Props> = props => {
         throw new Error('Network not found');
       }
 
-      console.log('hello tokendetails', network);
+      // console.log('hello tokendetails', network);
 
       let name = '',
         symbol = '',
@@ -236,7 +236,7 @@ const ImportToken: React.FC<Props> = props => {
         setIsError(true);
         setHelperText('Contract address not found');
         setLoading(false);
-        console.log(e.message);
+        // console.log(e.message);
       }
 
       try {
@@ -256,7 +256,7 @@ const ImportToken: React.FC<Props> = props => {
         setHelperText('Contract address not found');
         setLoading(false);
 
-        console.log(e.message);
+        // console.log(e.message);
       }
 
       try {
@@ -272,7 +272,7 @@ const ImportToken: React.FC<Props> = props => {
           [''],
         );
       } catch (e: any) {
-        console.log(e.message);
+        // console.log(e.message);
       }
 
       try {
@@ -288,10 +288,10 @@ const ImportToken: React.FC<Props> = props => {
           [enrollmentID],
         );
       } catch (e: any) {
-        console.log(e.message);
+        // console.log(e.message);
       }
 
-      console.log('hello tokendetails', name, symbol);
+      // console.log('hello tokendetails', name, symbol);
 
       if (name !== '' || symbol !== '') {
         setIsDisabled(true);
@@ -305,7 +305,7 @@ const ImportToken: React.FC<Props> = props => {
       setBalanceOf(balance);
       setDecimals(decimals);
     } catch (e: any) {
-      console.log(e.message);
+      // console.log(e.message);
     } finally {
       setLoading(false);
     }
@@ -334,10 +334,10 @@ const ImportToken: React.FC<Props> = props => {
   const handleChange = (event: React.SyntheticEvent, newValue: number) => {
     setValue(newValue);
   };
-  console.log('props', props);
+  // console.log('props', props);
   const [open, setOpen] = React.useState(false);
   const toggleDrawer = (newOpen: boolean) => () => {
-    console.log('hebheasasas');
+    // console.log('hebheasasas');
     setOpen(newOpen);
   };
   const container = typeof window !== undefined ? () => window.document.body : undefined;
@@ -376,7 +376,7 @@ const ImportToken: React.FC<Props> = props => {
         [''],
       );
     } catch (e: any) {
-      console.log(e.message);
+      // console.log(e.message);
     }
 
     try {
@@ -392,7 +392,7 @@ const ImportToken: React.FC<Props> = props => {
         [enrollmentID],
       );
     } catch (e: any) {
-      console.log(e.message);
+      // console.log(e.message);
     }
     const currentBalance = Number((balance / Math.pow(10, decimals || 0)).toFixed(8));
     if (selectedToken) {

@@ -46,19 +46,19 @@ interface LoadingProps {
 const LoadingScreen: React.FC<LoadingProps> = props => {
   const [currentBalance, setCurrentBalance] = useState(0);
   const navigate = useNavigate();
-  console.log('props', props);
+  // console.log('props', props);
   const [decimals, setDecimals] = useState(0);
   useEffect(() => {
-    console.log('props in loading-screen', props, moment().format('YYYY-MM-DD HH:mm:ss.SSS'));
+    // console.log('props in loading-screen', props, moment().format('YYYY-MM-DD HH:mm:ss.SSS'));
     const fetchBalanceForToken = async () => {
       props.networks.forEach(network => {
-        console.log('network', network);
+        // console.log('network', network);
         const privateKeyString = props.pemPrivateKey;
         const certificate = props.certsAndKeys[network.networkName]?.certificate;
 
         props.tokens.forEach(async token => {
           if (token.networkName === network.networkName) {
-            console.log('network with token', network, token);
+            // console.log('network with token', network, token);
             let decimals;
             try {
               decimals = await evaluateTransaction(
@@ -100,7 +100,7 @@ const LoadingScreen: React.FC<LoadingProps> = props => {
     fetchBalanceForToken();
   }, [props.network]);
   const gotoSendToken = (formattedBalance: number, decimals: number) => {
-    console.log('formateeted balance', formattedBalance, props);
+    // console.log('formateeted balance', formattedBalance, props);
     navigate('/home', { state: { currentBalance: formattedBalance, decimals } }); // Pass selected token details
   };
   return (

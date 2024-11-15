@@ -57,7 +57,7 @@ const RemoveWalletSuccess: React.FC<Props> = props => {
       localStorage.clear();
       chrome.runtime.sendMessage({ type: 'CLEAR_STORAGE' }, response => {
         if (response.success) {
-          console.log('Background storage cleared.');
+          // console.log('Background storage cleared.');
           chrome.runtime.reload();
         } else {
           console.error('Failed to clear background storage.');

@@ -45,7 +45,7 @@ interface AddressBookProps {
 }
 
 const AddressBook: React.FC<AddressBookProps> = props => {
-  console.log(props);
+  // console.log(props);
   const navigate = useNavigate(); // Initialize useNavigate for navigation
   const dispatch = useDispatch();
   const [addressBook, setAddressBook] = useState([...props.addressBook]);
@@ -87,7 +87,7 @@ const AddressBook: React.FC<AddressBookProps> = props => {
   const handleSearchChange = (e: any) => {
     const query = e.target.value;
     setSearchQuery(query);
-    console.log(' hebh', e.target.value);
+    // console.log(' hebh', e.target.value);
   };
 
   const [showSearch, setShowSearch] = useState(false);

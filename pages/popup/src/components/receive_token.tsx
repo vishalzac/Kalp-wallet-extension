@@ -30,7 +30,7 @@ const ReceiveToken: React.FC<ReceiveTokenProps> = props => {
   const [messageApi, contextHolder] = message.useMessage();
   const handleCopy = () => {
     navigator.clipboard.writeText(enrollmentID).then(() => {
-      console.log('Public address copied to clipboard');
+      // console.log('Public address copied to clipboard');
       messageApi.info('Public address copied!');
     });
   };

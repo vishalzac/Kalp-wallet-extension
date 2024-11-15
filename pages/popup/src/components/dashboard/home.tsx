@@ -47,11 +47,11 @@ interface HomeProps {
 }
 
 const HomeDash: React.FC<HomeProps> = props => {
-  console.log('seephrase props', props);
+  // console.log('seephrase props', props);
   chrome.runtime.onMessage.addListener(function (message, sender, sendResponse) {
-    console.log('hello home');
+    // console.log('hello home');
     if (message.msg === 'LOGOUT_WEB') {
-      console.log('hello LOGOUT_WEB', props.isLoggedIn);
+      // console.log('hello LOGOUT_WEB', props.isLoggedIn);
 
       navigate('/dash/login');
     } else if (message.msg === 'LOGIN_WEB') {
@@ -136,7 +136,7 @@ const HomeDash: React.FC<HomeProps> = props => {
   };
   const [enrollmentID, setEnrollmentID] = useState(props.enrollmentId);
   const handleChange = (value: string) => {
-    console.log(`selected ${value}`);
+    // console.log(`selected ${value}`);
   };
   const [isBalanceHidden, setIsBalanceHidden] = useState(true);
   const [currentBalance, setCurrentBalance] = useState(0);
@@ -153,21 +153,21 @@ const HomeDash: React.FC<HomeProps> = props => {
 
   const handleCopy = () => {
     navigator.clipboard.writeText(enrollmentID).then(() => {
-      console.log('Enrollment ID copied to clipboard');
+      // console.log('Enrollment ID copied to clipboard');
       messageApi.info('EnrollmentID copied!');
     });
   };
 
   const handleDelete = () => {
     navigator.clipboard.writeText(enrollmentID).then(() => {
-      console.log('Enrollment ID copied to clipboard');
+      // console.log('Enrollment ID copied to clipboard');
       messageApi.info('EnrollmentID copied!');
     });
   };
 
   useEffect(() => {
     const hasSeenDialog = localStorage.getItem('hasSeenDialog');
-    console.log('hasseen', hasSeenDialog);
+    // console.log('hasseen', hasSeenDialog);
     if (hasSeenDialog !== 'true') {
       setOpen(true);
     } else {

@@ -36,7 +36,7 @@ const Login: React.FC<Props> = props => {
   const [requestData, setRequestData] = useState();
   const handleClickShowPassword = () => setShowPassword(!showPassword);
   useEffect(() => {
-    console.log('loactioaj', location);
+    // console.log('loactioaj', location);
     if (location.state && location.state.op) {
       const { op } = location.state;
       setOp(op);
@@ -65,7 +65,7 @@ const Login: React.FC<Props> = props => {
   }, [showSuccessMessage]);
   const handleUnlock = (event: any) => {
     event.preventDefault();
-    console.log('passwir', password, decryptText(props.password));
+    // console.log('passwir', password, decryptText(props.password));
     if (password !== decryptText(props.password)) {
       setError('Passwords do not match');
       return;
@@ -78,7 +78,7 @@ const Login: React.FC<Props> = props => {
         msg: 'LOGIN_WEB',
       },
       response => {
-        console.log('Message sent, response received:', response);
+        // console.log('Message sent, response received:', response);
         if (op) {
           navigate(op, { state: { requestData: requestData } });
         } else {

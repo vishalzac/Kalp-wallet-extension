@@ -128,7 +128,7 @@ const ConfirmSendToken: React.FC<Props> = props => {
           body: JSON.stringify(message),
         });
         const responseData = await response.json();
-        console.log('responseData', responseData);
+        // console.log('responseData', responseData);
 
         // Check if response contains the estimatedGasFees
         if (responseData.success && responseData.message.estimatedGasFees) {
@@ -139,7 +139,7 @@ const ConfirmSendToken: React.FC<Props> = props => {
           const formattedGasFees = estimatedGasFeesInETH.toFixed(8);
 
           // Optionally log or handle this gas fee
-          console.log('Estimated Gas Fees:', formattedGasFees);
+          // console.log('Estimated Gas Fees:', formattedGasFees);
           handleAmountChange(formattedGasFees, data.amount, data.currentBalance);
           setskeletonGasLoading(false); // Assuming you have loading states
           setGasfee(formattedGasFees); // Assuming setGasfee is your state setter
@@ -162,7 +162,7 @@ const ConfirmSendToken: React.FC<Props> = props => {
   };
   const [open, setOpen] = React.useState(false);
   const toggleDrawer = (newOpen: boolean) => () => {
-    console.log('hello boys', newOpen);
+    // console.log('hello boys', newOpen);
 
     setOpen(newOpen);
   };
@@ -182,7 +182,7 @@ const ConfirmSendToken: React.FC<Props> = props => {
       setCurrentPassword(newPassword);
     };
 
-    console.log('props from send', props);
+    // console.log('props from send', props);
     const [error, setError] = useState('');
 
     const handleClickShowCurrentPassword = () => setShowCurrentPassword(!showCurrentPassword);
@@ -228,7 +228,7 @@ const ConfirmSendToken: React.FC<Props> = props => {
           [recipientAddress, numericAmount],
         );
 
-        console.log('make transaction', makeTransaction);
+        // console.log('make transaction', makeTransaction);
         props.addTransaction(
           moment().format(),
           selectedToken.tokenName,
@@ -400,7 +400,7 @@ const ConfirmSendToken: React.FC<Props> = props => {
   const handleAmountChange = (gasfee: any, amount: any, currentBalance: any) => {
     const isGiniToken = selectedToken.tokenName?.toLowerCase() === 'gini';
     const network = props.networks.find(network => network.networkName === props.network);
-    console.log('ghe,ml,m', gasfee, amount, currentBalance, isGiniToken);
+    // console.log('ghe,ml,m', gasfee, amount, currentBalance, isGiniToken);
     // Check if gas fee should be subtracted
     const shouldSubtractGasFee =
       isGiniToken ||

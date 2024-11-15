@@ -31,7 +31,7 @@ const UserProfile: React.FC<UserProfileProps> = props => {
   const [messageApi, contextHolder] = message.useMessage();
   const handleCopy = () => {
     navigator.clipboard.writeText(enrollmentID).then(() => {
-      console.log('Public address copied to clipboard');
+      // console.log('Public address copied to clipboard');
       messageApi.info('Public address copied!');
     });
   };
@@ -46,7 +46,7 @@ const UserProfile: React.FC<UserProfileProps> = props => {
     localStorage.clear();
     chrome.runtime.sendMessage({ type: 'CLEAR_STORAGE' }, response => {
       if (response.success) {
-        console.log('Background storage cleared.');
+        // console.log('Background storage cleared.');
         chrome.runtime.reload();
       } else {
         console.error('Failed to clear background storage.');

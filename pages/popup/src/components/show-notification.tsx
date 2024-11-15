@@ -41,7 +41,7 @@ const ShowNotification: React.FC = props => {
 
   useEffect(() => {
     const data = location.state;
-    console.log('data', data);
+    // console.log('data', data);
     setTitle(data.title);
     setDescription(data.description);
   }, [location.state]);

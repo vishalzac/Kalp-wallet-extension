@@ -176,7 +176,7 @@ const TransactionItem: React.FC<TransactionItemProps> = ({
 
 // const SearchTransaction: React.FC<Props> = props => {
 const SearchTransaction: React.FC<TransactionsProps> = ({ transactionList }) => {
-  console.log('transactiollist', transactionList);
+  // console.log('transactiollist', transactionList);
 
   const navigate = useNavigate(); // Initialize useNavigate for navigation
   //   const [tokens, setTokens] = useState(props.tokens);
@@ -207,7 +207,7 @@ const SearchTransaction: React.FC<TransactionsProps> = ({ transactionList }) => 
   const handleSearchChange = (e: any) => {
     const query = e.target.value;
     setSearchQuery(query);
-    console.log(' hebh', e.target.value);
+    // console.log(' hebh', e.target.value);
   };
 
   //search transaction
@@ -216,7 +216,7 @@ const SearchTransaction: React.FC<TransactionsProps> = ({ transactionList }) => 
   const [currentFilter, setCurrentFilter] = useState<FilterStatus>('');
 
   const renderTransactions = (transactions: any[], filterStatus: string = '') => {
-    console.log('filterStatus:', filterStatus);
+    // console.log('filterStatus:', filterStatus);
 
     let filteredTransactions = transactions;
 

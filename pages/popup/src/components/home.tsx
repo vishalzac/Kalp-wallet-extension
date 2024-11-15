@@ -80,7 +80,7 @@ interface HomeProps {
 }
 
 const Home: React.FC<HomeProps> = props => {
-  console.log('seephrase props', props);
+  // console.log('seephrase props', props);
   const { window } = props;
   const [defaultTokenAddress, setDefaultTokenAddress] = useState('');
   const navigate = useNavigate();
@@ -133,7 +133,7 @@ const Home: React.FC<HomeProps> = props => {
 
       if (response.ok) {
         if (data.message === 'No new notifications') {
-          console.log('No new notifications');
+          // console.log('No new notifications');
           setShowNotificationDot(false);
         } else {
           // Loop through the notifications and dispatch each one to the Redux store
@@ -217,7 +217,7 @@ const Home: React.FC<HomeProps> = props => {
   };
   const [enrollmentID, setEnrollmentID] = useState(props.enrollmentId);
   const handleChange = (value: string) => {
-    console.log(`selected ${value}`);
+    // console.log(`selected ${value}`);
   };
   const [isBalanceHidden, setIsBalanceHidden] = useState(false);
   const [currentBalance, setCurrentBalance] = useState(0);
@@ -245,14 +245,14 @@ const Home: React.FC<HomeProps> = props => {
 
   const handleCopy = () => {
     navigator.clipboard.writeText(enrollmentID).then(() => {
-      console.log('Public address copied to clipboard');
+      // console.log('Public address copied to clipboard');
       messageApi.info('Public address copied!');
     });
   };
 
   const handleDelete = () => {
     navigator.clipboard.writeText(enrollmentID).then(() => {
-      console.log('Public address copied to clipboard');
+      // console.log('Public address copied to clipboard');
       messageApi.info('Public address copied!');
     });
   };
@@ -266,7 +266,7 @@ const Home: React.FC<HomeProps> = props => {
   const location = useLocation();
   const [decimals, setDecimals] = useState(0);
 
-  console.log('current balance', currentBalance);
+  // console.log('current balance', currentBalance);
   useEffect(() => {
     if (location.state) {
       const data = location.state;
@@ -275,26 +275,26 @@ const Home: React.FC<HomeProps> = props => {
         setDecimals(data.decimals);
       }
       const network = props.networks.find(network => network.networkName === props.network);
-      console.log('network', props.network, network, network?.defaultTokenAddress);
+      // console.log('network', props.network, network, network?.defaultTokenAddress);
 
       const token = props.tokens.find(
         token => token.networkName === props.network && token.tokenAddress === network?.defaultTokenAddress,
       );
-      console.log('token', token);
+      // console.log('token', token);
       setDefaultTokenAddress(network?.defaultTokenAddress || '');
-      console.log('njsnjda', network?.defaultTokenAddress);
+      // console.log('njsnjda', network?.defaultTokenAddress);
       setCurrentBalance(Number(((token?.balance || 0) / Math.pow(10, token?.decimals || 0)).toFixed(8)));
     } else {
       // If data.currentBalance doesn't exist, look for GINI token in the tokens array
       const network = props.networks.find(network => network.networkName === props.network);
-      console.log('network', props.network, network, network?.defaultTokenAddress);
+      // console.log('network', props.network, network, network?.defaultTokenAddress);
 
       const token = props.tokens.find(
         token => token.networkName === props.network && token.tokenAddress === network?.defaultTokenAddress,
       );
-      console.log('token', token);
+      // console.log('token', token);
       setDefaultTokenAddress(network?.defaultTokenAddress || '');
-      console.log('njsnjda', network?.defaultTokenAddress);
+      // console.log('njsnjda', network?.defaultTokenAddress);
       setCurrentBalance(Number(((token?.balance || 0) / Math.pow(10, token?.decimals || 0)).toFixed(8)));
     }
   }); // Add props.network as a dependency

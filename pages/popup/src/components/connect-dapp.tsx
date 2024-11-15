@@ -22,7 +22,7 @@ const ConnectDapp: React.FC<Props> = props => {
   const [dappURL, setDappURL] = useState('');
   const location = useLocation();
 
-  console.log('hello props', props);
+  // console.log('hello props', props);
   const gotoConnectingDapp = () => {
     // if (isAlreadyConnected) {
     //   return 'Already connected';
@@ -52,7 +52,7 @@ const ConnectDapp: React.FC<Props> = props => {
         }
         // Store the request data in the state variable
         setWalletData(request.data);
-        console.log('request.data', request.data);
+        // console.log('request.data', request.data);
         setDappIcon(request.data.dappIcon);
         setDappName(request.data.dappName);
         setDappToken(request.data.dappToken);
@@ -71,7 +71,7 @@ const ConnectDapp: React.FC<Props> = props => {
     const requestData = location.state?.requestData;
     if (requestData) {
       setWalletData(requestData.data);
-      console.log('requestData.data', requestData.data);
+      // console.log('requestData.data', requestData.data);
       setDappIcon(requestData.data.dappIcon);
       setDappName(requestData.data.dappName);
       setDappToken(requestData.data.dappToken);
@@ -79,7 +79,7 @@ const ConnectDapp: React.FC<Props> = props => {
     }
   }, [location.state]);
 
-  console.log('props network', props);
+  // console.log('props network', props);
   const [skeletonLoading, setskeletonLoading] = useState(true);
 
   useEffect(() => {

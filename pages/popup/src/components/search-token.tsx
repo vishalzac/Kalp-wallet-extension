@@ -93,11 +93,11 @@ const SearchToken: React.FC<Props> = props => {
     setOpen(true);
     // toggleDrawer(true); // Open the drawer when a token is clicked
   };
-  console.log('props in search', props);
+  // console.log('props in search', props);
   useEffect(() => {
     const data = location.state;
     const network = props.networks.find(network => network.networkName === props.network);
-    console.log('network', props.network, network, network?.defaultTokenAddress);
+    // console.log('network', props.network, network, network?.defaultTokenAddress);
 
     setCurrentBalance(data.currentBalance);
     setDefaultTokenAddress(network?.defaultTokenAddress || '');
@@ -109,7 +109,7 @@ const SearchToken: React.FC<Props> = props => {
 
   const [open, setOpen] = React.useState(false);
   const toggleDrawer = (newOpen: boolean) => () => {
-    console.log('hebheasasas');
+    // console.log('hebheasasas');
     setOpen(newOpen);
   };
   const container = typeof window !== undefined ? () => window.document.body : undefined;
@@ -124,7 +124,7 @@ const SearchToken: React.FC<Props> = props => {
   const handleSearchChange = (e: any) => {
     const query = e.target.value;
     setSearchQuery(query);
-    console.log(' hebh', e.target.value);
+    // console.log(' hebh', e.target.value);
   };
 
   const filteredTokens = tokens.filter(token => token.tokenName.toLowerCase().includes(searchQuery.toLowerCase()));

@@ -55,7 +55,7 @@ const EditAddress: React.FC<EditAddressProps> = props => {
   const [currentAvatar, setCurrentAvatar] = useState('');
 
   const submit = () => {
-    console.log('Address', address, nickName);
+    // console.log('Address', address, nickName);
     const hexRegex = /^(0x)?[0-9A-Fa-f]+$/;
     if (!hexRegex.test(address)) {
       console.error('Wallet  is invalid.');
@@ -88,7 +88,7 @@ const EditAddress: React.FC<EditAddressProps> = props => {
 
   useEffect(() => {
     const data = location.state;
-    console.log('data', data);
+    // console.log('data', data);
     setAddress(data.enrollmentId);
     setNickName(data.nickName);
     setCurrentAvatar(data.currentAvatar);

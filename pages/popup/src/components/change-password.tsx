@@ -101,16 +101,16 @@ const ChangePassword: React.FC<ChangePasswordProps> = props => {
   const handleSubmit = (event: any) => {
     event.preventDefault();
 
-    console.log('password', newPassword, currentPassword);
+    // console.log('password', newPassword, currentPassword);
     if (currentPassword === newPassword) {
-      console.log('abcd', newPassword);
+      // console.log('abcd', newPassword);
 
       setErrorMessage('Current Password and New Password can not be same.');
       return;
     }
 
     if (currentPassword !== decryptText(props.password)) {
-      console.log('abcd', newPassword);
+      // console.log('abcd', newPassword);
 
       setErrorMessage('Incorrect Password');
       return;
@@ -119,21 +119,21 @@ const ChangePassword: React.FC<ChangePasswordProps> = props => {
     const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^.&*()_+])[A-Za-z\d!@#$%^.&*()_+]{8,}$/;
 
     if (!newPassword.trim()) {
-      console.log('Please', newPassword);
+      // console.log('Please', newPassword);
 
       setErrorMessage('Please enter a password.');
       return;
     }
 
     if (newPassword.length < 8) {
-      console.log('enter', newPassword);
+      // console.log('enter', newPassword);
 
       setErrorMessage('Password must be at least 8 characters long.');
       return;
     }
 
     if (!newPassword.match(passwordRegex)) {
-      console.log('a', newPassword);
+      // console.log('a', newPassword);
 
       setErrorMessage(
         'Password must contain at least 1 lowercase letter, 1 uppercase letter, 1 digit, and 1 special character.',
@@ -142,7 +142,7 @@ const ChangePassword: React.FC<ChangePasswordProps> = props => {
     }
     if (currentPassword && newPassword && confirmNewPassword && isMatch) {
       setIsValid(true);
-      console.log('All conditions satisfied. Proceed with password change.');
+      // console.log('All conditions satisfied. Proceed with password change.');
       if (newPassword === confirmNewPassword && currentPassword === decryptText(props.password)) {
         props.setPassword(encryptText(newPassword), '', 1, true, true);
         localStorage.setItem('isLoggedIn', 'false');
@@ -155,16 +155,16 @@ const ChangePassword: React.FC<ChangePasswordProps> = props => {
       setIsValid(false);
     }
     if (newPassword !== confirmNewPassword && currentPassword === decryptText(props.password)) {
-      console.log('abcd', newPassword);
+      // console.log('abcd', newPassword);
 
       setErrorMessage('Passwords do not match');
       return;
     } else {
       if (localStorage.getItem('publicCertificate')) {
-        console.log('right inside');
+        // console.log('right inside');
       } else {
-        console.log('example usage call');
-        console.log('call api');
+        // console.log('example usage call');
+        // console.log('call api');
       }
     }
   };
@@ -189,13 +189,13 @@ const ChangePassword: React.FC<ChangePasswordProps> = props => {
     setErrorMessage('');
     setCurrentPassword(newPassword);
   };
-  console.log(
-    'newPassword && confirmNewPassword && isMatch',
-    newPassword && confirmNewPassword && isMatch,
-    newPassword,
-    confirmNewPassword,
-    isMatch,
-  );
+  // console.log(
+  //   'newPassword && confirmNewPassword && isMatch',
+  //   newPassword && confirmNewPassword && isMatch,
+  //   newPassword,
+  //   confirmNewPassword,
+  //   isMatch,
+  // );
 
   const handleNewPasswordChange = (event: any) => {
     const newPassword = event.target.value;

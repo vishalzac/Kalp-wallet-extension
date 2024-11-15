@@ -144,9 +144,9 @@ const ImportWallet: React.FC<ImportWalletProps> = props => {
         // }
         // createPassword();
       } else {
-        console.log('example usage call');
+        // console.log('example usage call');
         handleSubmitSeedPhrase();
-        console.log('call api');
+        // console.log('call api');
       }
     }
   };
@@ -238,27 +238,27 @@ const ImportWallet: React.FC<ImportWalletProps> = props => {
     const words = seedphrase.join(' ');
     setLoading(true);
 
-    console.log('words', words);
+    // console.log('words', words);
     if (seedphrase.length !== 12) {
       setError('Seedphrase must contain exactly 12 words.');
       setLoading(false);
     } else {
-      console.log(`seedphrase is :${seedphrase}`);
+      // console.log(`seedphrase is :${seedphrase}`);
       // Handle valid seedphrase (security note: DO NOT store seedphrase in browser storage)
-      console.log('Seedphrase:', words); // Log for debugging purposes (remove in production)
+      // console.log('Seedphrase:', words);  Log for debugging purposes (remove in production)
       const { pemPublicKey, pemPrivateKey } = await getKeyPairFromSeedPhrase(words);
-      console.log(`public is ${pemPublicKey}`);
-      console.log(`private is ${pemPrivateKey}`);
+      // console.log(`public is ${pemPublicKey}`);
+      // console.log(`private is ${pemPrivateKey}`);
       const enrollmentID = await getEnrollmentId(pemPublicKey);
-      console.log(`enrollmentID is :${enrollmentID}`);
+      // console.log(`enrollmentID is :${enrollmentID}`);
       const createCSRKey = createCsr(enrollmentID, pemPrivateKey, pemPublicKey);
-      console.log(`createCSRKey is :${createCSRKey}`);
+      // console.log(`createCSRKey is :${createCSRKey}`);
       chrome.runtime.sendMessage({
         type: `ENROLLMENT_ID`,
         message: enrollmentID,
       });
       const userSecret = await getSecret(enrollmentID);
-      console.log(`secret is :${userSecret}`);
+      // console.log(`secret is :${userSecret}`);
 
       const certificates = await Promise.all(
         props.networks.map(async (network: any) => {
@@ -275,7 +275,7 @@ const ImportWallet: React.FC<ImportWalletProps> = props => {
             userSecret,
             createCSRKey,
           );
-          console.log(`enrollCsr data for ${network.networkName}: ${certificate}`);
+          // console.log(`enrollCsr data for ${network.networkName}: ${certificate}`);
           return { networkName: network.networkName, certificate };
         }),
       );

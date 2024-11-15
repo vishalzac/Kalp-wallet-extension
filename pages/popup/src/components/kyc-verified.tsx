@@ -37,7 +37,7 @@ const KYCVerified: React.FC<Props> = props => {
       });
 
       const data = await response.json();
-      console.log('KYC data', data, data.status);
+      // console.log('KYC data', data, data.status);
       if (data.status === 200) {
         props.setKYCed(true, 5);
       }

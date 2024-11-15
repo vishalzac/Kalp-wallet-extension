@@ -24,7 +24,7 @@ const ConfirmationScreen: React.FC = () => {
   };
   useEffect(() => {
     const data = location.state;
-    console.log(data);
+    // console.log(data);
     setDate(data.createdTime);
     setStatus(data.status);
     setPayloadHash(data.payloadHash);

@@ -88,7 +88,7 @@ const ViewSeedPhrase: React.FC<ViewSeedPhraseProps> = props => {
       setError('Passwords do not match');
       return;
     }
-    console.log('isHidden', isHidden);
+    // console.log('isHidden', isHidden);
     setIsHidden(!isHidden);
     setOpen(false);
     // toggleDrawer(false);
@@ -96,7 +96,7 @@ const ViewSeedPhrase: React.FC<ViewSeedPhraseProps> = props => {
   useEffect(() => {
     const seed = props.seedPhrase;
     const seedArray = seed.split(' ');
-    console.log(`Seed is: ${seed}`);
+    // console.log(`Seed is: ${seed}`);
     setSeedPhrase(seedArray);
   });
   const handleClick = (index: number) => {
@@ -110,7 +110,7 @@ const ViewSeedPhrase: React.FC<ViewSeedPhraseProps> = props => {
   const [open, setOpen] = React.useState(false);
   const [copyOpen, setCopyOpen] = React.useState(false);
   const toggleDrawer = (newOpen: boolean) => () => {
-    console.log('hello boys', newOpen);
+    // console.log('hello boys', newOpen);
     // if (!newOpen) {
     //   setShowNewComponent(false);
     // }

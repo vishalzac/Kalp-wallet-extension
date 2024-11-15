@@ -64,7 +64,7 @@ const SendTokenAmount: React.FC<SendTokenAmountProps> = props => {
     decimals: 0,
   });
   const [gasfee, setGasfee] = useState('');
-  console.log('props', props);
+  // console.log('props', props);
   useEffect(() => {
     const data = location.state;
     setSelectedToken(data.selectedToken);
@@ -100,7 +100,7 @@ const SendTokenAmount: React.FC<SendTokenAmountProps> = props => {
           body: JSON.stringify(message),
         });
         const responseData = await response.json();
-        console.log('responseData', responseData);
+        // console.log('responseData', responseData);
 
         // Check if response contains the estimatedGasFees
         if (responseData.success && responseData.message.estimatedGasFees) {
@@ -111,7 +111,7 @@ const SendTokenAmount: React.FC<SendTokenAmountProps> = props => {
           const formattedGasFees = estimatedGasFeesInETH.toFixed(8);
 
           // Optionally log or handle this gas fee
-          console.log('Estimated Gas Fees:', formattedGasFees);
+          // console.log('Estimated Gas Fees:', formattedGasFees);
           if (formattedGasFees > amount) {
             setError(true);
           }
@@ -127,7 +127,7 @@ const SendTokenAmount: React.FC<SendTokenAmountProps> = props => {
     fetchGasFee();
   }, [location.state, props.network, props.networks, props.enrollmentId, props.certsAndKeys]);
 
-  console.log(selectedToken);
+  // console.log(selectedToken);
   const handleBackClick = () => {
     navigate('/send-token', { state: { selectedToken, recipientAddress } });
   };
@@ -154,7 +154,7 @@ const SendTokenAmount: React.FC<SendTokenAmountProps> = props => {
       return;
     }
 
-    console.log('valllam', value, gasfee, amount, gasfee > amount);
+    // console.log('valllam', value, gasfee, amount, gasfee > amount);
     setAmount(value);
 
     // Check if amount exceeds current balance

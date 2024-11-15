@@ -38,7 +38,7 @@ const ConnectedDapp: React.FC<ConnectedDappProps> = props => {
     });
     props.removeDapp(dappName);
     chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
-      console.log('Disconnect init 123');
+      // console.log('Disconnect init 123');
 
       if (request.msg === `DAPP_DISCONNECTED:${dappName}`) {
         navigate('/connected-dapps', { state: { showSuccessMessage: true } });
@@ -48,7 +48,7 @@ const ConnectedDapp: React.FC<ConnectedDappProps> = props => {
 
   useEffect(() => {
     const data = location.state as Dapp; // Ensure data is typed as Dapp
-    console.log(data);
+    // console.log(data);
     if (data) {
       setDapp(data);
     } else {

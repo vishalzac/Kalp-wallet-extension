@@ -27,7 +27,7 @@ interface Notification {
 }
 
 const NotificationItem: React.FC<NotificationItemProps> = ({ icon, title, description, date, time, latest }) => {
-  console.log('details for notification', icon, title, description, date, time, latest);
+  // console.log('details for notification', icon, title, description, date, time, latest);
   const navigate = useNavigate(); // Initialize useNavigate for navigation
   const [showFullDescription, setShowFullDescription] = useState(false);
 
@@ -40,11 +40,11 @@ const NotificationItem: React.FC<NotificationItemProps> = ({ icon, title, descri
   const displayedDescription = isLongDescription && !showFullDescription ? description.slice(0, 48) : description;
 
   const showNotification = (title: string, description: string) => {
-    console.log('title', title, description);
+    // console.log('title', title, description);
     navigate('/show-notification', { state: { title, description } });
   };
 
-  console.log('date', date, time);
+  // console.log('date', date, time);
   return (
     <Box
       onClick={() => {
@@ -119,7 +119,7 @@ const Notifications: React.FC<NotificationsProps> = props => {
     navigate('/home'); // Navigate back to the previous page
   };
 
-  console.log('notificationList', props.notificationList, props.notificationLastId);
+  // console.log('notificationList', props.notificationList, props.notificationLastId);
   useEffect(() => {
     const latestNotification =
       props.notificationList.length > 0
@@ -170,10 +170,10 @@ const Notifications: React.FC<NotificationsProps> = props => {
 
       if (response.ok) {
         if (data.message === 'No new notifications') {
-          console.log('No new notifications');
+          // console.log('No new notifications');
         } else {
           // Loop through the notifications and dispatch each one to the Redux store
-          console.log('data', data);
+          // console.log('data', data);
           data.forEach((notification: Notification) => {
             if (Number(notification.id) > Number(lastID)) {
               props.addNotification(
@@ -185,7 +185,7 @@ const Notifications: React.FC<NotificationsProps> = props => {
               props.setNotificationLastId(notification.id);
             }
           });
-          console.log('props notifications', props.notificationList);
+          // console.log('props notifications', props.notificationList);
         }
       } else {
         console.error('Error fetching notifications:', data);

@@ -100,7 +100,7 @@ export const setCertsAndAddress = (
   createCSRKey: string,
   certificates: Array<{ networkName: string; certificate: string }>,
 ) => {
-  console.log('acitioio', enrollmentId, pemPrivateKey, pemPublicKey, createCSRKey, certificates);
+  // console.log('acitioio', enrollmentId, pemPrivateKey, pemPublicKey, createCSRKey, certificates);
   return {
     type: 'CERT_AND_ADDRESS_DETAILS',
     payload: {
@@ -114,7 +114,7 @@ export const setCertsAndAddress = (
 };
 
 export const setNetwork = (network: any) => {
-  console.log('net ', network);
+  // console.log('net ', network);
   return {
     type: 'NETWORK_DETAILS',
     payload: {
@@ -174,7 +174,7 @@ export const addDapp = (dappName: any, dappIcon: any, dappURL: any, connectedTim
 };
 
 export const removeDapp = (dappName: any) => {
-  console.log('remove dapp ac', dappName);
+  // console.log('remove dapp ac', dappName);
   return {
     type: 'REMOVE_DAPP',
     payload: {
@@ -228,7 +228,7 @@ export const updateNetworkField = (networkName: string, fieldName: string, newVa
 };
 
 export const addNotification = (id: string, createdTime: string, title: string, description: string) => {
-  console.log('notifications', id, createdTime, title, description);
+  // console.log('notifications', id, createdTime, title, description);
 
   return {
     type: 'ADD_NOTIFICATION',

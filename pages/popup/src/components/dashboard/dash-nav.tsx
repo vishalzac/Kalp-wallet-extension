@@ -41,7 +41,7 @@ interface Props {
 }
 
 const DashNavBar: React.FC<Props> = props => {
-  console.log('seephrase props', props);
+  // console.log('seephrase props', props);
 
   const navigate = useNavigate();
   useEffect(() => {
@@ -122,7 +122,7 @@ const DashNavBar: React.FC<Props> = props => {
   };
   const [enrollmentID, setEnrollmentID] = useState(props.enrollmentId);
   const handleChange = (value: string) => {
-    console.log(`selected ${value}`);
+    // console.log(`selected ${value}`);
   };
   const [isBalanceHidden, setIsBalanceHidden] = useState(true);
   const [currentBalance, setCurrentBalance] = useState(0);
@@ -139,14 +139,14 @@ const DashNavBar: React.FC<Props> = props => {
 
   const handleCopy = () => {
     navigator.clipboard.writeText(enrollmentID).then(() => {
-      console.log('Enrollment ID copied to clipboard');
+      // console.log('Enrollment ID copied to clipboard');
       messageApi.info('EnrollmentID copied!');
     });
   };
 
   const handleDelete = () => {
     navigator.clipboard.writeText(enrollmentID).then(() => {
-      console.log('Enrollment ID copied to clipboard');
+      // console.log('Enrollment ID copied to clipboard');
       messageApi.info('EnrollmentID copied!');
     });
   };

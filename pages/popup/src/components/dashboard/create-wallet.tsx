@@ -87,7 +87,7 @@ const CreatePassword: React.FC<CreatePasswordProps> = props => {
   const callAPI = async () => {
     try {
       const seed = await getSeedPhrase();
-      console.log(`seed is ${seed}`, seed);
+      // console.log(`seed is ${seed}`, seed);
       props.setPassword(encryptText(password), '', 1, true, true);
       localStorage.setItem('isLoggedIn', 'true');
       localStorage.setItem('isSignedUp', 'true');
@@ -105,26 +105,26 @@ const CreatePassword: React.FC<CreatePasswordProps> = props => {
   const handleSubmit = (event: any) => {
     event.preventDefault();
 
-    console.log('password', password);
+    // console.log('password', password);
 
     const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^.&*()_+])[A-Za-z\d!@#$%^.&*()_+]{8,}$/;
 
     if (!password.trim()) {
-      console.log('Please', password);
+      // console.log('Please', password);
 
       setErrorMessage('Please enter a password.');
       return;
     }
 
     if (password.length < 8) {
-      console.log('enter', password);
+      // console.log('enter', password);
 
       setErrorMessage('Password must be at least 8 characters long.');
       return;
     }
 
     if (!password.match(passwordRegex)) {
-      console.log('a', password);
+      // console.log('a', password);
 
       setErrorMessage(
         'Password must contain at least 1 lowercase letter, 1 uppercase letter, 1 digit, and 1 special character.',
@@ -132,17 +132,17 @@ const CreatePassword: React.FC<CreatePasswordProps> = props => {
       return;
     }
     if (password !== confirmPassword) {
-      console.log('abcd', password);
+      // console.log('abcd', password);
 
       setErrorMessage('Passwords do not match');
       return;
     } else {
       if (localStorage.getItem('publicCertificate')) {
-        console.log('right inside');
+        // console.log('right inside');
       } else {
-        console.log('example usage call');
+        // console.log('example usage call');
         callAPI();
-        console.log('call api');
+        // console.log('call api');
       }
     }
   };

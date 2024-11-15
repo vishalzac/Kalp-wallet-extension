@@ -127,7 +127,7 @@ const SendToken: React.FC<SendTokenProps> = props => {
 
   const handleAddressChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const value = event.target.value;
-    console.log('value rece', value);
+    // console.log('value rece', value);
     setRecipientAddress(value);
     setError(false);
 
@@ -191,7 +191,7 @@ const SendToken: React.FC<SendTokenProps> = props => {
   const handleSearchChange = (e: any) => {
     const query = e.target.value;
     setSearchQuery(query);
-    console.log(' hebh', e.target.value);
+    // console.log(' hebh', e.target.value);
   };
   const checkUserRegistration = async (nglURL: string, enrollmentId: string, nglChannelName: string) => {
     setLoading(true);

@@ -40,7 +40,7 @@ interface ConfirmSeedphraseProps {
 
 const ConfirmSeedphrase: React.FC<ConfirmSeedphraseProps> = props => {
   const navigate = useNavigate();
-  console.log('props', props);
+  // console.log('props', props);
   const [loading, setLoading] = useState<boolean>(false);
   const [seedPhrase, setSeedPhrase] = useState<string[]>(initialSeedPhrase);
   const [initialIndices, setInitialIndices] = useState<number[]>([]);
@@ -50,7 +50,7 @@ const ConfirmSeedphrase: React.FC<ConfirmSeedphraseProps> = props => {
   const [selectionOrder, setSelectionOrder] = useState<string[]>(Array(6).fill(''));
   const [allSelected, setAllSelected] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string>('');
-  console.log('selection order', selectedIndices, selectionOrder);
+  // console.log('selection order', selectedIndices, selectionOrder);
 
   const handleConfirmSeedPhrase = async () => {
     setLoading(true);

@@ -162,7 +162,7 @@ const Settings: React.FC<SettingsProps> = props => {
   const { window } = props;
   const [open, setOpen] = React.useState(false);
   const toggleDrawer = (newOpen: boolean) => () => {
-    console.log('hello boys', newOpen);
+    // console.log('hello boys', newOpen);
     if (!newOpen) {
       setShowNewComponent(false);
     }

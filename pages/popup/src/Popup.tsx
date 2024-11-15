@@ -72,7 +72,7 @@ const WrappedApp = () => {
   const logo = isLight ? 'popup/logo_vertical.svg' : 'popup/logo_vertical_dark.svg';
   const navigate = useNavigate();
   chrome.runtime.onMessage.addListener(function (message, sender, sendResponse) {
-    console.log('hello home', message.msg);
+    // console.log('hello home', message.msg);
     if (message.msg === 'LOGOUT_WEB') {
       navigate('/login');
     } else if (message.msg === 'LOGIN_WEB') {
@@ -116,7 +116,7 @@ const WrappedApp = () => {
 
   // Check if the current route starts with "/dash"
   const isDashRoute = location.pathname.startsWith('/dash');
-  console.log('bahbjnd', location);
+  // console.log('bahbjnd', location);
   return (
     <div className={`clearsans`}>
       {isDashRoute ? (

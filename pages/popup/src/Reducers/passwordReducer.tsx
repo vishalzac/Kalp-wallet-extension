@@ -163,7 +163,7 @@ const passwordReducer = (state = initialState, action: any) => {
     }
     case 'UPDATE_TOKEN_DECIMALS': {
       const { tokenAddress, decimals, networkName } = action.payload;
-      console.log('tokenAddress, balance', tokenAddress, decimals);
+      // console.log('tokenAddress, balance', tokenAddress, decimals);
       return {
         ...state,
         tokens: state.tokens.map(token =>
@@ -173,7 +173,7 @@ const passwordReducer = (state = initialState, action: any) => {
     }
     case 'UPDATE_TOKEN_BALANCE': {
       const { tokenAddress, balance, networkName } = action.payload;
-      console.log('tokenAddress, balance', tokenAddress, balance);
+      // console.log('tokenAddress, balance', tokenAddress, balance);
       return {
         ...state,
         tokens: state.tokens.map(token =>
@@ -183,7 +183,7 @@ const passwordReducer = (state = initialState, action: any) => {
     }
     case 'EDIT_ADDRESS': {
       const { enrollmentId, nickName, index } = action.payload;
-      console.log('enrollmentId, nickName, index', enrollmentId, nickName, index);
+      // console.log('enrollmentId, nickName, index', enrollmentId, nickName, index);
       return {
         ...state,
         addressBook: state.addressBook.map((contact, i) =>
@@ -279,7 +279,7 @@ const passwordReducer = (state = initialState, action: any) => {
         return acc;
       }, {});
 
-      console.log('jnjfnsjf upddyetefe certs and keeys', updatedCertsAndKeys);
+      // console.log('jnjfnsjf upddyetefe certs and keeys', updatedCertsAndKeys);
       return {
         ...state,
         enrollmentId,
@@ -325,14 +325,14 @@ const passwordReducer = (state = initialState, action: any) => {
       };
     }
     case 'REMOVE_DAPP': {
-      console.log('removing dapp', action.payload);
+      // console.log('removing dapp', action.payload);
       return {
         ...state,
         connectedDapps: state.connectedDapps.filter(dapp => dapp.dappName !== action.payload.dappName),
       };
     }
     case 'REMOVE_NETWORK': {
-      console.log('removing network', action.payload);
+      // console.log('removing network', action.payload);
       return {
         ...state,
         networks: state.networks.filter(network => network.networkName !== action.payload.networkName),
@@ -406,7 +406,7 @@ const passwordReducer = (state = initialState, action: any) => {
       };
     }
     case 'UPDATE_NETWORK_FIELD': {
-      console.log('ehbhe helo UPDATE_NETWORK_FIELD', action.payload, state.networks);
+      // console.log('ehbhe helo UPDATE_NETWORK_FIELD', action.payload, state.networks);
       return {
         ...state,
         networks: state.networks.map(network =>

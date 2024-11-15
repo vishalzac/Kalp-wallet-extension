@@ -125,7 +125,7 @@ const AddAddress: React.FC<AddAddressProps> = props => {
       return;
     }
 
-    console.log('Address', address, nickName);
+    // console.log('Address', address, nickName);
     props.addAddress(address, nickName, currentAvatar);
     navigate('/address-book');
   };

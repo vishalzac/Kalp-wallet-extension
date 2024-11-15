@@ -111,7 +111,7 @@ const CreateTransaction: React.FC<CreateTransactionProps> = props => {
     try {
       chrome.runtime.sendMessage({ action: 'closePopup' }, response => {
         if (response.success) {
-          console.log('Popup closed successfully.');
+          // console.log('Popup closed successfully.');
         } else {
           console.error('Failed to close the popup.');
         }
@@ -299,20 +299,20 @@ const CreateTransaction: React.FC<CreateTransactionProps> = props => {
         transactionNamebalance,
         transactionParams,
       );
-      console.log(`evaluateTransactionBalance is:${balance1}`, balance1);
+      // console.log(`evaluateTransactionBalance is:${balance1}`, balance1);
       return balance1;
     } catch (error: any) {
-      console.log(error.message);
+      // console.log(error.message);
     }
   };
   const [selectedTab, setSelectedTab] = useState(1);
   const [disabled, setDisabled] = useState(false);
 
   useEffect(() => {
-    console.log('props transaction', props);
+    // console.log('props transaction', props);
     const certificate = props.certsAndKeys[props.network]?.certificate;
     setCert(certificate);
-    console.log('certificate', certificate);
+    // console.log('certificate', certificate);
     const handleMessage = (request: any, sender: any, sendResponse: any) => {
       if (request.msg === 'write_transaction') {
         const isLoggedIn = localStorage.getItem('isLoggedIn');
@@ -334,9 +334,9 @@ const CreateTransaction: React.FC<CreateTransactionProps> = props => {
         setTransactionParams(request.data.methodArgs[3]);
         fetchGasFees(request.data.methodArgs);
       } else if (request.msg === `read_transaction`) {
-        console.log(`Listening to READ_TRANSACTION_BACKGROUND`);
+        // console.log(`Listening to READ_TRANSACTION_BACKGROUND`);
         let transactionType = request.data;
-        console.log(`TransactionType: ${JSON.stringify(transactionType)}`, transactionType.methodArgs[0]);
+        // console.log(`TransactionType: ${JSON.stringify(transactionType)}`, transactionType.methodArgs[0]);
 
         // Extract the first element from methodArgs array
         const channelName1 = transactionType.methodArgs[0];
@@ -378,9 +378,9 @@ const CreateTransaction: React.FC<CreateTransactionProps> = props => {
         setTransactionParams(requestData.data.methodArgs[3]);
         fetchGasFees(requestData.data.methodArgs);
       } else if (requestData?.msg === 'read_transaction') {
-        console.log(`Listening to READ_TRANSACTION_BACKGROUND`);
+        // console.log(`Listening to READ_TRANSACTION_BACKGROUND`);
         let transactionType = requestData.data;
-        console.log(`TransactionType: ${JSON.stringify(transactionType)}`, transactionType.methodArgs[0]);
+        // console.log(`TransactionType: ${JSON.stringify(transactionType)}`, transactionType.methodArgs[0]);
 
         const channelName1 = transactionType.methodArgs[0];
         const chainCodeName1 = transactionType.methodArgs[1];
@@ -389,7 +389,7 @@ const CreateTransaction: React.FC<CreateTransactionProps> = props => {
 
         const run = async () => {
           const balance = await setringData(channelName1, chainCodeName1, transactionNameBalance, transactionParams);
-          console.log(`setringData :${balance}`);
+          // console.log(`setringData :${balance}`);
           performActionsAndClose();
         };
         run();
@@ -406,7 +406,7 @@ const CreateTransaction: React.FC<CreateTransactionProps> = props => {
     });
   };
 
-  console.log('props network', props);
+  // console.log('props network', props);
   const [skeletonLoading, setskeletonLoading] = useState(true);
   const [skeletonGasLoading, setskeletonGasLoading] = useState(true);
 
@@ -443,7 +443,7 @@ const CreateTransaction: React.FC<CreateTransactionProps> = props => {
           body: JSON.stringify(message),
         });
         const responseData = await response.json();
-        console.log('responseData', responseData);
+        // console.log('responseData', responseData);
 
         // Check if response contains the estimatedGasFees
         if (responseData.success && responseData.message.estimatedGasFees) {
@@ -454,7 +454,7 @@ const CreateTransaction: React.FC<CreateTransactionProps> = props => {
           const formattedGasFees = estimatedGasFeesInETH.toFixed(8);
 
           // Optionally log or handle this gas fee
-          console.log('Estimated Gas Fees:', formattedGasFees);
+          // console.log('Estimated Gas Fees:', formattedGasFees);
 
           // Set the state with formatted gas fees
           setskeletonGasLoading(false); // Assuming you have loading states

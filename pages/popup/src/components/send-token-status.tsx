@@ -81,7 +81,7 @@ const SendTokenStatus: React.FC<Props> = props => {
   const navigate = useNavigate();
   const gotoDashBoard = () => {
     if (page === 'transaction-list') {
-      console.log('page is :', page);
+      // console.log('page is :', page);
       navigate('/transactions'); // Navigate to the /about route
     } else if (page === 'confirm-send-token') {
       navigate('/home');
@@ -91,13 +91,13 @@ const SendTokenStatus: React.FC<Props> = props => {
   const [messageApi, contextHolder] = message.useMessage();
   const handleCopy = () => {
     navigator.clipboard.writeText(transactionId).then(() => {
-      console.log('Transaction ID copied to clipboard');
+      // console.log('Transaction ID copied to clipboard');
       messageApi.info('Transaction ID copied!');
     });
   };
   useEffect(() => {
     const data = location.state;
-    console.log(data);
+    // console.log(data);
     setPage(data.page);
     setStatus(data.status);
     setTotalTokens(data.totalTokens);
@@ -141,14 +141,14 @@ const SendTokenStatus: React.FC<Props> = props => {
           [props.enrollmentId], // Parameters for 'balanceOf'
         );
         props.updateTokenBalance('klp-6b616c70616363-cc', balance, props.network);
-        console.log('Gas decimals:', giniDecimals);
+        // console.log('Gas decimals:', giniDecimals);
 
         const formattedBalance = Number((balance / Math.pow(10, giniDecimals || 0)).toFixed(8));
         // setCurrentBalance(formattedBalance);
 
         // gotoSendToken(formattedBalance);
       } catch (error) {
-        console.error('Error fetching balance:', error);
+        // console.error('Error fetching balance:', error);
       }
     };
 
@@ -182,7 +182,7 @@ const SendTokenStatus: React.FC<Props> = props => {
 
                 return { tokenAddress: token.tokenAddress, balance }; // Return token name and balance
               } catch (e: any) {
-                console.log(`Error fetching balance for ${token.tokenAddress}: ${e.message}`);
+                // console.log(`Error fetching balance for ${token.tokenAddress}: ${e.message}`);
                 // return { tokenName: token.tokenName, balance: 0 }; // Fallback to 0 if error occurs
               }
             }
